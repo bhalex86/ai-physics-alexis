@@ -8,9 +8,9 @@ Branch: `week10observability`. The proposal (15 Oct 2026) is the reference for w
 
 ## Key result
 
-**The estimator works only at moderate field dispersion.** Pre-registered analysis: seven viewing angles, one snapshot per run, p_max = map maximum, graded over true tilts of 30–60°.
+**The estimator works only at moderate field dispersion.** Pre-registered analysis, computed from the committed **pipeline 1.0 cache** (see *Pending rebuild* below): seven viewing angles, one snapshot per run, p_max = map maximum, graded over true tilts of 30–60°.
 
-| Run | δB/B₀ | Median error (low-S) | Slope | Grade |
+| Run (pipeline 1.0 cache) | δB/B₀ | Median error (low-S) | Slope | Grade |
 |---|---|---|---|---|
 | CATS b1p1, b1p.01 | 0.51–0.58 | −1.9° | 0.75–0.81 | **PASS** |
 | CATS b.1p1, b.1p.01 (turbulent) | 4.4–5.8 | +6 to +9° | ≈ 0.04 | **FAIL**: the estimate stays near 52° whatever the true tilt |
@@ -26,6 +26,8 @@ The full table, with 95% intervals, is in [`results/tilt_recovery_grades_alexis.
 ## Reproduce it
 
 **Requirements:** Python 3.13 and git. Graphviz only to redraw the architecture diagram.
+
+If `python3.13` is not found, install Python 3.13 first: on macOS with `brew install python@3.13` or the installer from [python.org](https://www.python.org/downloads/); with conda, `conda create -n py313 python=3.13 && conda activate py313`, then use `python` in place of `python3.13` below. Another Python version is not covered: some pinned packages may not exist for it. `make check-env` prints your Python version next to the reference 3.13, and any package that differs from the lock file.
 
 ```bash
 git clone https://github.com/bhalex86/ai-physics-alexis.git && cd ai-physics-alexis
@@ -43,7 +45,7 @@ For the optional API keys, copy `.env.example` to `.env`.
 |---|---|
 | `make reproduce` | `result`, `figures` and `check-reproducible` in one go |
 | `make result` | the key figure, tables and the run's JSON log in `results/` |
-| `make check-env` | your installed packages are the versions in `requirements-lock.txt` |
+| `make check-env` | your Python version (reference 3.13), and whether every installed package is the version in `requirements-lock.txt` |
 | `make check-reproducible` | two runs are identical, and match the committed files (tables byte for byte, figure pixel for pixel) |
 | `make check-full-rebuild` | the cache itself, rebuilt **from the raw simulation files** twice, matches itself and the committed cache (Athena++ in about 30 s; add `CATS_DATA=<folder>` or `FETCH=1` for CATS) |
 | `make test` | 117 offline tests: the physics checked against Chen's equations, the pipeline, the server, the logging |
@@ -123,7 +125,7 @@ The first command lists every tool call in order. For the second, `VALID` and `M
 - **Every tool call is logged** as one JSON line: timestamp, tool, sanitized inputs, output summary, time in ms, success or failure (`obs_logging_alexis.py`). Read any log with `python trace_alexis.py <log>`.
 - **Seeds and randomness:** every entry point seeds 42. LLM output cannot be made deterministic (Claude Sonnet 5.5 accepts no temperature setting), so the harness pins the settings it can and asks every question 3 times. [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md) lists every source of randomness.
 - **Claude's numbers are verified, not trusted.** Each tool result is signed with a key Claude never sees (`verify.py`). An answer counts only if its number appears in a signed tool call it cites.
-- **Bugs:** [`BUG_LOG.md`](BUG_LOG.md) lists seven found and fixed, each with a regression test.
+- **Bugs:** [`BUG_LOG.md`](BUG_LOG.md) lists nine found and fixed, each with a regression test.
 
 ## For reviewers
 
