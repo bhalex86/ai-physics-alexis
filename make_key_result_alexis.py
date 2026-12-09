@@ -318,12 +318,29 @@ def main(argv=None):
     rows = grade_runs(data)
     files = write_tables(rows, data, out)
     fig = make_figure(data, rows, out)
+    # An "extended" row identical to its pre-registered row (true until the cache is rebuilt
+    # with the HW10 method) is not printed again; one line says so instead.
+    def same_numbers(r):
+        key = lambda x: (x["run_id"], x["pmax_rule"], x["estimator"])
+        pre = next((x for x in rows if x["analysis"] == "pre-registered" and key(x) == key(r)), None)
+        drop = lambda x: {k: v for k, v in x.items() if k != "analysis"}
+        return pre is not None and drop(pre) == drop(r)
+    n_repeat = 0
     for r in rows:
-        if r["pmax_rule"] == PRIMARY_RULE:
-            print(f"{r['analysis']:<15}{r['run']:<20} {r['n_snapshots']} snap dB/B0={r['dB_over_B0_range']:<9} "
-                  f"{r['estimator']:<10} median|err|={r['median_abs_err_deg']:5.1f} "
-                  f"[{r['median_abs_err_ci95']}] slope={r['slope']:5.2f} [{r['slope_ci95']}] "
-                  f"P(pass)={r['p_pass']:.2f} {'PASS' if r['PASS'] else 'FAIL'}")
+        if r["pmax_rule"] != PRIMARY_RULE:
+            continue
+        if r["analysis"] == "extended" and same_numbers(r):
+            n_repeat += 1
+            continue
+        print(f"{r['analysis']:<15}{r['run']:<20} {r['n_snapshots']} snap dB/B0={r['dB_over_B0_range']:<9} "
+              f"{r['estimator']:<10} median err={r['median_signed_err_deg']:+6.1f} "
+              f"|err|={r['median_abs_err_deg']:5.1f} "
+              f"[{r['median_abs_err_ci95']}] slope={r['slope']:5.2f} [{r['slope_ci95']}] "
+              f"P(pass)={r['p_pass']:.2f} {'PASS' if r['PASS'] else 'FAIL'}")
+    if n_repeat:
+        print(f"extended       {n_repeat} rows identical to the pre-registered rows above, not repeated: "
+              "the cache has not yet been rebuilt with the HW10 method "
+              "(see 'Extension' in results/tilt_recovery_grades_alexis.md)")
     print("wrote", ", ".join(str(Path(p).relative_to(HERE)) if Path(p).is_relative_to(HERE) else str(p)
                              for p in (fig["figure"], files["grades_csv"], files["grades_md"],
                                        files["points_csv"])))
