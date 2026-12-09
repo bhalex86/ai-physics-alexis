@@ -8,7 +8,7 @@
 |---|---|
 | `make check-reproducible` | the key result, made twice, is identical, and matches the committed files (tables byte for byte, figure pixel for pixel) |
 | `python data_pipeline_alexis.py --verify` | the committed cache still has the hash recorded when it was built, and every raw data file still has its recorded SHA-256. It prints `VERIFY OK` |
-| `make test` | 115 tests pass, including two that build the pipeline twice and compare the results, and three that run the full-rebuild check on synthetic CATS cubes |
+| `make test` | 117 tests (116 pass, 1 skipped without `CATS_LIVE=1`), including two that build the pipeline twice and compare the results, and three that run the full-rebuild check on synthetic CATS cubes |
 | `make check-full-rebuild` | the cache, rebuilt **from the raw simulation files** in two independent scratch folders, is identical both times; the raw files have the SHA-256 stored in the committed cache; every committed row is compared column by column. Report: `results/full_rebuild_check_alexis.txt` |
 | `make check-env` | the installed packages are the versions in `requirements-lock.txt` |
 | `make rebuild`, then `python data_pipeline_alexis.py --build --verify --all` | a full rebuild from the CATS data matches the previous build. It prints `REPRODUCED` (needs the data) |
@@ -53,14 +53,14 @@ Failed downloads are retried after a random wait (`tenacity`). The global seed f
 
 ### The LLM: as controlled as the API allows
 
-`hw8/eval_harness.py` calls the model with **`temperature=0`** (change it with `EVAL_TEMPERATURE`), a fixed model name (`EVAL_MODEL`), `max_tokens=1024`, and at most 8 rounds of tool calls.
+`hw8/eval_harness.py` calls a fixed model (`EVAL_MODEL`, default `claude-sonnet-5-5`) with `max_tokens=1024` and at most 8 rounds of tool calls.
 
-Temperature 0 makes replies close to deterministic, but **not guaranteed identical**: the API does not promise bit-identical output. So:
+**Temperature cannot be set for this model.** Claude Sonnet 5.5 rejects `temperature`, `top_p` and `top_k` with an error, so the harness sends none (BUG_LOG.md, bug 9). What can be set is pinned explicitly and written into every request's log line, so that a change of API default cannot change a run: thinking `between_tools`, the lowest thinking setting (`EVAL_THINKING`), and effort `high`, the API's default (`EVAL_EFFORT`). Anthropic does not say whether these settings reduce variability, so replies are **not expected to be identical**, and the API promises no bit-identical output in any case. So:
 - every question is asked **3 times**, and the scores are pass rate and pass^3, with a confidence interval (`hw8/evaluation_protocol_alexis.md`);
 - every request and reply is logged as JSON (model, response ID, text, tool calls), so any run can be inspected later;
 - **numbers never come from the LLM.** They come from the tools, signed with a verification ID, and are checked with `verify.py`. Different wording cannot change a scored number without failing that check.
 
-Claude Desktop, used for the HW8 scoring, has no temperature setting. It is the one uncontrolled source, and it is handled the same way: 3 repeats, and every number checked against the signed log.
+Claude Desktop, used for the HW8 scoring, has no generation settings at all. It is the least controlled source, and it is handled the same way: 3 repeats, and every number checked against the signed log.
 
 ### Random on purpose, never part of a result
 

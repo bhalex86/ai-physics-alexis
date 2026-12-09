@@ -130,3 +130,35 @@ These four were found in the physics review of 26 Nov 2026. The full analysis, w
 | **Fix** | `_git_info(log_path)` leaves out the log file this run is writing, and records `changed_files`, the list of tracked files that differ from the commit (`trace_alexis.py` prints it). The committed result log was regenerated on a commit that is on the branch, from a clean tree. |
 | **Test** | `test_git_info_ignores_the_log_being_written` in `test_observability_alexis.py` |
 
+
+---
+
+## Bug 9: the LLM mode of the harness could not make a single request, and scored that as wrong answers
+
+| | |
+|---|---|
+| **Found** | 3 Dec 2026, from the Week 11 peer review (Z. Arif, comment B1); confirmed 9 Dec |
+| **Failure mode** | **Silent failure.** The run finishes normally with a 0 % pass rate; nothing says the model was never asked. |
+| **File** | `hw8/eval_harness.py` (commit `b9830d2`, HW10) |
+| **Lines affected** | 58 and 131 (before: `TEMPERATURE` and `temperature=TEMPERATURE`), and the `except Exception` handler at 318 → `generation_settings()` at 111, the `LLMRequestError` raised at 171, its handler at 352 and the exit at 372 (after) |
+| **Origin** | AI-written. Claude added `temperature=0` in the HW10 commit `b9830d2`, and it was tested only with a fake client (`AI_USE.md`). The broad handler is from the Week 8 harness. |
+| **Status** | Fixed; tests `test_eval_harness_request_is_accepted_by_the_real_sdk` and `test_eval_harness_stops_when_requests_fail` in `test_observability_alexis.py`, both shown to fail before the fix |
+
+### What went wrong
+
+HW10 added `temperature=0` to every request, for reproducibility. That fails twice over with the pinned setup:
+
+- **The SDK refuses it.** `anthropic==2.14.0` (in `requirements-lock.txt`) has no `temperature` argument, so `client.messages.create(..., temperature=0.0)` raises `TypeError: Messages.create() got an unexpected keyword argument 'temperature'` before anything is sent.
+- **The model refuses it.** Claude Sonnet 5.5, the default `EVAL_MODEL`, rejects `temperature`, `top_p` and `top_k` with a 400 error (Anthropic's Sonnet 5.5 migration guide), so sending it in the request body would not have worked either.
+
+The `TypeError` was then caught by `run()`'s `except Exception` handler ("a crash is a result, not a stop") and recorded as `failure = "tool error: TypeError"`, item after item. So `--mode llm` would have reported every item as a wrong answer from Claude, when Claude was never asked. The two tests of the LLM mode used a fake client that accepts any keyword, so they passed.
+
+### Fix
+
+- **No sampling parameter is sent.** What the model does accept is pinned and logged instead, so a change of API default cannot change a run: `thinking: {"type": "between_tools"}` (the lowest thinking setting; `EVAL_THINKING`) and `output_config: {"effort": "high"}` (the API's default, now explicit; `EVAL_EFFORT`). `EVAL_TEMPERATURE` is sent only when set, for an older model that accepts it.
+- **A failed request stops the run.** It raises `LLMRequestError`, and `run()` exits with the error and the settings to check, instead of scoring. MCP tool errors are still scored, as before.
+- **Tests:** one sends a request through the real, pinned `anthropic` client (with a local mock transport) and checks the request body; before the fix it failed with the `TypeError` above. The other gives the harness a client that rejects every request and checks that the run stops without scoring; before the fix, no exit happened and the item was scored.
+
+### Effect on committed outputs
+
+None. No live `--mode llm` run was ever made with the HW10 harness (`AI_USE.md`), and the key result uses no LLM. The documents that said "LLM calls use temperature 0" (`README.md`, `REPRODUCIBILITY.md`, `hw8/README.md`) are corrected. A live run with a key is still needed to confirm the settings against the API.

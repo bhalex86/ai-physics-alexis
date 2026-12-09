@@ -24,9 +24,16 @@ Requirements:
     ANTHROPIC_API_KEY set in a .env file (only needed for --mode llm)
 
 HW10 (alexis): every LLM request and every MCP tool call is written as one JSON line to
-logs/eval_harness_alexis.jsonl (or --log-file); the API key is never logged.  LLM calls use
-temperature=0 (EVAL_TEMPERATURE to change) and the model name in EVAL_MODEL; the seeds of
+logs/eval_harness_alexis.jsonl (or --log-file); the API key is never logged.  The seeds of
 random and numpy.random are set to 42.  See REPRODUCIBILITY.md in the repository root.
+
+Generation settings (Week 11 review, BUG_LOG.md bug 9): the model is EVAL_MODEL (default
+claude-sonnet-5-5).  That model rejects temperature, top_p and top_k with a 400 error, and
+the pinned anthropic SDK (2.x) no longer accepts them as arguments, so none is sent.  What
+can be set is pinned and logged with every request, so a change of API default cannot
+change a run: EVAL_THINKING (default between_tools, the lowest thinking setting; empty to
+omit) and EVAL_EFFORT (default high, the API's own default; empty to omit).
+EVAL_TEMPERATURE is sent only if set, and only for an older model that accepts it.
 """
 
 import argparse
@@ -53,9 +60,14 @@ load_dotenv()
 ureg = pint.UnitRegistry()
 
 MODEL = os.environ.get("EVAL_MODEL", "claude-sonnet-5-5")
-# HW10: lowest-randomness sampling.  temperature=0 makes the model pick its most likely
-# token at each step; it is close to, but not guaranteed to be, deterministic.
-TEMPERATURE = float(os.environ.get("EVAL_TEMPERATURE", "0"))
+# Generation settings, pinned rather than left to API defaults (see the docstring).
+# Claude Sonnet 5.5 accepts thinking type "adaptive" (its default) or "between_tools";
+# between_tools is accepted only at effort low, medium or high.
+THINKING = os.environ.get("EVAL_THINKING", "between_tools")
+EFFORT = os.environ.get("EVAL_EFFORT", "high")
+TEMPERATURE = (float(os.environ["EVAL_TEMPERATURE"])
+               if os.environ.get("EVAL_TEMPERATURE", "").strip() else None)
+MAX_TOKENS = 1024
 MAX_TOOL_ROUNDS = 8
 ANSWER_FORMAT = (
     "Use the available tools to answer. End your reply with one line of JSON "
@@ -88,6 +100,28 @@ def _result_text(mcp_result) -> str:
 
 class ToolLoopCapReached(RuntimeError):
     """The model was still asking for tools when the round cap was reached."""
+
+
+class LLMRequestError(RuntimeError):
+    """The request to the model failed (rejected parameter, bad key, network): a problem
+    with the harness or its settings, not an answer.  It stops the run instead of being
+    scored as a wrong answer (BUG_LOG.md bug 9)."""
+
+
+def generation_settings() -> dict:
+    """Keyword arguments for messages.create beyond model, max_tokens, tools and messages.
+
+    No sampling parameter by default: Claude Sonnet 5.5 rejects temperature, top_p and
+    top_k, and anthropic 2.x has no such arguments.  An explicit EVAL_TEMPERATURE, for an
+    older model that accepts it, goes in the request body."""
+    kw = {}
+    if THINKING:
+        kw["thinking"] = {"type": THINKING}
+    if EFFORT:
+        kw["output_config"] = {"effort": EFFORT}
+    if TEMPERATURE is not None:
+        kw["extra_body"] = {"temperature": TEMPERATURE}
+    return kw
 
 
 def _llm_summary(response) -> dict:
@@ -123,14 +157,18 @@ async def answer_with_llm(session, client, schemas, question) -> tuple[str, int]
     n_calls = 0
     for rnd in range(MAX_TOOL_ROUNDS):  # hard cap on tool-use rounds per item
         with obs.span("anthropic.messages.create",
-                      {"model": MODEL, "temperature": TEMPERATURE, "max_tokens": 1024,
+                      {"model": MODEL, "max_tokens": MAX_TOKENS, "thinking": THINKING or None,
+                       "effort": EFFORT or None, "temperature": TEMPERATURE,
                        "round": rnd, "n_messages": len(messages),
                        "tools": [t["name"] for t in schemas],
                        "last_message": messages[-1]["content"]}) as sp:
-            response = client.messages.create(
-                model=MODEL, max_tokens=1024, temperature=TEMPERATURE,
-                tools=schemas, messages=messages,
-            )
+            try:
+                response = client.messages.create(
+                    model=MODEL, max_tokens=MAX_TOKENS, tools=schemas, messages=messages,
+                    **generation_settings(),
+                )
+            except Exception as exc:
+                raise LLMRequestError(f"{type(exc).__name__}: {exc}") from exc
             sp.output = _llm_summary(response)
         messages.append({"role": "assistant", "content": response.content})
         if response.stop_reason != "tool_use":
@@ -295,7 +333,7 @@ async def run(args) -> None:
     env["OBS_PARENT_RUN_ID"] = obs.RUN_ID
     server_params = StdioServerParameters(command=sys.executable,
                                           args=[args.server], env=env)
-    rows = []
+    rows, fatal = [], None
     async with stdio_client(server_params) as (read, write):
         async with ClientSession(read, write) as session:
             await session.initialize()
@@ -311,6 +349,11 @@ async def run(args) -> None:
                     else:
                         text, n_calls = await answer_with_tool(session, item), 1
                     row = score_item(item, parse_answer(text))
+                except LLMRequestError as exc:      # BUG_LOG.md bug 9: stop, don't score
+                    fatal = (f"[{item['id']}] the request to {MODEL} failed, so no item can be "
+                             f"scored. {exc}\nCheck EVAL_MODEL, EVAL_THINKING, EVAL_EFFORT, "
+                             f"EVAL_TEMPERATURE and ANTHROPIC_API_KEY (.env.example).")
+                    break
                 except ToolLoopCapReached as exc:   # BUG_LOG.md bug 2
                     row = score_item(item, None)
                     row["failure"] = f"tool loop: {exc}"
@@ -326,6 +369,8 @@ async def run(args) -> None:
                           n_tool_calls=n_calls, **row)
                 print(f"[{item['id']}] {'PASS' if row['passed'] else 'FAIL'}")
 
+    if fatal:          # exit only after the MCP session has closed
+        sys.exit(fatal)
     if not rows:
         sys.exit("No items were scored.")
     report(truth, items, rows)

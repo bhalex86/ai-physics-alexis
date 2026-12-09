@@ -82,7 +82,11 @@ No API key is needed for Claude Desktop. Do **not** give Claude Desktop a filesy
 
 ## HW10 changes
 
-- `eval_harness.py` sends every LLM request with `temperature=0` (override with `EVAL_TEMPERATURE`). It logs each request and each MCP tool call as JSON to `../logs/eval_harness_alexis.jsonl`, never logging the API key. It reports an agent that is still calling tools after 8 rounds as `tool loop` instead of `no answer` (`../BUG_LOG.md`, bug 2).
+- `eval_harness.py` logs each request and each MCP tool call as JSON to `../logs/eval_harness_alexis.jsonl`, never logging the API key. It reports an agent that is still calling tools after 8 rounds as `tool loop` instead of `no answer` (`../BUG_LOG.md`, bug 2).
 - `make_ground_truth.py` logs its estimator calls the same way.
+
+## Week 11 review changes
+
+- `eval_harness.py` no longer sends `temperature`, which Claude Sonnet 5.5 rejects and the pinned SDK no longer accepts. It pins thinking (`between_tools`) and effort (`high`) instead, logs them with every request, and stops with an error if a request fails instead of scoring every item as wrong (`../BUG_LOG.md`, bug 9). The settings are in `../.env.example`.
 - Both scripts seed `random` and `numpy.random` with 42. See `../REPRODUCIBILITY.md`.
 

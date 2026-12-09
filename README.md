@@ -46,7 +46,7 @@ For the optional API keys, copy `.env.example` to `.env`.
 | `make check-env` | your installed packages are the versions in `requirements-lock.txt` |
 | `make check-reproducible` | two runs are identical, and match the committed files (tables byte for byte, figure pixel for pixel) |
 | `make check-full-rebuild` | the cache itself, rebuilt **from the raw simulation files** twice, matches itself and the committed cache (Athena++ in about 30 s; add `CATS_DATA=<folder>` or `FETCH=1` for CATS) |
-| `make test` | 115 offline tests: the physics checked against Chen's equations, the pipeline, the server, the logging |
+| `make test` | 117 offline tests: the physics checked against Chen's equations, the pipeline, the server, the logging |
 | `make trace` | the call tree of the run that made the committed result, read from its log |
 | `make review-checks` | recomputes every number quoted in the review documents |
 | `make rebuild` | recomputes everything from the CATS and AREPO data (needs the data; about 2 GB of downloads) |
@@ -121,7 +121,7 @@ The first command lists every tool call in order. For the second, `VALID` and `M
 ## How results are checked
 
 - **Every tool call is logged** as one JSON line: timestamp, tool, sanitized inputs, output summary, time in ms, success or failure (`obs_logging_alexis.py`). Read any log with `python trace_alexis.py <log>`.
-- **Seeds and randomness:** every entry point seeds 42, and LLM calls use temperature 0. [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md) lists every source of randomness.
+- **Seeds and randomness:** every entry point seeds 42. LLM output cannot be made deterministic (Claude Sonnet 5.5 accepts no temperature setting), so the harness pins the settings it can and asks every question 3 times. [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md) lists every source of randomness.
 - **Claude's numbers are verified, not trusted.** Each tool result is signed with a key Claude never sees (`verify.py`). An answer counts only if its number appears in a signed tool call it cites.
 - **Bugs:** [`BUG_LOG.md`](BUG_LOG.md) lists seven found and fixed, each with a regression test.
 

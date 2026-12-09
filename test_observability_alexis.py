@@ -196,7 +196,7 @@ def sample_project(tmp_path_factory):
     return d
 
 
-def test_eval_harness_llm_mode_temperature_zero_and_logged(sample_project, tmp_path, monkeypatch):
+def test_eval_harness_llm_mode_pins_settings_and_logs(sample_project, tmp_path, monkeypatch):
     anthropic = pytest.importorskip("anthropic")
     import eval_harness as eh
     monkeypatch.setattr(anthropic, "Anthropic", FakeAnthropic)
@@ -215,14 +215,19 @@ def test_eval_harness_llm_mode_temperature_zero_and_logged(sample_project, tmp_p
     obs.shutdown()
 
     client = FakeAnthropic.instances[-1]
-    assert [c["temperature"] for c in client.calls] == [0.0, 0.0]
+    # BUG_LOG.md bug 9: no sampling parameter; thinking and effort pinned explicitly
+    assert all(not {"temperature", "top_p", "top_k", "extra_body"} & set(c) for c in client.calls)
+    assert [c["thinking"] for c in client.calls] == [{"type": "between_tools"}] * 2
+    assert [c["output_config"] for c in client.calls] == [{"effort": "high"}] * 2
     recs = read_log(log)
     calls = [r for r in recs if r["event"] == "tool_call"]
     assert [r["tool"] for r in calls] == ["anthropic.messages.create",
                                           "mcp_client.call_tool:lookup_result",
                                           "anthropic.messages.create"]
     assert all(REQUIRED <= set(r) and r["status"] == "success" for r in calls)
-    assert calls[0]["input_args"]["temperature"] == 0.0
+    assert calls[0]["input_args"]["thinking"] == "between_tools"
+    assert calls[0]["input_args"]["effort"] == "high"
+    assert calls[0]["input_args"]["temperature"] is None
     assert calls[0]["output_summary"]["stop_reason"] == "tool_use"
     assert '"value": 41.8' in calls[2]["output_summary"]["content"][0]["text"]
     assert [r["item_id"] for r in recs if r["event"] == "item_scored"] == ["sample-45"]
@@ -271,6 +276,75 @@ def test_eval_harness_reports_a_tool_loop_not_no_answer(sample_project, tmp_path
     recs = read_log(log)
     assert sum(r.get("tool") == "anthropic.messages.create" for r in recs) == eh.MAX_TOOL_ROUNDS
     assert any(r["event"] == "tool_loop_cap_reached" for r in recs)
+
+
+def test_eval_harness_request_is_accepted_by_the_real_sdk(tmp_path):
+    """BUG_LOG.md bug 9: the real anthropic client (the pinned version) must accept every
+    argument the harness passes, and the request body must carry no sampling parameter,
+    which Claude Sonnet 5.5 rejects.  Before the fix, the SDK raised TypeError on
+    temperature=... before anything was sent."""
+    anthropic = pytest.importorskip("anthropic")
+    httpx = pytest.importorskip("httpx2")      # the HTTP library anthropic 2.x uses
+    import eval_harness as eh
+    sent = []
+
+    def handler(request):
+        sent.append(json.loads(request.content))
+        return httpx.Response(200, json={
+            "id": "msg_1", "type": "message", "role": "assistant", "model": eh.MODEL,
+            "content": [{"type": "text", "text": '{"value": 1, "unit": "deg"}'}],
+            "stop_reason": "end_turn", "stop_sequence": None,
+            "usage": {"input_tokens": 1, "output_tokens": 1}})
+
+    client = anthropic.Anthropic(api_key=FAKE_KEY, max_retries=0,
+                                 http_client=httpx.Client(transport=httpx.MockTransport(handler)))
+    obs.configure("eval_harness_test", log_file=str(tmp_path / "h.jsonl"), project_root=HERE)
+    text, n_calls = asyncio.run(eh.answer_with_llm(None, client, [], "?"))
+    obs.shutdown()
+    assert '"value": 1' in text and n_calls == 0
+    body = sent[0]
+    assert body["model"] == "claude-sonnet-5-5"
+    assert not {"temperature", "top_p", "top_k"} & set(body)
+    assert body["thinking"] == {"type": "between_tools"}
+    assert body["output_config"] == {"effort": "high"}
+
+
+class RejectingAnthropic(FakeAnthropic):
+    """A client whose every request fails, as the real one did with temperature=."""
+
+    def create(self, **kw):
+        self.calls.append(kw)
+        raise TypeError("Messages.create() got an unexpected keyword argument 'temperature'")
+
+
+def test_eval_harness_stops_when_requests_fail(sample_project, tmp_path, monkeypatch):
+    """BUG_LOG.md bug 9: a failed request is a harness problem.  It used to be caught by the
+    'a crash is a result' handler and scored as a wrong answer ('tool error: TypeError') for
+    every item, so the run finished with a 0 % pass rate.  Now the run stops and says why."""
+    anthropic = pytest.importorskip("anthropic")
+    import eval_harness as eh
+    monkeypatch.setattr(anthropic, "Anthropic", RejectingAnthropic)
+    monkeypatch.setenv("ANTHROPIC_API_KEY", FAKE_KEY)
+    monkeypatch.setenv("CATS_PROJECT_DIR", str(sample_project))
+    monkeypatch.setenv("CATS_KEY_FILE", str(tmp_path / "key"))
+    monkeypatch.setenv("CATS_AUDIT_LOG", str(tmp_path / "audit.jsonl"))
+    monkeypatch.setenv("CATS_TOOL_LOG", str(tmp_path / "server.jsonl"))
+    truth = tmp_path / "truth.json"
+    truth.write_text(json.dumps({"claim": "test", "items": [
+        {"id": "a", "question": "?", "kind": "numeric", "value": 1.0, "unit": "deg",
+         "tolerance": {"abs": 0.5}, "regime": "typical"}]}))
+    out, log = tmp_path / "rows.json", tmp_path / "h.jsonl"
+    with pytest.raises(SystemExit) as exc:
+        asyncio.run(eh.run(Namespace(server=str(HERE / "mcp_server_alexis.py"), truth=str(truth),
+                                     mode="llm", only=None, out=str(out), log_file=str(log))))
+    obs.shutdown()
+    assert "no item can be scored" in str(exc.value) and "TypeError" in str(exc.value)
+    assert not out.exists()
+    recs = read_log(log)
+    assert not any(r["event"] == "item_scored" for r in recs)
+    failed = [r for r in recs if r.get("tool") == "anthropic.messages.create"]
+    assert failed and failed[0]["status"] == "failure"
+    assert FAKE_KEY not in log.read_text()
 
 
 def test_git_info_ignores_the_log_being_written(tmp_path):
