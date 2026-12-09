@@ -1,0 +1,24 @@
+{
+  "note": "Inputs that data_pipeline_alexis.py does not record. Kept apart from provenance_alexis.json because a pipeline rebuild (make check-full-rebuild ADOPT=1) regenerates that file and would drop hand-added entries.",
+  "files": {
+    "stageAB_results.csv": {
+      "sha256": "f149acb98e3f7c9dec35d4e6435797642e6d1bb6ad09ce1e9394defb6bbc1ac5",
+      "committed_in": "2dc35c8 (2026-11-26)",
+      "generating_step": "TO CONFIRM: the column set and _pmax100 run names match rows appended by rotate_maps.py. It is not the current output of rebuild_alexis.py, which would also contain the Athena++ rows. After the next make rebuild, rebuild_alexis.py is the generating step: update this entry and its sha256.",
+      "read_by": "build_db.py (the MCP server's results.db)",
+      "known_issue": "The seven AREPO_B100_snap156 rows (p_max = 99.5th percentile) appear twice, identically."
+    },
+    "AREPO_B100_snap156 HDF5": {
+      "url": "TO FILL",
+      "download_date": "TO FILL",
+      "sha256": "TO FILL",
+      "converted_by": "prepare_arepo.py (HDF5 to FITS, 512^3 to 256^3)"
+    },
+    "AREPO_B30_snap073 HDF5": {
+      "url": "TO FILL",
+      "download_date": "TO FILL",
+      "sha256": "TO FILL",
+      "converted_by": "prepare_arepo.py (HDF5 to FITS, 512^3 to 256^3)"
+    }
+  }
+}

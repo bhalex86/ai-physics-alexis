@@ -146,9 +146,10 @@ A passing answer:
 
 ### Checking Claude's answers
 
+Use the same project folder as in the config. The second command lists every tool call in order.
 ```bash
-export CATS_PROJECT_DIR="/path/to/project"          # the same folder as in the config
-python verify.py --list                             # every tool call, in order
+export CATS_PROJECT_DIR="/path/to/project"
+python verify.py --list
 python verify.py <V-id> --files --expect tilt_deg_low_S=<value Claude gave>
 ```
 Expect `VALID` (the call happened and its log entry is unaltered), `unchanged` (the same cube files) and `MATCH` (Claude quoted the number the tool returned). The JSON log shows each call's inputs, outputs and timing: `python trace_alexis.py "$CATS_PROJECT_DIR/logs/mcp_server_alexis.jsonl" --run last --args`.

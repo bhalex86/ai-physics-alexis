@@ -23,11 +23,10 @@ results in a SQLite cache. The MCP server itself is unchanged.
 git clone https://github.com/bhalex86/ai-physics-alexis.git && cd ai-physics-alexis
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-# optional: a GitHub token raises the API limit from 60 to 5000 requests/hour
-echo "GITHUB_TOKEN=your_token_here" > .env
-
 python data_pipeline_alexis.py --fetch --build --verify --all
 ```
+
+Optional: a GitHub token raises the API limit from 60 to 5000 requests/hour. Copy `.env.example` to `.env` and fill in `GITHUB_TOKEN`.
 
 `--all` matters: the committed `provenance_alexis.json` records the cache hash for all four CATS runs plus the Athena++ run,
 and `--build` checks its new hash against that record (`reproduces_previous_build` in the provenance file, and a
@@ -56,13 +55,13 @@ The committed files in `data/athena/` are enough to run the pipeline without bui
 ```bash
 git clone https://github.com/PrincetonUniversity/athena.git && cd athena
 git checkout 1395e2f543f4368d448cb1a2cf92ba1f910e3416
-git apply ../data/athena/turb_mhd.patch          # adds a uniform field B0 (problem/b0) to pgen/turb.cpp
+git apply ../data/athena/turb_mhd.patch
 python3 configure.py --prob=turb -b --eos=isothermal --flux=hlld -fft -hdf5 \
-   --include=<hdf5 include dir> --lib_path=<hdf5 + fftw lib dir>     # see paths below
+   --include=<hdf5 include dir> --lib_path=<hdf5 + fftw lib dir>
 make clean && make -j4
 mkdir run_64 && ./bin/athena -i ../data/athena/athinput.turb_mhd_64 -d run_64
 ```
-Paths: Ubuntu `--include=/usr/include/hdf5/serial --lib_path=/usr/lib/x86_64-linux-gnu/hdf5/serial`; macOS with Homebrew
+The patch adds a uniform field B0 (`problem/b0`) to `pgen/turb.cpp`. Paths: Ubuntu `--include=/usr/include/hdf5/serial --lib_path=/usr/lib/x86_64-linux-gnu/hdf5/serial`; macOS with Homebrew
 `--cxx=clang++-apple --include=$(brew --prefix)/include --lib_path=$(brew --prefix)/lib`; macOS without admin rights, with FFTW and HDF5
 from Miniforge (`conda install -c conda-forge fftw hdf5`), as used for the committed run:
 `--cxx=clang++-apple --include=$HOME/miniforge3/include --lib_path=$HOME/miniforge3/lib --cflag="-Wl,-rpath,$HOME/miniforge3/lib"`.
@@ -111,11 +110,10 @@ hashes side by side.
 ## Tests and notebook
 
 ```bash
-ATHDF=data/athena/Turb.out2.00050.athdf pytest test_data_pipeline_alexis.py -v   # 28 offline tests: a fake local server injects 503, 429, 404, a hang,
-                                                                   # cut-off downloads and GitHub 403s; plus sentinels, refusals (NaN, bad
-                                                                   # grid, corrupt files), rerun hash, tamper detection and build_db.py
-jupyter notebook lab_notebook_alexis.ipynb                         # Restart & Run All after the pipeline has run
+ATHDF=data/athena/Turb.out2.00050.athdf pytest test_data_pipeline_alexis.py -v
+jupyter notebook lab_notebook_alexis.ipynb
 ```
+The 28 offline tests use a fake local server that injects 503, 429, 404, a hang, cut-off downloads and GitHub 403s. They also cover sentinels, refusals (NaN, bad grid, corrupt files), the rerun hash, tamper detection and `build_db.py`. In the notebook, choose Restart & Run All after the pipeline has run.
 The notebook (it keeps running if one run is unavailable) shows the raw HTTP headers, FITS header and GitHub JSON, the normalised rows, the comparison plot with the Week 8
 baseline (flat 30°, a 1:1 line and a ±15° band over 30–60°) and a table of median |error| and slope for each run, and checks the
 pipeline's `b.1p.01_t750` numbers against `physics_check_alexis.csv` from Week 8.

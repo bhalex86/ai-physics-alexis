@@ -7,13 +7,15 @@ Requirements, files, configuration, every tool, example calls, error codes, veri
 No data download needed. About two minutes:
 
 ```bash
-git clone <this repository's URL> && cd <repository folder>
+git clone https://github.com/bhalex86/ai-physics-alexis.git && cd ai-physics-alexis
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-python make_sample_data.py                     # writes sample_project/ (4 MB, ~5 s)
-pytest test_mcp_server_alexis.py -v            # 31 passed, 1 skipped
-CATS_PROJECT_DIR=sample_project python mcp_server_alexis.py   # starts; waits for a client on stdio
+python make_sample_data.py
+pytest test_mcp_server_alexis.py -v
+CATS_PROJECT_DIR=sample_project python mcp_server_alexis.py
 ```
+
+`make_sample_data.py` writes `sample_project/` (4 MB, about 5 s). The tests should end with 31 passed, 1 skipped. The last line starts the server, which then waits for a client on stdio.
 
 `make_sample_data.py` builds a small **synthetic** 64³ cube (fixed random seed, mean field along x), a Stokes-map file, a `runs.json` registering the cube as `sample_run`, and a `results.db` of stored results. That is enough to exercise every tool. Its numbers test the software, not the physics: the sample run's grade comes out FAIL, which is expected for this toy cube.
 
@@ -247,8 +249,9 @@ Failed calls are signed and logged like successful ones.
 
 Every call is signed with HMAC-SHA256 using a secret key on your computer (`~/.cats_mcp_key`), which the LLM never sees, and appended to `audit_log.jsonl`. So the LLM cannot invent a valid ID, and an edited log entry fails the check.
 
+The first command lists this session's calls in order; the second checks one ID.
 ```bash
-python verify.py --list                                       # this session's calls, in order
+python verify.py --list
 python verify.py V-443a-001-9663808f53c1 --files --expect tilt_deg_low_S=54.0
 ```
 
@@ -285,9 +288,10 @@ done
 ## 10. Tests
 
 ```bash
-pytest test_mcp_server_alexis.py -v                      # 31 passed, 1 skipped, ~5 s
-CATS_LIVE=1 pytest test_mcp_server_alexis.py -k live     # also call the real CATS archive
+pytest test_mcp_server_alexis.py -v
+CATS_LIVE=1 pytest test_mcp_server_alexis.py -k live
 ```
+The first gives 31 passed, 1 skipped, in about 5 s. The second also calls the real CATS archive.
 
 The tests run on a small fake project in a temporary folder, with a temporary key and audit log, so your real files are never touched.
 

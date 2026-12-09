@@ -25,16 +25,24 @@ The full table, with 95% intervals, is in [`results/tilt_recovery_grades_alexis.
 
 ## Reproduce it
 
+**Requirements:** Python 3.13 and git. Graphviz only to redraw the architecture diagram.
+
 ```bash
 git clone https://github.com/bhalex86/ai-physics-alexis.git && cd ai-physics-alexis
 git checkout week10observability
-python3 -m venv .venv && source .venv/bin/activate
-pip install -r requirements-lock.txt   # exact versions the result was made with (Python 3.13)
-make result                 # about 5 s, no download: figure, tables and the run's JSON log in results/
+python3.13 -m venv .venv && source .venv/bin/activate
+pip install -r requirements-lock.txt
+make reproduce
 ```
+
+`requirements-lock.txt` holds the exact versions the result was made with. `make reproduce` needs no download. It makes the key result and the two diagnostic figures, then checks that the result is identical when made twice and matches the committed files. It rewrites the tracked `results/key_result_run_alexis.jsonl` and can rewrite the PNGs, so `git status` may not be clean afterwards.
+
+For the optional API keys, copy `.env.example` to `.env`.
 
 | Command | What it shows |
 |---|---|
+| `make reproduce` | `result`, `figures` and `check-reproducible` in one go |
+| `make result` | the key figure, tables and the run's JSON log in `results/` |
 | `make check-env` | your installed packages are the versions in `requirements-lock.txt` |
 | `make check-reproducible` | two runs are identical, and match the committed files (tables byte for byte, figure pixel for pixel) |
 | `make check-full-rebuild` | the cache itself, rebuilt **from the raw simulation files** twice, matches itself and the committed cache (Athena++ in about 30 s; add `CATS_DATA=<folder>` or `FETCH=1` for CATS) |
@@ -42,6 +50,17 @@ make result                 # about 5 s, no download: figure, tables and the run
 | `make trace` | the call tree of the run that made the committed result, read from its log |
 | `make review-checks` | recomputes every number quoted in the review documents |
 | `make rebuild` | recomputes everything from the CATS and AREPO data (needs the data; about 2 GB of downloads) |
+
+### Figures
+
+| Figure | Made by | Command |
+|---|---|---|
+| `results/tilt_recovery_alexis.png` | `make_key_result_alexis.py` | `make result` |
+| `comparison_baseline_alexis.png` | `make_figures_alexis.py`, `comparison_baseline()` | `make figures` |
+| `athena_p0_diagnosis_alexis.png` | `make_figures_alexis.py`, `athena_p0_diagnosis()` | `make figures` |
+| `hw8/architecture_alexis.png`, `.pdf` | `hw8/architecture_alexis.dot` | `make architecture` |
+
+Inputs the pipeline does not record (AREPO, `stageAB_results.csv`) are listed in `provenance_manual_alexis.json`.
 
 ## Connect the MCP server and the data to Claude Desktop
 
@@ -86,9 +105,10 @@ python3 -m json.tool "$HOME/Library/Application Support/Claude/claude_desktop_co
 **7. Verify what Claude reported** (in the repository folder, with the venv active):
 ```bash
 export CATS_PROJECT_DIR="/same/folder/as/in/the/config"
-python verify.py --list                                  # every tool call, in order
-python verify.py <V-id> --expect tilt_deg_low_S=<value>  # VALID and MATCH = Claude quoted the tool faithfully
+python verify.py --list
+python verify.py <V-id> --expect tilt_deg_low_S=<value>
 ```
+The first command lists every tool call in order. For the second, `VALID` and `MATCH` mean Claude quoted the tool faithfully.
 
 **If cats-tilt doesn't appear:** read the server's log, `tail -30 "$HOME/Library/Logs/Claude/mcp-server-cats-tilt.log"`.
 - `ModuleNotFoundError`: `command` is not the `.venv` Python.

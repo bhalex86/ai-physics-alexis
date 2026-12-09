@@ -28,8 +28,10 @@ This project tests the Chen et al. (2019) dust-polarization estimator of magneti
 
 ```
 pip install -r requirements.txt
-jupyter notebook baseline_alexis.ipynb      # then Kernel → Restart & Run All
+jupyter notebook baseline_alexis.ipynb
 ```
+
+Then choose Kernel → Restart & Run All.
 
 Tested on a fresh clone of this branch after `pip install -r requirements.txt`: the notebook runs end to end with 0 errors. The simulation cubes are not needed: without them the notebook uses the saved `ground_truth_alexis.json`. With the CATS cubes and `runs.json` in a project folder, `make_ground_truth.py --project <folder>` rebuilds the answer key (a few minutes to an hour per run).
 
@@ -64,11 +66,15 @@ No API key is needed for Claude Desktop. Do **not** give Claude Desktop a filesy
 
 ## Scoring Claude (Week 9)
 
-```
-python score_desktop.py --make-sheet   # writes the question list and a blank answer sheet
-# ask each question in a new Claude Desktop chat, 3 times, and fill in desktop_answers_alexis.csv
-python score_desktop.py                # pass rate, angle MAE, fabrications, pass^3, ID checks
-```
+1. Write the question list and a blank answer sheet:
+   ```
+   python score_desktop.py --make-sheet
+   ```
+2. Ask each question in a new Claude Desktop chat, 3 times, and fill in `desktop_answers_alexis.csv`.
+3. Score pass rate, angle MAE, fabrications, pass^3 and the ID checks:
+   ```
+   python score_desktop.py
+   ```
 
 ## Not in this repository (on purpose)
 

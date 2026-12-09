@@ -12,9 +12,12 @@ RESULT_LOG := $(RESULTS)/key_result_run_alexis.jsonl
 ATHDF := data/athena/Turb.out2.00050.athdf
 export PYTHONHASHSEED := 0
 
-.PHONY: review-checks rebuild help result check-reproducible check-full-rebuild check-env lock trace pipeline pipeline-athena test sample clean-logs
+.PHONY: reproduce figures architecture review-checks rebuild help result check-reproducible check-full-rebuild check-env lock trace pipeline pipeline-athena test sample clean-logs
 
 help:
+	@echo "make reproduce           key result + other figures + the reproducibility check"
+	@echo "make figures             the two diagnostic figures (also in the lab notebook)"
+	@echo "make architecture        redraw hw8/architecture_alexis (needs Graphviz)"
 	@echo "make result              key result (figure + tables) from the committed cache, with its JSON log"
 	@echo "make check-reproducible  run 'make result' twice and compare the outputs byte for byte"
 	@echo "make check-full-rebuild  rebuild the cache from the RAW files twice, compare with the committed cache"
@@ -27,6 +30,17 @@ help:
 	@echo "make pipeline-athena     rebuild only the Athena++ run, in a scratch folder (no download)"
 	@echo "make rebuild             recompute EVERYTHING with the HW10 method (needs runs.json, CATS + AREPO data)"
 	@echo "make sample              synthetic sample project for the MCP server"
+
+# One command from a fresh clone: key result, the other two figures, then the check that the
+# result is identical when made twice and matches the committed files.
+reproduce: result figures check-reproducible
+
+figures:
+	$(PYTHON) make_figures_alexis.py
+
+architecture:
+	dot -Tpng -Gdpi=110 hw8/architecture_alexis.dot -o hw8/architecture_alexis.png
+	dot -Tpdf hw8/architecture_alexis.dot -o hw8/architecture_alexis.pdf
 
 # The key result.  Step 1 checks the committed cache against the hash recorded in
 # provenance_alexis.json (fails if the cache was edited); step 2 grades every run and
