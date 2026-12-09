@@ -2,6 +2,8 @@
 
 PHYS 7440 project, B. Alexis. Failure-mode categories are from the class taxonomy: *silent failure, hallucination, context overflow, loop, non-reproducibility*.
 
+**Origin.** All of the project's code was drafted by Claude and checked by the author (`AI_USE.md`, "Who wrote what"), so every bug below was in AI-drafted code or documentation. Each entry says which commit and which AI session it came from, where that is known.
+
 ---
 
 ## Bug 1: the recorded source URL of a CATS density cube is a 404
@@ -11,6 +13,7 @@ PHYS 7440 project, B. Alexis. Failure-mode categories are from the class taxonom
 | **Found** | 26 Nov 2026 (HW10), while adding the JSON log to `data_pipeline_alexis.py` |
 | **Failure mode** | **Silent failure.** No error, no warning; the pipeline exits 0 and `--verify` passes, but a provenance field is wrong. |
 | **File** | `data_pipeline_alexis.py` (branch `week9pipeline`, commit `6ca05b3`) |
+| **Origin** | AI-drafted (Claude Opus 5.5, HW9 pipeline) |
 | **Lines affected** | 502, 549, 833, 847 (before the fix, commit `6ca05b3`) → 537, 585, 874, 888, plus the new helper `cats_url_of` at 497–510 (after; line numbers of the current `week10observability` head) |
 | **Status** | Code fixed; regression test `test_source_url_is_the_url_of_the_file_actually_used` in `test_data_pipeline_alexis.py`. **The committed cache still holds the wrong URL until it is rebuilt from the CATS cubes** (see *Effect on committed outputs*) |
 
@@ -81,6 +84,7 @@ The check builds the cache twice from the raw files, requires the two builds to 
 | **Found** | 26 Nov 2026 (HW10), while adding the JSON log to `hw8/eval_harness.py` |
 | **Failure mode** | **Loop**, reported as a different failure (so also a silent failure of the evaluation) |
 | **File** | `hw8/eval_harness.py` (branch `week8eval`, commit `28b52cc`) |
+| **Origin** | The course's Week 8 harness, as adapted by AI (Claude Opus 5.5, HW8) |
 | **Lines affected** | 77 and 94 (before) → `MAX_TOOL_ROUNDS` constant, the new `ToolLoopCapReached` exception (line 89), the `raise` at line 152 and its handler at line 314 (after) |
 | **Status** | Fixed; test `test_eval_harness_reports_a_tool_loop_not_no_answer` in `test_observability_alexis.py` |
 
@@ -102,6 +106,8 @@ Pass rates and errors do not change: an item that hits the cap was a failure bef
 
 These four were found in the physics review of 26 Nov 2026. The full analysis, with measurements, is in `PHYSICS_REVIEW_alexis.md` (findings 1–4).
 
+All four were in AI-drafted code (Claude Opus 5.5): the MCP server (HW7), `measure_turbulence.py`, the README (HW9) and `firstmap_b.py`.
+
 | # | Bug | Failure mode | Lines (before → after) | Fix | Test |
 |---|---|---|---|---|---|
 | 3 | The server labelled every δB/B₀ < 1 as the reliable regime. The project's own Athena++ run (δB/B₀ = 0.21) fails by −19° at 45°, and AREPO B100 (0.12) is −14° at 60°. Too ordered a field makes p_max underestimate p₀, so the tilt comes out low; Chen et al. (2019, Appendix A) state this limit, and the code ignored it. Claude was told an estimate was reliable when the project's data say it is biased. | **Silent failure** (a wrong statement served as fact; the LLM would repeat it) | `mcp_server_alexis.py` 98, 567–578, 738 → 98–105, 577–606, 767; `hw8/make_ground_truth.py` 170 → 173–174 | Three-way `regime()` with a `reliability` field (`reliable` / `biased_low` / `unreliable`) and a lower-bound warning below δB/B₀ = 0.35; the same rule in the answer key (its two items are unchanged) | `test_regime_rule_matches_the_six_tested_runs`, `test_very_ordered_field_is_flagged_biased_low`, `test_very_ordered_field_is_biased_low_with_derived_p0` |
@@ -115,6 +121,7 @@ These four were found in the physics review of 26 Nov 2026. The full analysis, w
 |---|---|
 | **Found** | 26 Nov 2026, while testing `rebuild_alexis.py` |
 | **Failure mode** | **Silent failure** |
+| **Origin** | AI-drafted (Claude Opus 5.5, HW8) |
 | **File / lines** | `hw8/make_ground_truth.py`, `main()`: runs without cubes are skipped (lines 102–107 of the HW8 version), and the output file is overwritten regardless |
 | **What went wrong** | Run in a folder where some cubes were missing, it replaced the 20-item `ground_truth_alexis.json` with a 5-item one, printing only a "skipped" note. The HW8 evaluation would then have scored Claude on a quarter of the questions without noticing. |
 | **Fix** | `rebuild_alexis.py` writes the new key to a temporary file and replaces the committed key only when `_skipped` is empty (`--allow-skipped` overrides). Tested on a project with no cubes: the committed key was left untouched. |
@@ -125,6 +132,7 @@ These four were found in the physics review of 26 Nov 2026. The full analysis, w
 |---|---|
 | **Found** | 26 Nov 2026, in the peer review of the committed log |
 | **Failure mode** | **Silent failure** (wrong provenance metadata; nothing fails) |
+| **Origin** | AI-drafted (Claude Opus 5.5, HW10) |
 | **File / lines** | `obs_logging_alexis.py`, `_git_info()` (lines 248–258 before → 248–276 after) and its call in `configure()` (line 305 → 323) |
 | **What went wrong** | `make result` first deletes the committed log, then each step appends to it. The dirty check (`git status --porcelain`) therefore always saw the log file itself as changed, and every `run_start` line said `uncommitted_changes: true`. A reviewer could not tell a run from a clean commit from a run with edited code. On top of that, the committed log named commit `82eb64b`, which was never pushed: the log was made before the final commit. |
 | **Fix** | `_git_info(log_path)` leaves out the log file this run is writing, and records `changed_files`, the list of tracked files that differ from the commit (`trace_alexis.py` prints it). The committed result log was regenerated on a commit that is on the branch, from a clean tree. |
@@ -141,7 +149,7 @@ These four were found in the physics review of 26 Nov 2026. The full analysis, w
 | **Failure mode** | **Silent failure.** The run finishes normally with a 0 % pass rate; nothing says the model was never asked. |
 | **File** | `hw8/eval_harness.py` (commit `b9830d2`, HW10) |
 | **Lines affected** | 58 and 131 (before: `TEMPERATURE` and `temperature=TEMPERATURE`), and the `except Exception` handler at 318 → `generation_settings()` at 111, the `LLMRequestError` raised at 171, its handler at 352 and the exit at 372 (after) |
-| **Origin** | AI-written. Claude added `temperature=0` in the HW10 commit `b9830d2`, and it was tested only with a fake client (`AI_USE.md`). The broad handler is from the Week 8 harness. |
+| **Origin** | AI-drafted. Claude (Opus 5.5) added `temperature=0` in the HW10 commit `b9830d2`, and it was tested only with a fake client (`AI_USE.md`). The broad handler is from the Week 8 harness. |
 | **Status** | Fixed; tests `test_eval_harness_request_is_accepted_by_the_real_sdk` and `test_eval_harness_stops_when_requests_fail` in `test_observability_alexis.py`, both shown to fail before the fix |
 
 ### What went wrong
