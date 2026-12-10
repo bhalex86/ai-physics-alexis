@@ -5,7 +5,7 @@ PHYS 7440, Bianca Alexis. These are my responses to two reviews of branch `week1
 - the **Week 11 peer review** by Zunaira Arif;
 - the **Week 12 reproducibility audit** by Tavleen Kainth (3 December 2026).
 
-The fixes are the five commits after `8935ff0`, listed below. Claude Sonnet 5.5 drafted them and I checked them (see `AI_USE.md`). After the fixes, `make test` gives 116 passed and 1 skipped, and `make reproduce` reproduces the key result exactly in a fresh clone.
+The fixes are the commits after `8935ff0`, listed below: five on `week10observability` (8–9 December, drafted by Claude Sonnet 5.5), then two on `week13` (10 December: the rebuild from the raw CATS files, which I ran on my computer, and Stage B, drafted by Claude Opus 5.5). I checked all of them (see `AI_USE.md`). On `week13`, `make test` gives 122 passed and 1 skipped, and `make reproduce` reproduces the key result in a fresh clone.
 
 | Commit | What it does | Answers |
 |---|---|---|
@@ -14,6 +14,8 @@ The fixes are the five commits after `8935ff0`, listed below. Claude Sonnet 5.5 
 | `1a62d92` | the harness sends no `temperature`, and stops when a request fails (bug 9) | B1, B2 |
 | `d378a9c` | how to get Python 3.13; the key result is labelled as the pipeline 1.0 cache | A2, C1; audit item 1 |
 | `d090176` | AI models, interfaces and dates; who wrote what; the origin of each bug | D1, D2 |
+| `e9148c3` | the cache and key result rebuilt from a fresh download of the raw CATS files | C1; audit items 1 and 3 |
+| `283f016` | README with the rebuilt numbers; provenance of every AREPO snapshot; download script and manifest; Stage B (AREPO, gravity off vs on) | C1; audit item 3 |
 
 **Fixed** means implemented, with the commit. **Open** means planned, with what it still needs. **No change** comes with the reason.
 
@@ -50,7 +52,7 @@ Each summary line now gives both values, for example `median err= -19.0 |err|= 1
 
 ### A5. Ten "extended" rows identical to the pre-registered rows [question]: Fixed in `b316dad`
 
-**Answer:** they are identical because the cache has not yet been rebuilt with the HW10 method (5° tilts, every snapshot), so the extended analysis has no extra data yet. The script now prints an extended row only when it differs from its pre-registered row. Until the rebuild, it prints one line in place of the ten:
+**Answer:** they were identical because the cache had not yet been rebuilt with the HW10 method (5° tilts), so the extended analysis had no extra data. Since the rebuild (`e9148c3`) the extended rows use every 5° tilt and differ from the pre-registered ones, so all ten are printed again. Before it, the script printed one line in place of the ten:
 
 ```
 extended       10 rows identical to the pre-registered rows above, not repeated: the cache has not yet been rebuilt with the HW10 method (see 'Extension' in results/tilt_recovery_grades_alexis.md)
@@ -71,7 +73,7 @@ Your four steps:
 
    Both are written into every `anthropic.messages.create` log line. Anthropic's migration guide does not say that these settings reduce variability, so the documents describe them as *pinned*, not as low-variability.
 3. **Update the documents.** Done: `REPRODUCIBILITY.md` ("The LLM"), `README.md` ("How results are checked"), `hw8/README.md` and the harness docstring now say that temperature cannot be set for this model.
-4. **Make one real call with a key.** **Open.** It needs my API key, and I will run it before Week 13. My Week 8 answer key predates the 26 November method change, so I will rebuild it first. Otherwise the scores, though not the API check, could be wrong.
+4. **Make one real call with a key.** **Still open.** I spent the time before Week 13 on the CATS rebuild and Stage B, which the key result depends on. The call needs my API key, and my Week 8 answer key predates the 26 November method change, so it must be rebuilt first; otherwise the scores, though not the API check, could be wrong. Until then the paper reports no live LLM scores.
 
 **Also changed:** a failed request now raises `LLMRequestError`, and the run stops with the error and the settings to check. MCP tool errors are still scored, as before. Two new tests cover this:
 
@@ -92,13 +94,16 @@ Both tests fail on the old harness.
 
 Thank you for checking the history as well.
 
-### C1. `README.md:24`, the key result comes from the pipeline 1.0 cache [question]: label Fixed in `d378a9c`; the rebuild is Open
+### C1. `README.md:24`, the key result comes from the pipeline 1.0 cache [question]: Fixed in `e9148c3` and `283f016`
 
-**Answer:** yes, the CATS rebuild is planned before Week 13. It needs the four CATS runs, about 1 GB, which are on my computer.
+**Answer:** it is now rebuilt from the raw files. On 10 December I downloaded every raw file again into an empty folder (`download_data_alexis.sh`, which records each file's URL, time and SHA-256 in `download_manifest_alexis.tsv`) and ran `make check-full-rebuild CATS_DATA=<folder> ADOPT=1`:
 
-`make check-full-rebuild CATS_DATA=<folder> ADOPT=1` replaces the cache, `provenance_alexis.json` and `results/` only if two builds are identical and the raw files are the same ones. It also clears the bug-1 URL. If any number moves, I will update the README table in the same commit.
+- the two builds are identical;
+- all five raw inputs have the SHA-256 stored in the 17 November cache, so the old result was made from the same files;
+- the current method moves the estimates by at most 2.9°;
+- the rebuilt cache and result were adopted (`e9148c3`), which also replaced the bug-1 URL.
 
-Until then, the key-result paragraph and the table heading both say **pipeline 1.0 cache** and point to "Pending rebuild".
+The conclusion is unchanged. The README table (`283f016`) now gives −1.6° and −2.0° (slope 0.75–0.82) for the two moderate runs, +5.8° and +9.2° for the turbulent runs, and −19.0° (slope 0.61) for Athena++.
 
 ### C2. Trace from `README.md:15` to `evaluate.py:49` [praise]: No change
 
@@ -106,7 +111,7 @@ Thank you.
 
 ### C3. `evaluate.py:7–10`, the pre-registered test alone would pass the turbulent runs [suggestion]: No change to the repository
 
-As you note, the README already says this, in the first bullet under "Key result". I will carry it into the paper's results section. The paper will state that the turbulent runs (+6.1°, +9.0°) pass the pre-registered median-error test and fail only the slope test added in Week 7. The paper draft is not in the repository yet.
+As you note, the README already says this, in the first bullet under "Key result". I will carry it into the paper's results section. The paper will state that the turbulent runs (+5.8°, +9.2° after the rebuild) pass the pre-registered median-error test and fail only the slope test added in Week 7. The paper draft is not in the repository yet.
 
 ### D1. `AI_USE.md:6`, assistant model not named [suggestion]: Fixed in `d090176`
 
@@ -135,7 +140,7 @@ Thank you for auditing both branches and for the exact commands and hashes, whic
 
 ### Item 1, clone test (FAIL)
 
-- **The default branch holds the Week 2 project:** **Open.** Before Week 13, I will merge `week10observability` into `main` through a pull request on GitHub, so that a plain clone gets the project.
+- **The default branch holds the Week 2 project:** **Fixed** on 10 December: `main` now holds the final version (`week13`, tagged `v1.0-final`), so a plain clone gets the project.
 - **No `make reproduce`:** **Fixed** in `74e4ff8`. It runs `result`, `figures` and `check-reproducible`, and the README's first command block ends with it.
 - **Inline `#` comments fail in zsh:** **Fixed** in `74e4ff8`, as in A1 above, and tested in an interactive zsh.
 - **The Python version appears only in a comment:** **Fixed** in `74e4ff8` and `d378a9c`, as in A2 above.
@@ -152,8 +157,9 @@ Thank you for auditing both branches and for the exact commands and hashes, whic
 - **`stageAB_results.csv`:** partly **Fixed** in `74e4ff8`. Its entry is in `provenance_manual_alexis.json`, with your SHA-256 (`f149acb9…bc1ac5`).
   - The generating step is marked *to confirm*. The committed file lacks the Athena++ rows that `rebuild_alexis.py` would now write, so it predates the current script. The entry will be updated after the next `make rebuild`.
   - The entry is in a separate file because `ADOPT=1` regenerates `provenance_alexis.json`.
-- **AREPO snapshots:** **Open.** The two entries are in `provenance_manual_alexis.json`. I will fill in their URL, download date and SHA-256 from my copies before Week 13.
-- **The bug-1 404 URL:** **Open.** It is cleared by the CATS rebuild, as in C1 above.
+- **AREPO snapshots:** **Fixed** in `283f016`. All eight raw snapshots (four runs, gravity off and on) were downloaded again on 10 December; `provenance_manual_alexis.json` gives each one's URL, date and SHA-256, and `download_manifest_alexis.tsv` the exact download time. The two older entries (the archive's 512³ uniform files) now give their URLs; their download date and SHA-256 were never recorded, and they are superseded by the raw snapshots for the Stage B result.
+- **The bug-1 404 URL:** **Fixed** in `e9148c3`, by the CATS rebuild (C1 above).
+- **Every other raw file:** the fresh download's manifest also lists the 16 CATS Cho-ENO cubes, whose SHA-256 match those in the committed cache.
 
 ### Item 4, secret hygiene (PARTIAL): Fixed in `74e4ff8` and `1a62d92`
 
@@ -165,12 +171,10 @@ The README now says that `make reproduce` rewrites the tracked `results/key_resu
 
 ---
 
-## Still open, planned before Week 13
+## Still open
 
 | What | Comment | Needs |
 |---|---|---|
-| Merge `week10observability` into `main` | audit item 1 | a pull request on GitHub (it merges with no conflicts) |
-| CATS rebuild: `make check-full-rebuild CATS_DATA=<folder> ADOPT=1` | C1; audit item 3 | the CATS cubes, on my computer |
-| AREPO URL, date and SHA-256 | audit item 3 | my AREPO files |
 | One live `--mode llm` call | B1, step 4 | my API key; rebuild the answer key first |
-| The pre-registered-test sentence in the paper | C3 | the paper draft |
+| The generating step of `stageAB_results.csv` | audit item 3 | a `make rebuild`; the key result does not use this file |
+| The pre-registered-test sentence in the paper | C3 | the paper, `paper_final_alexis.tex` |

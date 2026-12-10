@@ -1,0 +1,101 @@
+{
+ "note": "AREPO runs, gravity off (snap_000) and on, gridded from the raw CATS snapshots",
+ "runs": {
+  "AREPO_B100_snap000": {
+   "code": "AREPO",
+   "gravity": false,
+   "snapshot": "000",
+   "description": "CATS AREPO mhd256GB100M10, gravity off, gridded by grid_arepo_alexis.py",
+   "source_sha256": "db94a165ba75fb7d11b69dc3974b5ccd012ad5b38b9d8694256e494af44323cc",
+   "dB_over_B0": 0.1281277089992356,
+   "rho": "arepo/mhd256GB100M10/grid256_snap000/dens.fits",
+   "bx": "arepo/mhd256GB100M10/grid256_snap000/magx.fits",
+   "by": "arepo/mhd256GB100M10/grid256_snap000/magy.fits",
+   "bz": "arepo/mhd256GB100M10/grid256_snap000/magz.fits"
+  },
+  "AREPO_B100_snap156": {
+   "code": "AREPO",
+   "gravity": true,
+   "snapshot": "156",
+   "description": "CATS AREPO mhd256GB100M10, gravity on, gridded by grid_arepo_alexis.py",
+   "source_sha256": "22f42d6e588aa1f03fa1f77a24f859618cd9257a33bf98f4a187aefd0776049b",
+   "dB_over_B0": 0.11865979506797857,
+   "rho": "arepo/mhd256GB100M10/grid256_snap156/dens.fits",
+   "bx": "arepo/mhd256GB100M10/grid256_snap156/magx.fits",
+   "by": "arepo/mhd256GB100M10/grid256_snap156/magy.fits",
+   "bz": "arepo/mhd256GB100M10/grid256_snap156/magz.fits"
+  },
+  "AREPO_B30_snap000": {
+   "code": "AREPO",
+   "gravity": false,
+   "snapshot": "000",
+   "description": "CATS AREPO mhd256GB30M10, gravity off, gridded by grid_arepo_alexis.py",
+   "source_sha256": "54942df18b9a65a16ddd615e61bc2abd7c411c1fc4b5e5d91164c6f4ffd3dd5b",
+   "dB_over_B0": 0.6503073034908654,
+   "rho": "arepo/mhd256GB30M10/grid256_snap000/dens.fits",
+   "bx": "arepo/mhd256GB30M10/grid256_snap000/magx.fits",
+   "by": "arepo/mhd256GB30M10/grid256_snap000/magy.fits",
+   "bz": "arepo/mhd256GB30M10/grid256_snap000/magz.fits"
+  },
+  "AREPO_B30_snap073": {
+   "code": "AREPO",
+   "gravity": true,
+   "snapshot": "073",
+   "description": "CATS AREPO mhd256GB30M10, gravity on, gridded by grid_arepo_alexis.py",
+   "source_sha256": "99fc32b9bf0456c886921470185fe6cdd690caf0ae8cee7befc0780064831920",
+   "dB_over_B0": 0.6508633622728314,
+   "rho": "arepo/mhd256GB30M10/grid256_snap073/dens.fits",
+   "bx": "arepo/mhd256GB30M10/grid256_snap073/magx.fits",
+   "by": "arepo/mhd256GB30M10/grid256_snap073/magy.fits",
+   "bz": "arepo/mhd256GB30M10/grid256_snap073/magz.fits"
+  },
+  "AREPO_B10_snap000": {
+   "code": "AREPO",
+   "gravity": false,
+   "snapshot": "000",
+   "description": "CATS AREPO mhd256GB10M10, gravity off, gridded by grid_arepo_alexis.py",
+   "source_sha256": "1e367f6c4779cb1c084a9d9841ead20b7889385b605c6cf9295e18472e179336",
+   "dB_over_B0": 2.2816622221644143,
+   "rho": "arepo/mhd256GB10M10/grid256_snap000/dens.fits",
+   "bx": "arepo/mhd256GB10M10/grid256_snap000/magx.fits",
+   "by": "arepo/mhd256GB10M10/grid256_snap000/magy.fits",
+   "bz": "arepo/mhd256GB10M10/grid256_snap000/magz.fits"
+  },
+  "AREPO_B10_snap066": {
+   "code": "AREPO",
+   "gravity": true,
+   "snapshot": "066",
+   "description": "CATS AREPO mhd256GB10M10, gravity on, gridded by grid_arepo_alexis.py",
+   "source_sha256": "c7d709a4ead6cfc3a73b0a5ea62669a18bb20c29bbaa97f25b9f37109a8283f0",
+   "dB_over_B0": 2.2849318038174973,
+   "rho": "arepo/mhd256GB10M10/grid256_snap066/dens.fits",
+   "bx": "arepo/mhd256GB10M10/grid256_snap066/magx.fits",
+   "by": "arepo/mhd256GB10M10/grid256_snap066/magy.fits",
+   "bz": "arepo/mhd256GB10M10/grid256_snap066/magz.fits"
+  },
+  "AREPO_B1_snap000": {
+   "code": "AREPO",
+   "gravity": false,
+   "snapshot": "000",
+   "description": "CATS AREPO mhd256GB1M10, gravity off, gridded by grid_arepo_alexis.py",
+   "source_sha256": "b5d50c4ea02589ebb6fba74d632523f27b1296c2fbc3304dccf8f2626e5444bf",
+   "dB_over_B0": 7.884027633547811,
+   "rho": "arepo/mhd256GB1M10/grid256_snap000/dens.fits",
+   "bx": "arepo/mhd256GB1M10/grid256_snap000/magx.fits",
+   "by": "arepo/mhd256GB1M10/grid256_snap000/magy.fits",
+   "bz": "arepo/mhd256GB1M10/grid256_snap000/magz.fits"
+  },
+  "AREPO_B1_snap051": {
+   "code": "AREPO",
+   "gravity": true,
+   "snapshot": "051",
+   "description": "CATS AREPO mhd256GB1M10, gravity on, gridded by grid_arepo_alexis.py",
+   "source_sha256": "0df5008080114c1a5e2af21fba35b6e9849db3f2d4f0f83fc0e48d5a2af38cbc",
+   "dB_over_B0": 8.036543993185566,
+   "rho": "arepo/mhd256GB1M10/grid256_snap051/dens.fits",
+   "bx": "arepo/mhd256GB1M10/grid256_snap051/magx.fits",
+   "by": "arepo/mhd256GB1M10/grid256_snap051/magy.fits",
+   "bz": "arepo/mhd256GB1M10/grid256_snap051/magz.fits"
+  }
+ }
+}

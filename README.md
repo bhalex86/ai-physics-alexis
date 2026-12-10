@@ -2,26 +2,39 @@
 
 **PHYS 7440 project, Bianca Alexis.** Chen et al. (2019, MNRAS 485, 3499) proposed estimating how far a cloud's magnetic field is tilted out of the plane of the sky from how weakly its dust emission is polarized. This project tests that method on public MHD simulations (CATS: Cho-ENO and AREPO runs), plus an Athena++ run of my own, where the true tilt is known. A read-only MCP server, **cats-tilt**, does the physics, so that Claude can answer questions about it without inventing numbers. Every answer carries a verification ID that can be checked independently.
 
-Branch: `week10observability`. The proposal (15 Oct 2026) is the reference for what "success" means.
+Branch: `week13` (final; `week10observability` is the version reviewed in Weeks 11–12). The proposal (15 Oct 2026) is the reference for what "success" means.
 
 ---
 
 ## Key result
 
-**The estimator works only at moderate field dispersion.** Pre-registered analysis, computed from the committed **pipeline 1.0 cache** (see *Pending rebuild* below): seven viewing angles, one snapshot per run, p_max = map maximum, graded over true tilts of 30–60°.
+**The estimator works only at moderate field dispersion.** Pre-registered analysis, rebuilt from the raw CATS files with pipeline 1.1 on 10 Dec 2026 (see *Confirmed from the raw files* below): seven viewing angles, one snapshot per run, p_max = map maximum, graded over true tilts of 30–60°.
 
-| Run (pipeline 1.0 cache) | δB/B₀ | Median error (low-S) | Slope | Grade |
+| Run | δB/B₀ | Median error (low-S) | Slope | Grade |
 |---|---|---|---|---|
-| CATS b1p1, b1p.01 | 0.51–0.58 | −1.9° | 0.75–0.81 | **PASS** |
-| CATS b.1p1, b.1p.01 (turbulent) | 4.4–5.8 | +6 to +9° | ≈ 0.04 | **FAIL**: the estimate stays near 52° whatever the true tilt |
-| Athena++, my own run (very ordered) | 0.21 | −19.0° | 0.62 | **FAIL**: biased low |
+| CATS b1p1, b1p.01 | 0.51–0.58 | −1.6° and −2.0° | 0.75–0.82 | **PASS** |
+| CATS b.1p1, b.1p.01 (turbulent) | 4.4–5.8 | +5.8° and +9.2° | ≈ 0.04 | **FAIL**: the estimate stays near 52° whatever the true tilt |
+| Athena++, my own run (very ordered) | 0.21 | −19.0° | 0.61 | **FAIL**: biased low |
 
 - **Turbulent fields** fail because depolarization along the line of sight, not the tilt, sets the polarization fraction. They would pass the pre-registered median-error test alone; the slope test (added in Week 7) catches them.
 - **Very ordered fields** fail in the other direction. No sightline lies near the plane of the sky, so p_max underestimates p₀ and every tilt comes out too low. With the true p₀ the same Athena++ maps give 43° at a true 45°. Chen et al. note this limit in their Appendix A, but find their own least-perturbed model unaffected; these runs are not.
 
 The full table, with 95% intervals, is in [`results/tilt_recovery_grades_alexis.md`](results/tilt_recovery_grades_alexis.md); the analysis is in [`PHYSICS_REVIEW_alexis.md`](PHYSICS_REVIEW_alexis.md).
 
-> **Pending rebuild.** The committed cache was built on 17 Nov by pipeline version 1.0. HW10 changed the method (cubic sampling of B, a KDE on every pixel, 5° tilts) and fixed a provenance bug (BUG_LOG.md, bug 1). The numbers above, and `make result`, are therefore reproducible from the committed cache, but **not yet confirmed from the raw CATS files with the current pipeline**. For the Athena++ run, whose raw file is in the repository, `make check-full-rebuild` does that: two builds from the raw file are identical, and they differ from the committed rows by at most 0.2° (`results/full_rebuild_check_alexis.txt`). For the CATS runs it needs the cubes: `make check-full-rebuild CATS_DATA=<folder> ADOPT=1` rebuilds, checks and replaces the committed cache and result.
+> **Confirmed from the raw files.** On 10 Dec 2026 every raw simulation file was downloaded again into a fresh folder by `download_data_alexis.sh`, which records each file's URL, download time and SHA-256 in [`download_manifest_alexis.tsv`](download_manifest_alexis.tsv). `make check-full-rebuild CATS_DATA=<folder> ADOPT=1` then built the cache twice from those files: the two builds are identical, every raw file has the same SHA-256 as the files the 17 Nov cache was built from, and the current method (HW10: cubic sampling of B, a KDE on every pixel, 5° tilts) moves the numbers by at most 2.9° (`results/full_rebuild_check_alexis.txt`). The rebuilt cache and result were adopted (commit `e9148c3`). The rebuild ran on Python 3.14.7 with all 140 locked packages at their pinned versions; the reference is 3.13.
+
+## Stage B: does self-gravity change it? (AREPO)
+
+The proposal's second question. Each CATS AREPO run is stored at the moment self-gravity is switched on (`snap_000`, t = 0) and later (gravity on). Both snapshots of all four runs were gridded to 256³ from the raw moving-mesh files by `grid_arepo_alexis.py`, estimated with the same method, and graded with the same test as the key result:
+
+| AREPO run | δB/B₀ (off / on) | Median error, gravity off → on | Slope off → on | Grade off → on |
+|---|---|---|---|---|
+| B100 (very ordered) | 0.13 / 0.12 | −14.8° → −10.3° | 0.60 → 0.75 | **PASS → PASS** |
+| B30 (moderate) | 0.65 / 0.65 | −2.3° → −1.7° | 0.51 → 0.78 | **PASS → PASS** |
+| B10 (turbulent) | 2.28 / 2.29 | +7.8° → +7.6° | −0.09 → −0.05 | **FAIL → FAIL** |
+| B1 (very turbulent) | 7.9 / 8.0 | +10.5° → +12.3° | 0.06 → 0.03 | **FAIL → FAIL** |
+
+**Self-gravity changes no grade; the field dispersion decides.** AREPO, a different code, reproduces the Cho-ENO pattern: the tilt is recovered at low dispersion and not at high dispersion, where the estimate stays near 50–55°. The most ordered run is biased low, as the Athena++ run is, and is borderline with gravity off (P(pass) = 0.49). Gravity makes the gas clumpier (density σ/mean rises in every run) without tangling the field (δB/B₀ unchanged), and slightly improves tracking in the ordered runs. Full table: [`results/arepo/arepo_grades_alexis.md`](results/arepo/arepo_grades_alexis.md); figure: `results/arepo/arepo_gravity_alexis.png`. Cross-check: the new grid of B100 `snap_156` matches the archive's own 512³ uniform grid of the same snapshot (log-density correlation 0.91, same δB/B₀).
 
 ## Reproduce it
 
@@ -31,38 +44,41 @@ If `python3.13` is not found, install Python 3.13 first: on macOS with `brew ins
 
 ```bash
 git clone https://github.com/bhalex86/ai-physics-alexis.git && cd ai-physics-alexis
-git checkout week10observability
+git checkout week13
 python3.13 -m venv .venv && source .venv/bin/activate
 pip install -r requirements-lock.txt
 make reproduce
 ```
 
-`requirements-lock.txt` holds the exact versions the result was made with. `make reproduce` needs no download. It makes the key result and the two diagnostic figures, then checks that the result is identical when made twice and matches the committed files. It rewrites the tracked `results/key_result_run_alexis.jsonl` and can rewrite the PNGs, so `git status` may not be clean afterwards.
+`requirements-lock.txt` holds the exact versions the result was made with. `make reproduce` needs no download. It makes the key result, the Stage B (AREPO) grades and figure, and the two diagnostic figures, then checks that the result is identical when made twice and matches the committed files. It rewrites the tracked `results/key_result_run_alexis.jsonl` and can rewrite the PNGs, so `git status` may not be clean afterwards.
 
 For the optional API keys, copy `.env.example` to `.env`.
 
 | Command | What it shows |
 |---|---|
-| `make reproduce` | `result`, `figures` and `check-reproducible` in one go |
+| `make reproduce` | `result`, `arepo`, `figures` and `check-reproducible` in one go |
+| `make arepo` | the Stage B grades (gravity off vs on) and figure in `results/arepo/`, from the committed AREPO estimates |
 | `make result` | the key figure, tables and the run's JSON log in `results/` |
 | `make check-env` | your Python version (reference 3.13), and whether every installed package is the version in `requirements-lock.txt` |
-| `make check-reproducible` | two runs are identical, and match the committed files (tables byte for byte, figure pixel for pixel) |
+| `make check-reproducible` | two runs are identical, and match the committed files (tables byte for byte; figure to within 0.1 % of pixels, since anti-aliasing differs between macOS and Linux) |
 | `make check-full-rebuild` | the cache itself, rebuilt **from the raw simulation files** twice, matches itself and the committed cache (Athena++ in about 30 s; add `CATS_DATA=<folder>` or `FETCH=1` for CATS) |
-| `make test` | 117 offline tests: the physics checked against Chen's equations, the pipeline, the server, the logging |
+| `make test` | 123 offline tests: the physics checked against Chen's equations, the pipeline, the server, the logging |
 | `make trace` | the call tree of the run that made the committed result, read from its log |
 | `make review-checks` | recomputes every number quoted in the review documents |
 | `make rebuild` | recomputes everything from the CATS and AREPO data (needs the data; about 2 GB of downloads) |
+| `bash download_data_alexis.sh [folder]` | downloads every raw file this project uses (CATS Cho-ENO about 1 GB; `ALL_AREPO=1` for all four AREPO runs, about 18 GB more) and records URL, time and SHA-256 of each |
 
 ### Figures
 
 | Figure | Made by | Command |
 |---|---|---|
 | `results/tilt_recovery_alexis.png` | `make_key_result_alexis.py` | `make result` |
+| `results/arepo/arepo_gravity_alexis.png` | `grade_arepo_alexis.py` | `make arepo` |
 | `comparison_baseline_alexis.png` | `make_figures_alexis.py`, `comparison_baseline()` | `make figures` |
 | `athena_p0_diagnosis_alexis.png` | `make_figures_alexis.py`, `athena_p0_diagnosis()` | `make figures` |
 | `hw8/architecture_alexis.png`, `.pdf` | `hw8/architecture_alexis.dot` | `make architecture` |
 
-Inputs the pipeline does not record (AREPO, `stageAB_results.csv`) are listed in `provenance_manual_alexis.json`.
+Inputs the pipeline does not record (AREPO, `stageAB_results.csv`) are listed in `provenance_manual_alexis.json`; every downloaded raw file is in `download_manifest_alexis.tsv`.
 
 ## Connect the MCP server and the data to Claude Desktop
 
@@ -125,7 +141,7 @@ The first command lists every tool call in order. For the second, `VALID` and `M
 - **Every tool call is logged** as one JSON line: timestamp, tool, sanitized inputs, output summary, time in ms, success or failure (`obs_logging_alexis.py`). Read any log with `python trace_alexis.py <log>`.
 - **Seeds and randomness:** every entry point seeds 42. LLM output cannot be made deterministic (Claude Sonnet 5.5 accepts no temperature setting), so the harness pins the settings it can and asks every question 3 times. [`REPRODUCIBILITY.md`](REPRODUCIBILITY.md) lists every source of randomness.
 - **Claude's numbers are verified, not trusted.** Each tool result is signed with a key Claude never sees (`verify.py`). An answer counts only if its number appears in a signed tool call it cites.
-- **Bugs:** [`BUG_LOG.md`](BUG_LOG.md) lists nine found and fixed, each with a regression test.
+- **Bugs:** [`BUG_LOG.md`](BUG_LOG.md) lists eleven found and fixed, each with a regression test.
 
 ## For reviewers
 

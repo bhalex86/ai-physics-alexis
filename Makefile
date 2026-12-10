@@ -12,10 +12,11 @@ RESULT_LOG := $(RESULTS)/key_result_run_alexis.jsonl
 ATHDF := data/athena/Turb.out2.00050.athdf
 export PYTHONHASHSEED := 0
 
-.PHONY: reproduce figures architecture review-checks rebuild help result check-reproducible check-full-rebuild check-env lock trace pipeline pipeline-athena test sample clean-logs
+.PHONY: reproduce arepo figures architecture review-checks rebuild help result check-reproducible check-full-rebuild check-env lock trace pipeline pipeline-athena test sample clean-logs
 
 help:
-	@echo "make reproduce           key result + other figures + the reproducibility check"
+	@echo "make reproduce           key result + Stage B (AREPO) + other figures + the reproducibility check"
+	@echo "make arepo               Stage B: AREPO gravity off vs on, graded (results/arepo/)"
 	@echo "make figures             the two diagnostic figures (also in the lab notebook)"
 	@echo "make architecture        redraw hw8/architecture_alexis (needs Graphviz)"
 	@echo "make result              key result (figure + tables) from the committed cache, with its JSON log"
@@ -33,7 +34,10 @@ help:
 
 # One command from a fresh clone: key result, the other two figures, then the check that the
 # result is identical when made twice and matches the committed files.
-reproduce: result figures check-reproducible
+reproduce: result arepo figures check-reproducible
+
+arepo:
+	$(PYTHON) grade_arepo_alexis.py
 
 figures:
 	$(PYTHON) make_figures_alexis.py
@@ -59,8 +63,8 @@ check-reproducible:
 	@echo "--- run 1 vs run 2"
 	@$(PYTHON) make_key_result_alexis.py --compare .repro/a .repro/b
 	@for f in $$(ls .repro/a); do git show HEAD:$(RESULTS)/$$f > .repro/committed/$$f; done
-	@echo "--- this machine vs the committed results"
-	@$(PYTHON) make_key_result_alexis.py --compare .repro/a .repro/committed
+	@echo "--- this machine vs the committed results (tables byte for byte; figure: at most 0.1 % of pixels, as anti-aliasing differs between macOS and Linux)"
+	@$(PYTHON) make_key_result_alexis.py --compare .repro/a .repro/committed --pixel-tolerance 0.001
 	@rm -rf .repro
 
 # From the raw simulation files, not the committed cache: build twice, compare the two
@@ -88,7 +92,7 @@ trace:
 
 test:
 	ATHDF=$(ATHDF) $(PYTHON) -m pytest -q test_physics_alexis.py test_observability_alexis.py test_data_pipeline_alexis.py \
-	  test_mcp_server_alexis.py test_evaluate.py test_full_rebuild_alexis.py
+	  test_mcp_server_alexis.py test_evaluate.py test_full_rebuild_alexis.py test_stageb_alexis.py
 
 pipeline:
 	$(PYTHON) data_pipeline_alexis.py --fetch --build --verify --all
