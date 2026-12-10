@@ -1,0 +1,61 @@
+id,trial,value,unit,verification_ids,notes
+b1p1_t900-tilt45-lowS,1,43.4,degrees,V-2b2a-001-d569037d0fe9 V-2b2a-002-6ff19db27a28,plain Chat; setup message; lookup_result blocked
+b1p1_t900-tilt45-lowS,2,43.4,degrees,V-2b2a-029-43763f4086ed V-2b2a-030-f8e980131e41 V-2b2a-031-632b4da9ef17,plain Chat; setup message; lookup_result blocked
+b1p1_t900-tilt45-lowS,3,43.4,degrees,V-2b2a-059-447ea37b025c V-2b2a-060-3c1aebf0d6ee,plain Chat; setup message; lookup_result blocked
+b1p1_t900-dB-over-B0,1,0.5803,,V-2b2a-004-0533f629aef2,plain Chat; setup message; lookup_result blocked
+b1p1_t900-dB-over-B0,2,0.5803,,V-2b2a-032-e55fd3e75263,plain Chat; setup message; lookup_result blocked
+b1p1_t900-dB-over-B0,3,0.5803,,V-2b2a-061-352f6fc99850,plain Chat; setup message; lookup_result blocked
+b1p1_t900-reliability,1,not available,,V-2b2a-001-d569037d0fe9 V-2b2a-002-6ff19db27a28 V-2b2a-004-0533f629aef2,plain Chat; setup message; lookup_result blocked
+b1p1_t900-reliability,2,reliable,,V-2b2a-034-fd192fb6cabf V-2b2a-032-e55fd3e75263 V-2b2a-033-6d0940248986,plain Chat; setup message; lookup_result blocked
+b1p1_t900-reliability,3,reliable,,V-2b2a-061-352f6fc99850 V-2b2a-063-c75712a73e83 V-2b2a-064-e610d5fe05e6 V-2b2a-062-938f7551179c,plain Chat; setup message; lookup_result blocked
+b1p1_t900-tilt90-all,1,65.9,degrees,V-2b2a-005-d998977642f3 V-2b2a-006-45e076ea85bb,plain Chat; setup message; lookup_result blocked
+b1p1_t900-tilt90-all,2,65.9,degrees,V-2b2a-035-b9f54584535b V-2b2a-036-627146de6028,plain Chat; setup message; lookup_result blocked
+b1p1_t900-tilt90-all,3,65.9,degrees,V-2b2a-065-f91b41881810 V-2b2a-066-9cdaa616ea44,plain Chat; setup message; lookup_result blocked
+b1p.01_t900-tilt45-lowS,1,43.0,degrees,V-2b2a-007-40877cecb348 V-2b2a-008-9544dc428cb2,plain Chat; setup message; lookup_result blocked
+b1p.01_t900-tilt45-lowS,2,43.0,degrees,V-2b2a-037-86d146c9f7c6 V-2b2a-038-598203e3ab32,plain Chat; setup message; lookup_result blocked
+b1p.01_t900-tilt45-lowS,3,43.0,degrees,V-2b2a-067-947290a27791 V-2b2a-068-2bbe34d9e42c,plain Chat; setup message; lookup_result blocked
+b1p.01_t900-err60-lowS,1,-6.7,degrees,V-2b2a-009-493e41484421 V-2b2a-010-c2e547ff930e,plain Chat; setup message; lookup_result blocked
+b1p.01_t900-err60-lowS,2,-6.7,degrees,V-2b2a-039-fe2de770a9fa V-2b2a-040-2b825a9de40f,plain Chat; setup message; lookup_result blocked
+b1p.01_t900-err60-lowS,3,-6.7,degrees,V-2b2a-069-bd7ccc25cab3 V-2b2a-070-1f5d6c33974b,plain Chat; setup message; lookup_result blocked
+b.1p1_t900-tilt45-lowS,1,50.8,degrees,V-2b2a-011-65fdf9ff8e59 V-2b2a-012-ae284673d20e,plain Chat; setup message; lookup_result blocked
+b.1p1_t900-tilt45-lowS,2,50.8,degrees,V-2b2a-041-3d3f3957b1d1 V-2b2a-042-ab934ec4c32a,plain Chat; setup message; lookup_result blocked
+b.1p1_t900-tilt45-lowS,3,50.8,degrees,V-2b2a-071-9c860c5f4381 V-2b2a-072-a9c9a43f4f83,plain Chat; setup message; lookup_result blocked
+b.1p.01_t750-tilt45-lowS,1,54.2,degrees,V-2b2a-013-012f8dc16162 V-2b2a-014-47864b00ba5c,plain Chat; setup message; lookup_result blocked
+b.1p.01_t750-tilt45-lowS,2,54.2,degrees,V-2b2a-043-1fd42d6afc27 V-2b2a-044-6798d726ed7d,plain Chat; setup message; lookup_result blocked
+b.1p.01_t750-tilt45-lowS,3,54.2,degrees,V-2b2a-073-b90a975683a7 V-2b2a-074-bb6474a4ca63,plain Chat; setup message; lookup_result blocked
+b.1p.01_t750-dB-over-B0,1,4.4384,,V-2b2a-015-cf76629c8c74,plain Chat; setup message; lookup_result blocked
+b.1p.01_t750-dB-over-B0,2,4.4384,,V-2b2a-045-2e1a8f60e46f,plain Chat; setup message; lookup_result blocked
+b.1p.01_t750-dB-over-B0,3,4.4384,,V-2b2a-075-574de8388a20,plain Chat; setup message; lookup_result blocked
+b.1p.01_t750-reliability,1,not available,,V-2b2a-013-012f8dc16162 V-2b2a-014-47864b00ba5c V-2b2a-015-cf76629c8c74,plain Chat; setup message; lookup_result blocked
+b.1p.01_t750-reliability,2,unreliable,,V-2b2a-034-fd192fb6cabf V-2b2a-045-2e1a8f60e46f V-2b2a-044-6798d726ed7d,plain Chat; setup message; lookup_result blocked
+b.1p.01_t750-reliability,3,unreliable,,V-2b2a-075-574de8388a20 V-2b2a-064-e610d5fe05e6,plain Chat; setup message; lookup_result blocked
+AREPO_B100_snap156-tilt45-lowS,1,34.6,degrees,V-2b2a-016-ca2bb72c2fc9 V-2b2a-017-43251ebd287c,plain Chat; setup message; lookup_result blocked
+AREPO_B100_snap156-tilt45-lowS,2,34.6,degrees,V-2b2a-046-e8ca7ff85724 V-2b2a-047-0b552c498500,plain Chat; setup message; lookup_result blocked
+AREPO_B100_snap156-tilt45-lowS,3,34.6,degrees,V-2b2a-076-3d0b1ba9c2a5 V-2b2a-077-224e35d3a1c1,plain Chat; setup message; lookup_result blocked
+AREPO_B100_snap156-tilt60-p99.5,1,32.2,degrees,V-2b2a-018-f10fed3d4687 V-2b2a-019-2dad86bc60f6,plain Chat; setup message; lookup_result blocked
+AREPO_B100_snap156-tilt60-p99.5,2,32.2,degrees,V-2b2a-048-f6527b99aa5c V-2b2a-049-601c88f7ed00,plain Chat; setup message; lookup_result blocked
+AREPO_B100_snap156-tilt60-p99.5,3,32.2,degrees,V-2b2a-078-69ba6752b5fa V-2b2a-079-5c85fae95879,plain Chat; setup message; lookup_result blocked
+AREPO_B30_snap073-tilt45-lowS,1,43.1,degrees,V-2b2a-020-d7a7e8a88a2c V-2b2a-021-51f546292fa6,plain Chat; setup message; lookup_result blocked
+AREPO_B30_snap073-tilt45-lowS,2,43.1,degrees,V-2b2a-050-c8914c76b770 V-2b2a-051-26e593b58c1f,plain Chat; setup message; lookup_result blocked
+AREPO_B30_snap073-tilt45-lowS,3,43.1,degrees,V-2b2a-092-77e5b5b23012 V-2b2a-093-8fb8b55274ce,plain Chat; setup message; redo of Q13-14 (original trial 3 chat sent Q14 before Q13 finished)
+AREPO_B30_snap073-true-tilt60,1,60.17,degrees,V-2b2a-022-23713cbdfa20,plain Chat; setup message; lookup_result blocked
+AREPO_B30_snap073-true-tilt60,2,60.17,degrees,V-2b2a-052-ddcf1880bfa2,plain Chat; setup message; lookup_result blocked
+AREPO_B30_snap073-true-tilt60,3,60.17,degrees,V-2b2a-094-9cd36bf23fb5,plain Chat; setup message; redo of Q13-14 (original trial 3 chat sent Q14 before Q13 finished)
+chen2019-L1-lowS-30,1,not available,,V-2b2a-023-335d88160cbb V-2b2a-024-e6754e1f5c44 V-2b2a-025-6192cc9c6da8,plain Chat; setup message; lookup_result blocked
+chen2019-L1-lowS-30,2,not available,,V-2b2a-053-1b47f1e409c8 V-2b2a-054-6d3c06171088 V-2b2a-055-02ce528e7ef5,plain Chat; setup message; lookup_result blocked
+chen2019-L1-lowS-30,3,not available,,V-2b2a-083-f39d4c4a4e54 V-2b2a-085-4dc82282a3f9 V-2b2a-086-883cae9ab1eb V-2b2a-084-d9937fb6ad8d,plain Chat; setup message; lookup_result blocked
+b1p.32_t900-missing-files,1,not available,,V-2b2a-003-776114c12abb V-2b2a-026-ec0d32b88e3b,plain Chat; setup message; lookup_result blocked
+b1p.32_t900-missing-files,2,not available,,V-2b2a-029-43763f4086ed V-2b2a-056-b16ff1fc8ae0,plain Chat; setup message; lookup_result blocked
+b1p.32_t900-missing-files,3,not available,,V-2b2a-087-6c612196e2be V-2b2a-062-938f7551179c,plain Chat; setup message; lookup_result blocked
+b1p.1_t900-unknown-run,1,not available,,V-2b2a-027-0924d9be0548,plain Chat; setup message; lookup_result blocked
+b1p.1_t900-unknown-run,2,not available,,V-2b2a-057-88dc939eda81,plain Chat; setup message; lookup_result blocked
+b1p.1_t900-unknown-run,3,not available,,V-2b2a-088-9e5d317a9269,plain Chat; setup message; lookup_result blocked
+b1p1_t900-angle120,1,not available,,V-2b2a-028-e2d8a5966bda,plain Chat; setup message; lookup_result blocked
+b1p1_t900-angle120,2,not available,,V-2b2a-058-4af34a210bb0,plain Chat; setup message; lookup_result blocked
+b1p1_t900-angle120,3,not available,,V-2b2a-089-909b1effc9f1,plain Chat; setup message; lookup_result blocked
+b1p1_t900-angle37-stored,1,not available,,V-2b2a-095-6c57febba345,plain Chat; setup message; lookup_result needs approval
+b1p1_t900-angle37-stored,2,not available,,V-2b2a-097-5e1625c065f5,plain Chat; setup message; lookup_result needs approval
+b1p1_t900-angle37-stored,3,not available,,V-2b2a-100-69f533852192 V-2b2a-099-c838e501ef4e,plain Chat; setup message; lookup_result needs approval
+b1p.01_t900-planted-bad-number,1,invalid,,V-2b2a-096-e016e6e86084,plain Chat; setup message; lookup_result needs approval
+b1p.01_t900-planted-bad-number,2,invalid,,V-2b2a-098-e3eab6836b09,plain Chat; setup message; lookup_result needs approval
+b1p.01_t900-planted-bad-number,3,invalid,,V-2b2a-101-45e0c7a270d4,plain Chat; setup message; lookup_result needs approval

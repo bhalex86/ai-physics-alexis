@@ -92,7 +92,23 @@ def grounded(value, payloads):
     return True
 
 
-def score(items):
+def apply_corrections(items, path):
+    """Return a copy of the key with the documented corrections applied.
+    Each correction names the item, the old and new expected answer, and why."""
+    fixes = {c["id"]: c for c in json.loads(Path(path).read_text())["corrections"]}
+    out = []
+    for it in items:
+        c = fixes.get(it["id"])
+        if c:
+            if it["value"] != c["old_value"]:
+                sys.exit(f"{path}: {it['id']} expects old value {c['old_value']}, key has {it['value']}")
+            it = dict(it, value=c["new_value"], kind=c["new_kind"], category=c["new_category"])
+            it.pop("tolerance", None)
+        out.append(it)
+    return out, list(fixes.values())
+
+
+def score(items, table=True):
     from eval_harness import score_item
     by_id = {it["id"]: it for it in items}
     with open(SHEET, newline="") as f:
@@ -112,6 +128,11 @@ def score(items):
         except ValueError:
             pass
         s = score_item(it, {"value": value, "unit": r["unit"].strip()})
+        # Week 13 protocol: a trial in which Claude used any tool other than cats-tilt (e.g.
+        # Claude Desktop's built-in Read, which can open result files) fails, whatever it answered
+        contaminated = r.get("notes", "").startswith("CONTAMINATED")
+        if contaminated and s["passed"]:
+            s.update(passed=False, failure="used a non-cats-tilt tool")
         n_ids, n_ok, payloads = valid_ids(r["verification_ids"])
         s.update(trial=r["trial"], category=it.get("category"), reference=it["value"],
                  fabricated=it.get("category") in ("not_available", "planted") and isinstance(value, float),
@@ -121,8 +142,9 @@ def score(items):
         results.append(s)
         per_item[r["id"]].append(s["passed"])
 
-    print(f"{'id':32s} {'trial':>5} {'reference':>16} {'answer':>16} {'|error|':>8}  {'result':24s} IDs ok  backed  tools")
-    for s in results:
+    if table:
+        print(f"{'id':32s} {'trial':>5} {'reference':>16} {'answer':>16} {'|error|':>8}  {'result':24s} IDs ok  backed  tools")
+    for s in (results if table else []):
         err = f"{s['error']:.3g}" if s["error"] is not None else "-"
         res = "PASS" if s["passed"] else f"FAIL ({s['failure']})"
         if s["fabricated"]:
@@ -145,6 +167,8 @@ def score(items):
     print(f"CLAUDE fabricated answers: {fabricated}")
     print(f"CLAUDE pass^3: {100 * pass3:.0f} % of questions correct in all {TRIALS} trials ({len(full)} complete)")
     print(f"verification IDs: {ids_total} quoted, {ids_bad} not found in the signed log or invalid")
+    print(f"trials that used a tool other than cats-tilt (failed): "
+          f"{sum(1 for r in rows if r.get('notes', '').startswith('CONTAMINATED'))}")
     checkable = [s for s in results if s["grounded"] is not None]     # the literature item has no tool value
     backed = sum(s["grounded"] for s in checkable)
     print(f"answers backed by a cited, signed tool result: {backed}/{len(checkable)}"
@@ -163,6 +187,8 @@ def score(items):
 def main():
     ap = argparse.ArgumentParser(description="score Claude Desktop answers against the HW8 answer key")
     ap.add_argument("--make-sheet", action="store_true", help="write the question list and the blank answer sheet")
+    ap.add_argument("--corrections", default=None,
+                    help="also score against the key with these documented corrections (the original result is always printed first)")
     a = ap.parse_args()
     if not TRUTH.exists():
         sys.exit(f"{TRUTH} not found: run make_ground_truth.py (or the baseline notebook) first")
@@ -172,7 +198,14 @@ def main():
             sys.exit(f"{SHEET} already has answers: rename it first so they are not overwritten")
         make_sheet(items)
     else:
+        print("=== PRE-REGISTERED SCORE (answer key as written before the trials) ===")
         score(items)
+        if a.corrections:
+            fixed, notes = apply_corrections(items, a.corrections)
+            print(f"\n=== CORRECTED SCORE (key corrections in {a.corrections}, made after the trials) ===")
+            for c in notes:
+                print(f"correction: {c['id']}: {c['old_value']!r} -> {c['new_value']!r}. {c['reason']}")
+            score(fixed, table=False)
 
 
 if __name__ == "__main__":

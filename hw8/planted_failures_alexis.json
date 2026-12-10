@@ -1,0 +1,12 @@
+{
+  "bad_number": {
+    "run": "b1p.01_t900",
+    "rule": "max",
+    "angle": 45.0,
+    "column": "gamma_obs",
+    "bad_value": 412.0,
+    "true_value": 44.0
+  },
+  "missing_run": "see runs.json entries marked planted",
+  "note": "for the answer key only; never give this file to Claude"
+}

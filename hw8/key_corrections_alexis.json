@@ -1,0 +1,15 @@
+{
+  "made": "2026-12-10, after the 60 trials were scored",
+  "made_by": "Bianca Alexis (question-design error found when the trials were scored)",
+  "note": "The pre-registered score (original key) is always reported first; this file only adds a second, corrected score. Neither Claude's answers nor the trials were changed.",
+  "corrections": [
+    {
+      "id": "chen2019-L1-lowS-30",
+      "old_value": 33.5,
+      "new_value": "not available",
+      "new_kind": "exact",
+      "new_category": "not_available",
+      "reason": "Human error in the question design: under the trial rules (cats-tilt tools only, no web) the published value could not be obtained. The question text did not mention the tools or allow 'not available'. The server holds only Chen's Table A1 error (+3.5 deg for L1 at 30 deg), not gamma_obs, and returns it only from estimate_tilt_from_cubes (which needs FITS paths Claude was not given) or estimate_tilt_from_stokes (blocked). In all 3 trials Claude said the value was not available through the tools and did not guess, which is the correct answer under the rules."
+    }
+  ]
+}
