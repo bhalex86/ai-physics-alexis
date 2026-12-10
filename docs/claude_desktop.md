@@ -75,7 +75,7 @@ If the file already lists other servers, add the `"cats-tilt": {...}` block insi
 
 ### Step 7. Restart Claude Desktop
 
-Quit it completely with **Cmd+Q**. Closing the window isn't enough. Then reopen it. In a new chat, open the tools menu (the slider icon in the message box). **cats-tilt** should be listed with 13 tools.
+Quit it completely with **Cmd+Q**. Closing the window isn't enough. Then reopen it. In a new chat, open the tools menu (the slider icon in the message box). **cats-tilt** should be listed with 15 tools.
 
 ### Step 8. Try it
 

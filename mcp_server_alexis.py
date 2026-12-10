@@ -314,9 +314,17 @@ def allowed_roots():
     return roots
 
 
+ATHDF_SUFFIXES = (".athdf",)
+DATA_SUFFIXES = FITS_SUFFIXES + ATHDF_SUFFIXES
+
+
 def check_fits_path(path):
+    return check_data_path(path, FITS_SUFFIXES, "a FITS file")
+
+
+def check_data_path(path, suffixes, what):
     if not isinstance(path, str) or not path.strip():
-        raise ToolFailure("INVALID_INPUT", "a FITS file path is required")
+        raise ToolFailure("INVALID_INPUT", f"{what} path is required")
     p = Path(path).expanduser()
     if not p.is_absolute():
         p = base_dir() / p
@@ -324,8 +332,8 @@ def check_fits_path(path):
     if not any(p == r or r in p.parents for r in allowed_roots()):
         raise ToolFailure("PATH_NOT_ALLOWED", f"'{path}' is outside the allowed folders "
                         f"({', '.join(str(r) for r in allowed_roots())})")
-    if not p.name.lower().endswith(FITS_SUFFIXES):
-        raise ToolFailure("INVALID_INPUT", f"'{p.name}' is not a FITS file (expected {', '.join(FITS_SUFFIXES)})")
+    if not p.name.lower().endswith(suffixes):
+        raise ToolFailure("INVALID_INPUT", f"'{p.name}' is not {what} (expected {', '.join(suffixes)})")
     if not p.exists():
         raise ToolFailure("FILE_NOT_FOUND", f"file not found: {p}")
     return p
@@ -706,6 +714,56 @@ def inspect_fits(path: _fits_arg("The file to describe")) -> dict[str, Any]:
     return {"file": rec, "hdus": hdus, "looks_like": kind}
 
 
+def estimate_from_arrays(rho, B, line_of_sight, angle, pct, input_kind):
+    """Chen's estimator on a density cube and field cubes (shared by the FITS and
+    Athena++ tools): views, truth, estimate, field checks, regime and uncertainty."""
+    shapes = {rho.shape} | {b.shape for b in B.values()}
+    if len(shapes) != 1 or rho.ndim != 3 or len(set(rho.shape)) != 1:
+        raise ToolFailure("INVALID_INPUT", f"density and Bx, By, Bz must be equal n x n x n cubes; got shapes "
+                        f"{[rho.shape] + [B[c].shape for c in 'xyz']}")
+    if not np.all(rho > 0):
+        raise ToolFailure("INVALID_INPUT", "density must be positive everywhere")
+    checks = cube_checks(B)
+    field_ax, perp_ax, mean = rm.choose_axes(B)
+    if line_of_sight == "tilted":
+        _, Q, U, p, cos2g = rm.rotated_maps(rho, B, angle, field_ax, perp_ax)
+        truth = rm.true_gamma(mean, angle, field_ax, perp_ax)
+        view = {"line_of_sight": "tilted", "angle_deg": angle, "tilted_toward_axis": perp_ax}
+    else:
+        ax = {"z": 0, "y": 1, "x": 2}[line_of_sight]
+        _, Q, U, p, cos2g = fm.stokes_maps(rho, B, los_axis=ax)
+        truth = fm.true_gamma_B(B, ax)
+        view = {"line_of_sight": line_of_sight, "angle_deg": None}
+    alt_pct = 99.5 if pct == 100 else 100.0
+    main = estimate_core(Q, U, p, pct, mask_border=True)
+    alt = estimate_core(Q, U, p, alt_pct, mask_border=True)
+    g2d = np.degrees(np.arccos(np.sqrt(np.clip(cos2g, 0, 1))))
+    out = {"input_kind": input_kind, "view": view, "pmax_percentile": pct,
+           "field_axis": field_ax,
+           "estimate_deg": {"all_pixels": rnd(main["gamma_obs"], 2),
+                            "low_S": rnd(main["gamma_obs_lowS"], 2)},
+           "true_tilt_gamma_B_deg": rnd(truth, 2),
+           "true_tilt_gamma_2D_peak_deg": rnd(fm.kde_peak(g2d), 2),
+           "error_deg": {"all_pixels": rnd(main["gamma_obs"] - truth, 2),
+                         "low_S": rnd(main["gamma_obs_lowS"] - truth, 2)},
+           "map_statistics": {"p_max": rnd(main["p_max"], 4), "p0_derived": rnd(main["p0_derived"], 4),
+                              "median_S_deg": rnd(main["median_S_deg"], 3),
+                              "n_pixels": main["n_pixels_used"]},
+           "field_label_checks": checks,
+           "field_regime": regime(checks["dB_over_B0"]),
+           "uncertainty": uncertainty_block(main, alt, alt_pct)}
+    out.update(flat_fields(out))
+    w = []
+    if not checks["divB_labels_consistent"] or checks["anisotropy_consistent"] is False:
+        w.append("field-label checks disagree: Bx/By/Bz may be mislabelled, so the tilt may be wrong")
+    if out["field_regime"]["reliability"] != "reliable":
+        w.append(out["field_regime"]["note"])
+        out["uncertainty"]["caveats"].insert(0, out["field_regime"]["note"])
+    if w:
+        out["warnings"] = w
+    return out
+
+
 @mcp.tool()
 @receipted
 def estimate_tilt_from_cubes(density: _fits_arg("3-D gas density cube"),
@@ -731,50 +789,76 @@ def estimate_tilt_from_cubes(density: _fits_arg("3-D gas density cube"),
              (("density", density), ("bx", bx), ("by", by), ("bz", bz))}
     rho = read_fits_array(paths["density"])
     B = {c: read_fits_array(paths[f"b{c}"]) for c in "xyz"}
-    shapes = {rho.shape} | {b.shape for b in B.values()}
-    if len(shapes) != 1 or rho.ndim != 3 or len(set(rho.shape)) != 1:
-        raise ToolFailure("INVALID_INPUT", f"all four files must be equal n x n x n cubes; got shapes "
-                        f"{[rho.shape] + [B[c].shape for c in 'xyz']}")
-    if not np.all(rho > 0):
-        raise ToolFailure("INVALID_INPUT", "density must be positive everywhere")
-    checks = cube_checks(B)
-    field_ax, perp_ax, mean = rm.choose_axes(B)
-    if line_of_sight == "tilted":
-        _, Q, U, p, cos2g = rm.rotated_maps(rho, B, angle, field_ax, perp_ax)
-        truth = rm.true_gamma(mean, angle, field_ax, perp_ax)
-        view = {"line_of_sight": "tilted", "angle_deg": angle, "tilted_toward_axis": perp_ax}
+    return estimate_from_arrays(rho, B, line_of_sight, angle, pct, "simulation cubes")
+
+
+@mcp.tool()
+@receipted
+def list_data_files(folder: Annotated[str, Field(description="Optional: a folder inside an allowed "
+                                                  "folder to list; empty = every allowed folder.")] = ""
+                    ) -> dict[str, Any]:
+    """List the simulation and map files the server may read: FITS files (.fits, .fits.gz,
+    .fit, .fts) and Athena++ outputs (.athdf), in the project folder and the folders shared
+    through CATS_ALLOWED_DIRS, up to 3 folder levels deep (at most 300 files). Use this first
+    to find the user's data, then inspect_fits or estimate_tilt_from_athdf."""
+    if folder:
+        p = Path(folder).expanduser()
+        p = (p if p.is_absolute() else base_dir() / p).resolve()
+        if not any(p == r or r in p.parents for r in allowed_roots()):
+            raise ToolFailure("PATH_NOT_ALLOWED", f"'{folder}' is outside the allowed folders "
+                            f"({', '.join(str(r) for r in allowed_roots())})")
+        if not p.is_dir():
+            raise ToolFailure("FILE_NOT_FOUND", f"folder not found: {p}")
+        roots = [p]
     else:
-        ax = {"z": 0, "y": 1, "x": 2}[line_of_sight]
-        _, Q, U, p, cos2g = fm.stokes_maps(rho, B, los_axis=ax)
-        truth = fm.true_gamma_B(B, ax)
-        view = {"line_of_sight": line_of_sight, "angle_deg": None}
-    alt_pct = 99.5 if pct == 100 else 100.0
-    main = estimate_core(Q, U, p, pct, mask_border=True)
-    alt = estimate_core(Q, U, p, alt_pct, mask_border=True)
-    g2d = np.degrees(np.arccos(np.sqrt(np.clip(cos2g, 0, 1))))
-    out = {"input_kind": "simulation cubes", "view": view, "pmax_percentile": pct,
-           "field_axis": field_ax,
-           "estimate_deg": {"all_pixels": rnd(main["gamma_obs"], 2),
-                            "low_S": rnd(main["gamma_obs_lowS"], 2)},
-           "true_tilt_gamma_B_deg": rnd(truth, 2),
-           "true_tilt_gamma_2D_peak_deg": rnd(fm.kde_peak(g2d), 2),
-           "error_deg": {"all_pixels": rnd(main["gamma_obs"] - truth, 2),
-                         "low_S": rnd(main["gamma_obs_lowS"] - truth, 2)},
-           "map_statistics": {"p_max": rnd(main["p_max"], 4), "p0_derived": rnd(main["p0_derived"], 4),
-                              "median_S_deg": rnd(main["median_S_deg"], 3),
-                              "n_pixels": main["n_pixels_used"]},
-           "field_label_checks": checks,
-           "field_regime": regime(checks["dB_over_B0"]),
-           "uncertainty": uncertainty_block(main, alt, alt_pct)}
-    out.update(flat_fields(out))
-    w = []
-    if not checks["divB_labels_consistent"] or checks["anisotropy_consistent"] is False:
-        w.append("field-label checks disagree: Bx/By/Bz may be mislabelled, so the tilt may be wrong")
-    if out["field_regime"]["reliability"] != "reliable":
-        w.append(out["field_regime"]["note"])
-        out["uncertainty"]["caveats"].insert(0, out["field_regime"]["note"])
-    if w:
-        out["warnings"] = w
+        roots = allowed_roots()
+    files, truncated = [], False
+    for root in roots:
+        if not root.is_dir():
+            continue
+        for f in sorted(root.rglob("*")):
+            if len(f.relative_to(root).parts) > 4 or not f.is_file() \
+                    or not f.name.lower().endswith(DATA_SUFFIXES) \
+                    or any(part.startswith(".") for part in f.relative_to(root).parts):
+                continue
+            if len(files) >= 300:
+                truncated = True
+                break
+            files.append({"path": str(f), "size_bytes": f.stat().st_size,
+                          "kind": "Athena++ output" if f.name.lower().endswith(ATHDF_SUFFIXES) else "FITS"})
+    return {"allowed_folders": [str(r) for r in allowed_roots()], "searched": [str(r) for r in roots],
+            "files": files, "n_files": len(files), "truncated": truncated}
+
+
+@mcp.tool()
+@receipted
+def estimate_tilt_from_athdf(athdf: Annotated[str, Field(description="Athena++ HDF5 output file (.athdf): "
+                                                         "absolute path, or relative to the project folder; "
+                                                         "must lie inside an allowed folder.")],
+                             line_of_sight: LineOfSight = "z", angle: Angle = 0.0,
+                             pmax_percentile: PmaxPct = 100.0) -> dict[str, Any]:
+    """Estimate the field tilt directly from one Athena++ .athdf output (uniform mesh, MHD):
+    density rho and the cell-centred field Bcc1-3 are read from the file, then treated
+    exactly as estimate_tilt_from_cubes treats FITS cubes (same views, truth, regime and
+    uncertainty). The grid must be cubic, n x n x n."""
+    if line_of_sight not in ("x", "y", "z", "tilted"):
+        raise ToolFailure("INVALID_INPUT", f"line_of_sight must be 'x', 'y', 'z' or 'tilted', got {line_of_sight!r}")
+    angle = check_angle(angle)
+    pct = check_pct(pmax_percentile)
+    path = check_data_path(athdf, ATHDF_SUFFIXES, "an Athena++ .athdf file")
+    from data_pipeline_alexis import read_athdf
+    rec = file_record(path)
+    try:
+        rho, B, _vel, meta = read_athdf(path)
+    except (KeyError, ValueError, OSError) as e:
+        raise ToolFailure("INVALID_INPUT", f"could not read {path.name} as Athena++ output: {e}")
+    if rho is None:
+        raise ToolFailure("INVALID_INPUT", f"{path.name} has no density variable 'rho'")
+    if B is None:
+        raise ToolFailure("INVALID_INPUT", f"{path.name} has no magnetic field (Bcc1-3): "
+                                           "was Athena++ built with -b?")
+    out = estimate_from_arrays(rho, B, line_of_sight, angle, pct, "Athena++ athdf")
+    out["athdf"] = {"file": rec, "grid_zyx": list(rho.shape), "time": rnd(meta.get("time"), 6)}
     return out
 
 

@@ -120,7 +120,7 @@ For the optional API keys, copy `.env.example` to `.env`.
 | `make check-env` | your Python version (reference 3.13), and whether every installed package is the version in `requirements-lock.txt` |
 | `make check-reproducible` | two runs are identical, and match the committed files (tables byte for byte; figure to within 0.1 % of pixels, since anti-aliasing differs between macOS and Linux) |
 | `make check-full-rebuild` | the cache itself, rebuilt **from the raw simulation files** twice, matches itself and the committed cache (the small bundled test file in about 30 s; add `CATS_DATA=<folder>` or `FETCH=1` for CATS) |
-| `make test` | 128 offline tests: the physics checked against Chen's equations, the pipeline, the server, the logging |
+| `make test` | 131 offline tests: the physics checked against Chen's equations, the pipeline, the server, the logging |
 | `make trace` | the call tree of the run that made the committed result, read from its log |
 | `make review-checks` | recomputes every number quoted in the review documents |
 | `make rebuild` | recomputes everything from the CATS and AREPO data (needs the data; about 2 GB of downloads) |
@@ -171,7 +171,7 @@ The file must stay **one** JSON object. If it already has other servers or a `"p
 python3 -m json.tool "$HOME/Library/Application Support/Claude/claude_desktop_config.json" > /dev/null && echo "JSON OK"
 ```
 
-**5. Restart Claude Desktop completely** (Cmd+Q, then reopen it; closing the window isn't enough). In a new chat, the tools menu should list **cats-tilt** with 13 tools.
+**5. Restart Claude Desktop completely** (Cmd+Q, then reopen it; closing the window isn't enough). In a new chat, the tools menu should list **cats-tilt** with 15 tools.
 
 **6. Check the connection.** Ask: *"List the runs available in cats-tilt, and whether their cube files are present."* Every run should show `cube_files_present: true`. With the project's `runs.json`, the planted missing run `b1p.32_t900` correctly shows `false`. Then ask for a computation *from the cubes*:
 
@@ -215,7 +215,7 @@ The first command lists every tool call in order. For the second, `VALID` and `M
 |---|---|
 | **Physics** | `firstmap_b.py` (Stokes maps, Chen eqs. 1–10), `rotate_maps.py` (tilted views), `evaluate.py` (grading), `measure_turbulence.py`, `monte_carlo.py` (reproduces Chen's Table 1) |
 | **Pipeline** | `data_pipeline_alexis.py` (simulation files → hash-checked cache) and `rebuild_alexis.py` (recompute everything) |
-| **MCP server** | `mcp_server_alexis.py` (13 tools) and `verify.py` (checks verification IDs) |
+| **MCP server** | `mcp_server_alexis.py` (15 tools; the 60 Claude trials used the first 13, before `list_data_files` and `estimate_tilt_from_athdf` were added) and `verify.py` (checks verification IDs) |
 | **Your own data** | `my_tilt_alexis.py` and the guide [`OWN_DATA.md`](OWN_DATA.md) |
 | **Evaluation of Claude** | `hw8/`: answer key built without any AI, trial protocol, recorder, scorer, the 60 answers, chat transcripts, audit-log excerpt and score |
 | **Results** | `results/`, `cache/`, `stageAB_results.csv`, `provenance_alexis.json` |

@@ -129,6 +129,8 @@ The two core endpoints are `cats_catalog` (external API) and `estimate_tilt_from
 |---|---|---|---|
 | **`cats_catalog`** | `folder` | sub-folders and files in one CATS folder | CATS archive over HTTPS |
 | **`estimate_tilt_from_cubes`** | `density`, `bx`, `by`, `bz`, `line_of_sight`, `angle`, `pmax_percentile` | tilt estimate, true tilt, field regime, uncertainty, comparison with Chen | FITS cubes (+ `results.db`) |
+| `estimate_tilt_from_athdf` | `athdf`, `line_of_sight`, `angle`, `pmax_percentile` | the same as `estimate_tilt_from_cubes`, read directly from one Athena++ output, plus its grid and time | Athena++ `.athdf` (uniform, cubic mesh) |
+| `list_data_files` | `folder` (optional) | every FITS and `.athdf` file in the allowed folders (3 levels deep, at most 300) | project folder and `CATS_ALLOWED_DIRS` |
 | `estimate_tilt_from_stokes` | `stokes_i`, `stokes_q`, `stokes_u`, `pmax_percentile` | tilt estimate and uncertainty from 2-D maps | FITS maps (+ `results.db`) |
 | `inspect_fits` | `path` | HDUs, shapes, header keywords, SHA-256 | FITS file |
 | `read_source` | `name` | the code and docstring of a physics function, and the Chen equation it implements | the project's modules |
@@ -147,7 +149,8 @@ Every input is described in the tool's published JSON Schema, with its range or 
 - **Tilt γ:** 0° means the field lies in the plane of the sky; 90° means it points along the line of sight.
 - **`line_of_sight`:** `z`, `y` or `x` views the cube straight down that axis, as stored (the default is `z`). `tilted` builds a view with the mean field tilted by `angle`.
 - **`pmax_percentile`:** 100 (the default) takes p_max as the map maximum, as in Chen et al. and this project's pre-registered rule. 99.5 uses the 99.5th percentile.
-- **FITS paths:** absolute, or relative to the project folder. Only files inside the project folder (or `CATS_ALLOWED_DIRS`) can be read, and names must end in `.fits` or `.fits.gz`.
+- **File paths:** absolute, or relative to the project folder. Only files inside the project folder or a folder shared through `CATS_ALLOWED_DIRS` can be read. FITS names must end in `.fits`, `.fits.gz`, `.fit`, `.fit.gz` or `.fts`; Athena++ outputs in `.athdf`.
+- **Sharing your own folder:** add it to `CATS_ALLOWED_DIRS` in Claude Desktop's config (see [`OWN_DATA.md`](../OWN_DATA.md)); `list_data_files` then shows Claude what is in it.
 
 ## 6. Example tool calls and expected outputs
 

@@ -15,6 +15,7 @@ replaced by a fake HTTP function; set CATS_LIVE=1 to also call the real archive.
 """
 
 import asyncio
+from pathlib import Path
 import csv
 import json
 import os
@@ -92,6 +93,19 @@ OUTPUT_SCHEMAS = {
             "estimate_deg": ESTIMATE, "true_tilt_gamma_B_deg": ANGLE,
             "field_label_checks": {"type": "object",
                                    "required": ["divB_labels_consistent", "anisotropy_consistent"]},
+            "uncertainty": UNCERTAINTY}),
+    "list_data_files": obj(["allowed_folders", "searched", "files", "n_files", "truncated"], {
+        "files": {"type": "array", "items": {"type": "object", "required": ["path", "size_bytes", "kind"],
+                                             "properties": {"kind": {"enum": ["FITS", "Athena++ output"]}}}},
+        "n_files": {"type": "integer", "minimum": 0}}),
+    "estimate_tilt_from_athdf": obj(
+        ["input_kind", "view", "pmax_percentile", "estimate_deg", "true_tilt_gamma_B_deg",
+         "error_deg", "map_statistics", "field_regime", "uncertainty", "athdf",
+         "tilt_deg_low_S", "tilt_deg_all_pixels", "true_tilt_deg", "uncertainty_deg_low_S"], {
+            **FLAT, "true_tilt_deg": ANGLE,
+            "input_kind": {"const": "Athena++ athdf"},
+            "estimate_deg": ESTIMATE, "true_tilt_gamma_B_deg": ANGLE,
+            "athdf": {"type": "object", "required": ["file", "grid_zyx", "time"]},
             "uncertainty": UNCERTAINTY}),
     "estimate_tilt_from_stokes": obj(
         ["input_kind", "estimate_deg", "true_tilt_deg", "map_statistics", "uncertainty",
@@ -324,6 +338,45 @@ def test_inspect_fits_errors(project):
     fails("inspect_fits", {"path": "nothere.fits"}, "FILE_NOT_FOUND")
     fails("inspect_fits", {"path": "runs.json"}, "INVALID_INPUT")
     rejected_by_schema("inspect_fits", {}, "path")
+
+
+ATHDF_FILE = Path(__file__).resolve().parent / "data" / "athena" / "Turb.out2.00050.athdf"
+
+
+def test_list_data_files_finds_fits_and_athdf(project):
+    import shutil
+    if ATHDF_FILE.exists() and not (project / "athena" / ATHDF_FILE.name).exists():
+        (project / "athena").mkdir(exist_ok=True)
+        shutil.copy(ATHDF_FILE, project / "athena" / ATHDF_FILE.name)
+    out = ok("list_data_files")
+    kinds = {f["kind"] for f in out["files"]}
+    assert "FITS" in kinds and any(f["path"].endswith("dens.fits") for f in out["files"])
+    if ATHDF_FILE.exists():
+        assert "Athena++ output" in kinds
+    fails("list_data_files", {"folder": "/"}, "PATH_NOT_ALLOWED")
+    fails("list_data_files", {"folder": "no_such_folder"}, "FILE_NOT_FOUND")
+
+
+@pytest.mark.skipif(not ATHDF_FILE.exists(), reason="bundled Athena++ file not present")
+def test_estimate_from_athdf_matches_pipeline(project):
+    import shutil
+    (project / "athena").mkdir(exist_ok=True)
+    if not (project / "athena" / ATHDF_FILE.name).exists():
+        shutil.copy(ATHDF_FILE, project / "athena" / ATHDF_FILE.name)
+    out = ok("estimate_tilt_from_athdf", {"athdf": f"athena/{ATHDF_FILE.name}",
+                                          "line_of_sight": "tilted", "angle": 45})
+    assert out["true_tilt_gamma_B_deg"] == pytest.approx(45, abs=0.01)
+    assert out["estimate_deg"]["low_S"] == pytest.approx(26.0, abs=0.5)    # committed cache: -19.0 deg
+    assert out["athdf"]["grid_zyx"] == [64, 64, 64]
+    assert out["field_regime"]["reliability"] == "biased_low"
+
+
+def test_estimate_from_athdf_errors(project):
+    fails("estimate_tilt_from_athdf", {"athdf": "b1p1_t900/dens.fits"}, "INVALID_INPUT")   # not .athdf
+    fails("estimate_tilt_from_athdf", {"athdf": "/etc/x.athdf"}, "PATH_NOT_ALLOWED")
+    fails("estimate_tilt_from_athdf", {"athdf": "nothere.athdf"}, "FILE_NOT_FOUND")
+    (project / "fake.athdf").write_bytes(b"not hdf5")
+    fails("estimate_tilt_from_athdf", {"athdf": "fake.athdf"}, "INVALID_INPUT")
 
 
 def test_estimate_from_cubes_valid_default_view(project):

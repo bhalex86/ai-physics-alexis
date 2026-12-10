@@ -89,7 +89,7 @@ python my_tilt_alexis.py stokes --iqu ~/my_tilt_data/IQU.fits
 ```bash
 python my_tilt_alexis.py athena --athdf ~/my_tilt_data/Turb.out2.00050.athdf --view tilted --angle 45
 ```
-The script first writes the file's density and field as four FITS cubes into a folder next to it (`Turb.out2.00050_fits/`), then estimates the tilt from them exactly as `cubes` does. The options are the same as for `cubes`, plus `--fits-dir` to choose where the FITS cubes go. Only a uniform mesh is supported, not mesh refinement.
+The file is read directly: density `rho` and the field `Bcc1–3`, then the same estimate as `cubes`. The options are the same as for `cubes`. Only a uniform, cubic mesh is supported, not mesh refinement. If you also want the data as FITS cubes, add `--convert-only` (and optionally `--fits-dir FOLDER`).
 
 To try it straight away, the repository includes one Athena++ output (64³):
 ```bash
@@ -132,25 +132,29 @@ Verification ID: V-f1e6-001-a449d5562e81
 
 The full result, including the comparison with Chen et al. (2019), is in the JSON file.
 
-## Step 7 (optional). Ask Claude instead
+## Step 7 (optional). Share a folder with Claude and ask in plain words
 
-Claude Desktop can run the same tools for you: you ask in plain words, and it calls the tool.
+You can give Claude Desktop a folder of simulations, including Athena++ `.athdf` files, and let it find and analyse them through the cats-tilt tools. Claude chooses the tools and settings; the tools do the calculation; every number comes with a verification ID.
 
-1. Connect the cats-tilt server to Claude Desktop as in [README section "Connect the MCP server"](README.md#connect-the-mcp-server-and-the-data-to-claude-desktop).
-2. Let it read your folder. In the `cats-tilt` entry of Claude Desktop's config file, add your folder to `"env"`:
+1. **Connect the server** to Claude Desktop as in the [README section "Connect the MCP server"](README.md#connect-the-mcp-server-and-the-data-to-claude-desktop).
+2. **Share your folder.** Open Claude Desktop's config file:
+   - macOS: `open -e "$HOME/Library/Application Support/Claude/claude_desktop_config.json"`
+   - Windows: `%APPDATA%\Claude\claude_desktop_config.json`
+
+   In the `cats-tilt` entry, add your folder to `"env"`:
    ```json
-   "CATS_ALLOWED_DIRS": "/Users/you/my_tilt_data"
+   "env": {
+     "CATS_PROJECT_DIR": "/Users/you/CATS_fresh",
+     "CATS_ALLOWED_DIRS": "/Users/you/my_athena_runs"
+   }
    ```
-   Separate several folders with `:`. Then quit Claude Desktop (Cmd+Q) and reopen it.
-   Claude's tools read FITS files only. For an Athena++ file, convert it first, then point Claude at the four FITS cubes the command prints:
-   ```bash
-   python my_tilt_alexis.py athena --athdf ~/my_tilt_data/Turb.out2.00050.athdf --convert-only
-   ```
-3. In Claude Desktop's tool settings for cats-tilt, set **Inspect fits**, **Estimate tilt from cubes** and **Estimate tilt from stokes** to **Needs approval**. (For the project's own trials, some tools were Blocked; switch back afterwards if you repeat those trials.)
-4. Ask, for example:
-   > Using only the cats-tilt tools, inspect /Users/you/my_tilt_data/density.fits, then estimate the tilt from the cubes density.fits, bx.fits, by.fits and bz.fits in that folder, viewed tilted at 45 degrees. Give the low-S estimate, its uncertainty and reliability, and the verification_id.
+   To share several folders, separate them with `:` (on Windows `;`). The server reads only FITS and `.athdf` files inside the shared folders, and never writes to them. Only the logs go to the project folder.
+3. **Restart Claude Desktop completely** (Cmd+Q, then reopen). The tools menu should now list cats-tilt with 15 tools.
+4. **Allow the tools.** In Claude Desktop's tool settings for cats-tilt, set **List data files**, **Inspect fits**, **Estimate tilt from athdf**, **Estimate tilt from cubes** and **Estimate tilt from stokes** to **Needs approval**. If you blocked tools for the project's own trials, switch them back afterwards when you repeat those trials.
+5. **Ask**, for example:
+   > Using only the cats-tilt tools, list my data files. Then, for each Athena++ file in /Users/you/my_athena_runs, estimate the tilt viewed tilted at 30, 45 and 60 degrees. Make a table of the low-S estimate, the true tilt, the error, the reliability and the verification_id.
 
-Claude chooses the tool and its settings; the tool does the calculation. Check Claude's numbers as in Step 8.
+Claude calls `list_data_files` to find the files, then `estimate_tilt_from_athdf` once for each file and angle. Check its numbers as in Step 8.
 
 ## Step 8. Check a result
 
@@ -171,7 +175,7 @@ python verify.py --list                      # every call in the latest session,
 
 | Message | Fix |
 |---|---|
-| `PATH_NOT_ALLOWED` | with Claude: add the folder to `CATS_ALLOWED_DIRS` and restart Claude Desktop (the command-line script does this for you) |
+| `PATH_NOT_ALLOWED` | with Claude: add the folder to `CATS_ALLOWED_DIRS` (Step 7) and restart Claude Desktop; the command-line script does this for you |
 | `FILE_NOT_FOUND` | check the path; `~` works, and relative paths are taken from the folder you are in |
 | `INVALID_INPUT … equal n x n x n cubes` | all four cubes must be 3-D, cubic and the same size |
 | `INVALID_INPUT … density must be positive` | replace zeros or negatives (for example with a small floor value) |

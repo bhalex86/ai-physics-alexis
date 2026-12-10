@@ -99,6 +99,9 @@ def _summary(r):
         lines.append(f"Looks like: {r['looks_like']}")
         for h in r.get("hdus", []):
             lines.append(f"  HDU {h['index']} {h['name']}: shape {h['shape']}, {h['dtype']}")
+    if r.get("athdf"):
+        m = r["athdf"]
+        lines.append(f"Athena++ file: {m['file']['path']} (grid z, y, x = {m['grid_zyx']}, time {m['time']})")
     if r.get("converted_from_athdf"):
         m = r["converted_from_athdf"]
         lines.append(f"Athena++ file: {m['athdf']} (grid z, y, x = {m['shape_zyx']}, time {m['time']})")
@@ -136,8 +139,9 @@ def main():
     ps.add_argument("--pmax-percentile", type=float, default=100.0)
     pa = sub.add_parser("athena", parents=[common], help="tilt from an Athena++ .athdf file (density and Bcc1-3)")
     pa.add_argument("--athdf", required=True, help="Athena++ HDF5 output (uniform mesh, MHD)")
-    pa.add_argument("--fits-dir", help="where to write the four FITS cubes (default: <file>_fits next to it)")
-    pa.add_argument("--convert-only", action="store_true", help="only write the FITS cubes (e.g. for Claude)")
+    pa.add_argument("--convert-only", action="store_true",
+                    help="instead of estimating, write the four FITS cubes (density, bx, by, bz)")
+    pa.add_argument("--fits-dir", help="with --convert-only: where to write them (default: <file>_fits next to it)")
     pa.add_argument("--view", default="z", choices=["x", "y", "z", "tilted"])
     pa.add_argument("--angle", type=float, default=0.0)
     pa.add_argument("--pmax-percentile", type=float, default=100.0)
@@ -160,15 +164,15 @@ def main():
 
 def _run(a, ap):
     if a.cmd == "athena":
+        if not a.convert_only:                  # read the .athdf directly, as the MCP tool does
+            server = _setup([a.athdf], a.project)
+            return server.estimate_tilt_from_athdf(_abs(a.athdf), line_of_sight=a.view, angle=a.angle,
+                                                   pmax_percentile=a.pmax_percentile)
         paths, meta = athdf_to_fits(a.athdf, a.fits_dir)
         if a.convert_only:
             return {"converted_from_athdf": meta, "fits_files": paths,
                     "next": "estimate with: python my_tilt_alexis.py cubes --density ... --bx ... --by ... --bz ..."}
-        files = [paths[k] for k in ("density", "bx", "by", "bz")]
-        server = _setup(files, a.project)
-        r = server.estimate_tilt_from_cubes(*files, line_of_sight=a.view, angle=a.angle,
-                                            pmax_percentile=a.pmax_percentile)
-        return {**r, "converted_from_athdf": meta}
+        raise AssertionError("unreachable")
     if a.cmd == "inspect":
         server = _setup([a.file], a.project)
         r = server.inspect_fits(_abs(a.file))

@@ -83,7 +83,9 @@ def test_athena_athdf_matches_committed_result(tmp_path):
     # the committed key-result cache gives -19.0 deg at 45 deg for this run (low-S, map maximum)
     assert r["estimate_deg"]["low_S"] == pytest.approx(26.0, abs=0.5)
     assert r["field_regime"]["reliability"] == "biased_low"
-    assert (d / "Turb.out2.00050_fits" / "bz.fits").exists()
+    assert r["athdf"]["grid_zyx"] == [64, 64, 64]
+    p2, r2 = run(["athena", "--athdf", str(d / ATHDF.name), "--convert-only"], tmp_path)
+    assert p2.returncode == 0 and (d / "Turb.out2.00050_fits" / "bz.fits").exists()
 
 
 def test_athena_rejects_non_athdf(cubes, tmp_path):
