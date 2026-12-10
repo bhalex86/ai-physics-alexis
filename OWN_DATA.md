@@ -1,6 +1,6 @@
 # Get the magnetic-field tilt from your own data
 
-This guide is for anyone who wants to run this project's method on **their own files**, either from the command line or by asking Claude. You do not need to know the rest of the project.
+This guide is for anyone who wants to run this project's method on **their own files** (FITS cubes, Stokes maps or Athena++ `.athdf` output), either from the command line or by asking Claude. You do not need to know the rest of the project.
 
 **What you get back:**
 - the estimated tilt of the magnetic field out of the sky plane, in degrees (0° = the field lies flat across the sky, 90° = it points straight at you);
@@ -18,6 +18,7 @@ The method is Chen et al. (2019, MNRAS 485, 3499). The results in [`README.md`](
 | You have | Files needed | Command |
 |---|---|---|
 | **A simulation** (you know the field in every cell) | four **3-D** FITS cubes of the same size n × n × n: gas density, and the magnetic field's x, y and z components | `cubes` |
+| **An Athena++ MHD run** | one `.athdf` output file (uniform mesh, cubic n × n × n grid, built with magnetic fields, `-b`). Density `rho` and the cell-centred field `Bcc1–3` are read from it | `athena` |
 | **An observation or a synthetic map** (only what a telescope sees) | three **2-D** FITS maps of the same size: Stokes I, Q and U. They can be three files, or one file with I, Q, U as HDUs 0, 1, 2 or as a 3 × ny × nx array | `stokes` |
 
 **Rules for the files:**
@@ -84,6 +85,18 @@ python my_tilt_alexis.py stokes --i ~/my_tilt_data/I.fits --q ~/my_tilt_data/Q.f
 python my_tilt_alexis.py stokes --iqu ~/my_tilt_data/IQU.fits
 ```
 
+**From an Athena++ `.athdf` file:**
+```bash
+python my_tilt_alexis.py athena --athdf ~/my_tilt_data/Turb.out2.00050.athdf --view tilted --angle 45
+```
+The script first writes the file's density and field as four FITS cubes into a folder next to it (`Turb.out2.00050_fits/`), then estimates the tilt from them exactly as `cubes` does. The options are the same as for `cubes`, plus `--fits-dir` to choose where the FITS cubes go. Only a uniform mesh is supported, not mesh refinement.
+
+To try it straight away, the repository includes one Athena++ output (64³):
+```bash
+python my_tilt_alexis.py athena --athdf data/athena/Turb.out2.00050.athdf --view tilted --angle 45
+```
+This should give a low-S estimate of 26.0° at a true tilt of 45.0°, with reliability `biased_low`, because this run's field is very ordered (δB/B₀ = 0.21).
+
 **Several viewing angles in one go** (simulations):
 ```bash
 for a in 0 15 30 45 60 75 90; do
@@ -129,6 +142,10 @@ Claude Desktop can run the same tools for you: you ask in plain words, and it ca
    "CATS_ALLOWED_DIRS": "/Users/you/my_tilt_data"
    ```
    Separate several folders with `:`. Then quit Claude Desktop (Cmd+Q) and reopen it.
+   Claude's tools read FITS files only. For an Athena++ file, convert it first, then point Claude at the four FITS cubes the command prints:
+   ```bash
+   python my_tilt_alexis.py athena --athdf ~/my_tilt_data/Turb.out2.00050.athdf --convert-only
+   ```
 3. In Claude Desktop's tool settings for cats-tilt, set **Inspect fits**, **Estimate tilt from cubes** and **Estimate tilt from stokes** to **Needs approval**. (For the project's own trials, some tools were Blocked; switch back afterwards if you repeat those trials.)
 4. Ask, for example:
    > Using only the cats-tilt tools, inspect /Users/you/my_tilt_data/density.fits, then estimate the tilt from the cubes density.fits, bx.fits, by.fits and bz.fits in that folder, viewed tilted at 45 degrees. Give the low-S estimate, its uncertainty and reliability, and the verification_id.
@@ -161,5 +178,8 @@ python verify.py --list                      # every call in the latest session,
 | `INVALID_INPUT … p >= 1` | the files are probably not I, Q, U, or are in the wrong order |
 | `INVALID_INPUT … usable pixels` | fewer than 100 pixels have finite values with I > 0 |
 | `angle must be … 0 to 90` | use `--angle` between 0 and 90 |
+| `could not read … as an Athena++ .athdf file` | the file is not Athena++ HDF5 output (`.athdf`), or it is damaged |
+| `refined mesh (several levels) is not supported` | the run used mesh refinement; output a uniform-mesh file, or regrid it first |
+| `has no magnetic field (Bcc1, Bcc2, Bcc3)` | the run is hydrodynamic only; Athena++ must be built with `-b` |
 
 **Please cite** Chen et al. (2019, MNRAS 485, 3499) for the method, and this repository.

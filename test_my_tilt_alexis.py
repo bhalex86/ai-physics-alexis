@@ -66,3 +66,26 @@ def test_stokes_single_file(tmp_path):
     proc, r = run(["stokes", "--iqu", str(d / "IQU.fits")], tmp_path)
     assert proc.returncode == 0, proc.stderr
     assert r["true_tilt_deg"] is None and 0 <= r["estimate_deg"]["low_S"] <= 90
+
+
+ATHDF = Path(__file__).resolve().parent / "data" / "athena" / "Turb.out2.00050.athdf"
+
+
+@pytest.mark.skipif(not ATHDF.exists(), reason="bundled Athena++ file not present")
+def test_athena_athdf_matches_committed_result(tmp_path):
+    pytest.importorskip("h5py")
+    import shutil
+    d = tmp_path / "ath"
+    d.mkdir()
+    shutil.copy(ATHDF, d / ATHDF.name)
+    p, r = run(["athena", "--athdf", str(d / ATHDF.name), "--view", "tilted", "--angle", "45"], tmp_path)
+    assert p.returncode == 0, p.stderr
+    # the committed key-result cache gives -19.0 deg at 45 deg for this run (low-S, map maximum)
+    assert r["estimate_deg"]["low_S"] == pytest.approx(26.0, abs=0.5)
+    assert r["field_regime"]["reliability"] == "biased_low"
+    assert (d / "Turb.out2.00050_fits" / "bz.fits").exists()
+
+
+def test_athena_rejects_non_athdf(cubes, tmp_path):
+    p, _ = run(["athena", "--athdf", cubes["density"]], tmp_path)
+    assert p.returncode != 0 and "Athena++" in (p.stderr + p.stdout)

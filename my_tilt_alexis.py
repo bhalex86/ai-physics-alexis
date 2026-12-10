@@ -8,6 +8,8 @@ carries a verification ID and is written to the signed audit log in your data fo
     python my_tilt_alexis.py cubes    ... --view tilted --angle 45
     python my_tilt_alexis.py stokes   --i I.fits --q Q.fits --u U.fits
     python my_tilt_alexis.py stokes   --iqu IQU.fits          # one file holding I, Q, U
+    python my_tilt_alexis.py athena   --athdf Turb.out2.00050.athdf --view tilted --angle 45
+    python my_tilt_alexis.py athena   --athdf Turb.out2.00050.athdf --convert-only
 
 The full result is saved as JSON (default: my_tilt_result.json in the current folder).
 See OWN_DATA.md for a step-by-step guide.
@@ -28,6 +30,38 @@ def _setup(files, project):
     sys.path.insert(0, str(Path(__file__).resolve().parent))
     import mcp_server_alexis as server
     return server
+
+
+def athdf_to_fits(athdf, outdir=None):
+    """Write an Athena++ .athdf file's density and cell-centred field (Bcc1-3) as four FITS
+    cubes, in FITS axis order (z, y, x). Returns {density, bx, by, bz: path} and metadata."""
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import numpy as np
+    from astropy.io import fits
+    from data_pipeline_alexis import read_athdf
+    athdf = Path(athdf).expanduser().resolve()
+    if not athdf.exists():
+        raise SystemExit(f"file not found: {athdf}")
+    try:
+        rho, B, _vel, meta = read_athdf(athdf)
+    except (KeyError, ValueError, OSError) as e:
+        raise SystemExit(f"could not read {athdf.name} as an Athena++ .athdf file: {e}")
+    if rho is None:
+        raise SystemExit(f"{athdf.name} has no density variable 'rho'")
+    if B is None:
+        raise SystemExit(f"{athdf.name} has no magnetic field (Bcc1, Bcc2, Bcc3): was Athena++ built with -b?")
+    outdir = Path(outdir).expanduser().resolve() if outdir else athdf.parent / f"{athdf.stem}_fits"
+    outdir.mkdir(parents=True, exist_ok=True)
+    paths = {}
+    for name, a in (("density", rho), ("bx", B["x"]), ("by", B["y"]), ("bz", B["z"])):
+        hdu = fits.PrimaryHDU(np.asarray(a, dtype=np.float32))
+        hdu.header["ORIGIN"] = "my_tilt_alexis.py from Athena++ .athdf"
+        hdu.header["SRCFILE"] = athdf.name[:68]
+        hdu.header["SIMTIME"] = meta.get("time")
+        paths[name] = outdir / f"{name}.fits"
+        hdu.writeto(paths[name], overwrite=True)
+    return {k: str(v) for k, v in paths.items()}, {"athdf": str(athdf), "shape_zyx": list(rho.shape),
+                                                    "time": meta.get("time"), "fits_folder": str(outdir)}
 
 
 def _abs(f):
@@ -65,6 +99,14 @@ def _summary(r):
         lines.append(f"Looks like: {r['looks_like']}")
         for h in r.get("hdus", []):
             lines.append(f"  HDU {h['index']} {h['name']}: shape {h['shape']}, {h['dtype']}")
+    if r.get("converted_from_athdf"):
+        m = r["converted_from_athdf"]
+        lines.append(f"Athena++ file: {m['athdf']} (grid z, y, x = {m['shape_zyx']}, time {m['time']})")
+        lines.append(f"FITS cubes written to: {m['fits_folder']}")
+    if r.get("fits_files"):
+        for k, v in r["fits_files"].items():
+            lines.append(f"  --{k} {v}")
+        return "\n".join(lines)
     lines.append(f"Verification ID: {r.get('verification_id')}")
     return "\n".join(lines)
 
@@ -92,6 +134,13 @@ def main():
     ps.add_argument("--i"); ps.add_argument("--q"); ps.add_argument("--u")
     ps.add_argument("--iqu", help="one file holding I, Q, U (HDUs 0, 1, 2, or a 3 x ny x nx array)")
     ps.add_argument("--pmax-percentile", type=float, default=100.0)
+    pa = sub.add_parser("athena", parents=[common], help="tilt from an Athena++ .athdf file (density and Bcc1-3)")
+    pa.add_argument("--athdf", required=True, help="Athena++ HDF5 output (uniform mesh, MHD)")
+    pa.add_argument("--fits-dir", help="where to write the four FITS cubes (default: <file>_fits next to it)")
+    pa.add_argument("--convert-only", action="store_true", help="only write the FITS cubes (e.g. for Claude)")
+    pa.add_argument("--view", default="z", choices=["x", "y", "z", "tilted"])
+    pa.add_argument("--angle", type=float, default=0.0)
+    pa.add_argument("--pmax-percentile", type=float, default=100.0)
     a = ap.parse_args()
 
     try:
@@ -110,6 +159,16 @@ def main():
 
 
 def _run(a, ap):
+    if a.cmd == "athena":
+        paths, meta = athdf_to_fits(a.athdf, a.fits_dir)
+        if a.convert_only:
+            return {"converted_from_athdf": meta, "fits_files": paths,
+                    "next": "estimate with: python my_tilt_alexis.py cubes --density ... --bx ... --by ... --bz ..."}
+        files = [paths[k] for k in ("density", "bx", "by", "bz")]
+        server = _setup(files, a.project)
+        r = server.estimate_tilt_from_cubes(*files, line_of_sight=a.view, angle=a.angle,
+                                            pmax_percentile=a.pmax_percentile)
+        return {**r, "converted_from_athdf": meta}
     if a.cmd == "inspect":
         server = _setup([a.file], a.project)
         r = server.inspect_fits(_abs(a.file))
