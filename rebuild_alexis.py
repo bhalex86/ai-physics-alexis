@@ -77,6 +77,7 @@ def step_arepo(project):
     runs = {k: v for k, v in load_runs(project).items()
             if k.startswith("AREPO") and not v.get("planted")}
     out = project / "cache" / "arepo_results.csv"
+    out.parent.mkdir(parents=True, exist_ok=True)   # a fresh project has no cache/ yet
     rows = []
     for run_id, e in sorted(runs.items()):
         files = [project / e[k] for k in ("rho", "bx", "by", "bz")]

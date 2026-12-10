@@ -6,25 +6,27 @@
 
 | Command | Passes if |
 |---|---|
-| `make check-reproducible` | the key result, made twice, is identical, and matches the committed files (tables byte for byte, figure pixel for pixel) |
+| `make check-reproducible` | the key result, made twice, is identical, and matches the committed files (tables byte for byte; figure pixel for pixel on the same operating system, and to within 0.1 % of pixels across macOS and Linux, where anti-aliasing differs) |
 | `python data_pipeline_alexis.py --verify` | the committed cache still has the hash recorded when it was built, and every raw data file still has its recorded SHA-256. It prints `VERIFY OK` |
-| `make test` | 117 tests (116 pass, 1 skipped without `CATS_LIVE=1`), including two that build the pipeline twice and compare the results, and three that run the full-rebuild check on synthetic CATS cubes |
+| `make test` | 123 tests (122 pass, 1 skipped without `CATS_LIVE=1`), including two that build the pipeline twice and compare the results, and three that run the full-rebuild check on synthetic CATS cubes |
 | `make check-full-rebuild` | the cache, rebuilt **from the raw simulation files** in two independent scratch folders, is identical both times; the raw files have the SHA-256 stored in the committed cache; every committed row is compared column by column. Report: `results/full_rebuild_check_alexis.txt` |
 | `make check-env` | the installed packages are the versions in `requirements-lock.txt` |
 | `make rebuild`, then `python data_pipeline_alexis.py --build --verify --all` | a full rebuild from the CATS data matches the previous build. It prints `REPRODUCED` (needs the data) |
 
-Last checked 26 Nov 2026 (Linux, Python 3.13, `requirements-lock.txt`): both runs identical, and a fresh clone in a new virtual environment matched the committed result.
+| `make arepo` | the Stage B (AREPO) grades, from the committed estimates, are byte-identical to the committed tables (`test_grade_arepo_reproduces_committed_tables`) |
+| `bash download_data_alexis.sh` | every raw file is downloaded again, and its SHA-256 is written to `download_manifest_alexis.tsv`, for comparison with the committed manifest |
+
+Last checked 10 Dec 2026: the key result was rebuilt from the raw CATS files on macOS (Python 3.14.7; all 140 locked packages at their pinned versions) and checked on Linux (Python 3.13): tables byte-identical, figure within 54 pixels.
 
 ## What each check proves, and what is still open
 
 There are two steps between the raw data and the figure, and they are checked separately:
 
-1. **cache → result** (`make check-reproducible`). The grading, tables and figure are recomputed from the committed cache, twice. This is **exact**: identical bytes for the tables, identical pixels for the figure, on a fresh clone.
+1. **cache → result** (`make check-reproducible`). The grading, tables and figure are recomputed from the committed cache, twice. The tables are **exact** (identical bytes, on a fresh clone, on macOS and Linux). The figure is pixel-identical on the same operating system; between macOS and Linux, anti-aliasing changes 54 of its 1.02 million pixels by at most 2/255, so the check allows 0.1 %.
 2. **raw files → cache** (`make check-full-rebuild`). The cache is rebuilt from the raw simulation files with the current pipeline, in two separate scratch folders.
    - *Athena++ (raw file in the repository):* the two builds are **identical** (content hash `50e1c9ed…`), and the raw file has the SHA-256 recorded in the committed cache. The rebuilt estimates differ from the committed ones by **at most 0.2°** (`p_max` by 1.2 × 10⁻⁴). That is expected: the committed cache was built on 17 Nov by pipeline **1.0**, and HW10 changed the method (pipeline 1.1).
-   - *CATS (about 1 GB, not in the repository, and not reachable from the environment the HW10 changes were made in):* **not yet rebuilt.** Until it is, the committed cache also still holds the wrong `source_url` of BUG_LOG.md bug 1.
-
-**To close step 2**, on a computer with the CATS cubes: `make check-full-rebuild CATS_DATA=/path/to/cats ADOPT=1`. It replaces the committed cache, `provenance_alexis.json` and `results/` only if the two builds are identical and the raw files are the same ones; then commit them together with `results/full_rebuild_check_alexis.txt`.
+   - *CATS (about 1 GB, not in the repository):* **rebuilt on 10 Dec 2026** from a fresh download (`download_data_alexis.sh`, manifest in `download_manifest_alexis.tsv`) with `make check-full-rebuild CATS_DATA=<folder> ADOPT=1`. The two builds are identical, all five raw inputs have the SHA-256 stored in the 17 Nov cache, and the estimates moved by at most 2.9° with the HW10 method. The rebuilt cache and result were adopted in commit `e9148c3`; this also replaced the wrong `source_url` of BUG_LOG.md bug 1.
+3. **Stage B, AREPO** (`make arepo`). The raw AREPO snapshots (about 18 GB) are not in the repository. Their SHA-256 are in `results/arepo/arepo_runs_alexis.json`, `provenance_manual_alexis.json` and the download manifest. From them, `grid_arepo_alexis.py` makes the 256³ grids (deterministic: a nearest-cell lookup, no random numbers) and `python rebuild_alexis.py --project <folder> --steps arepo` the estimates, committed as `results/arepo/arepo_results_alexis.csv`. `make arepo` grades them; that step runs from a fresh clone.
 
 ## Seeds
 

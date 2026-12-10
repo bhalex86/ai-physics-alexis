@@ -19,7 +19,8 @@ Deterministic: no random numbers are drawn; rows are sorted; floats are rounded;
 has no timestamp, and every rendering setting is pinned (font DejaVu Sans, which ships with
 matplotlib; hinting; dpi), so local matplotlib defaults cannot change it.  Two runs give
 byte-identical files; another environment reproduces the tables byte for byte and the
-figure pixel for pixel (``make check-reproducible``; PNG bytes depend on the Pillow version).
+figure pixel for pixel on the same operating system, and to within 0.1 % of its pixels
+across macOS and Linux (``make check-reproducible``; PNG bytes depend on the Pillow version).
 """
 
 import argparse
@@ -271,11 +272,16 @@ def make_figure(data, rows, out):
     return {"figure": png, "n_runs": len(pruns)}
 
 
-def compare(dir_a, dir_b):
+def compare(dir_a, dir_b, pixel_tolerance=0.0):
     """Compare two output folders: tables byte for byte, PNGs by decoded pixels.
 
     PNG *bytes* depend on the encoder (Pillow 12 and 13 compress the same image
     differently), so a figure counts as reproduced when its pixels are identical.
+    Across operating systems the same matplotlib and FreeType versions still anti-alias a
+    few edges differently (macOS vs Linux, 10 Dec 2026: 54 of 1.02 million pixels, each by at
+    most 2/255 in one colour channel), so
+    between machines ``pixel_tolerance`` (a fraction of the pixels) may be allowed; the
+    tables, which hold every number, must still match byte for byte.
     Returns 0 if everything matches.
     """
     import matplotlib.image as mpimg
@@ -293,8 +299,13 @@ def compare(dir_a, dir_b):
                 print(f"identical pixels   {fa.name} (PNG encoding differs)")
             else:
                 n = int((np.abs(a - b).max(axis=-1) > 0).sum()) if a.shape == b.shape else -1
-                print(f"DIFFERENT          {fa.name} ({n} pixels differ)")
-                bad += 1
+                frac = n / (a.shape[0] * a.shape[1]) if n >= 0 else 1.0
+                if 0 <= frac <= pixel_tolerance:
+                    print(f"same figure        {fa.name} ({n} pixels, {100 * frac:.3f} %, differ: "
+                          f"anti-aliasing; tolerance {100 * pixel_tolerance:g} %)")
+                else:
+                    print(f"DIFFERENT          {fa.name} ({n} pixels differ)")
+                    bad += 1
         else:
             print(f"DIFFERENT          {fa.name}")
             bad += 1
@@ -309,9 +320,11 @@ def main(argv=None):
                     help="JSON-lines log (default $OBS_LOG_FILE, else logs/key_result_alexis.jsonl)")
     ap.add_argument("--compare", nargs=2, metavar=("DIR_A", "DIR_B"),
                     help="compare two output folders (tables by bytes, PNG by pixels) and exit")
+    ap.add_argument("--pixel-tolerance", type=float, default=0.0,
+                    help="with --compare: fraction of PNG pixels allowed to differ (default 0)")
     a = ap.parse_args(argv)
     if a.compare:
-        return compare(*a.compare)
+        return compare(*a.compare, pixel_tolerance=a.pixel_tolerance)
     obs.configure("key_result", log_file=a.log_file, project_root=HERE)
     out = Path(a.out)
     data = load_cache(Path(a.db))

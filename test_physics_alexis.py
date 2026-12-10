@@ -175,4 +175,6 @@ def test_key_result_headline_is_the_preregistered_analysis():
     assert all(r["n_maps_30_60"] == 3 for r in pre)                 # 30, 45, 60 deg
     b1p1 = [r for r in pre if r["run_id"] == "cho:b1p1" and r["estimator"] == "low-S"
             and r["pmax_rule"] == "max"][0]
-    assert b1p1["PASS"] and b1p1["median_abs_err_deg"] == pytest.approx(1.9, abs=0.05)
+    # 1.6 deg since the rebuild from the raw CATS files with pipeline 1.1 (e9148c3, 10 Dec);
+    # 1.9 deg in the 17 Nov pipeline 1.0 cache
+    assert b1p1["PASS"] and b1p1["median_abs_err_deg"] == pytest.approx(1.6, abs=0.05)

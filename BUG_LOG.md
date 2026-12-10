@@ -170,3 +170,39 @@ The `TypeError` was then caught by `run()`'s `except Exception` handler ("a cras
 ### Effect on committed outputs
 
 None. No live `--mode llm` run was ever made with the HW10 harness (`AI_USE.md`), and the key result uses no LLM. The documents that said "LLM calls use temperature 0" (`README.md`, `REPRODUCIBILITY.md`, `hw8/README.md`) are corrected. A live run with a key is still needed to confirm the settings against the API.
+
+## Bug 10: maps at the edge of the 30–60° window were dropped when the mean field is off the box axis
+
+| | |
+|---|---|
+| **Found** | 10 Dec 2026, while grading the AREPO runs (Stage B) |
+| **Failure mode** | **Silent failure.** The grade is computed from fewer maps than intended, with no warning. |
+| **File** | `evaluate.py`, `grade()` (the window `TILT_MIN - TOL <= true tilt <= TILT_MAX + TOL`, `TOL = 0.5` deg); first met in `grade_arepo_alexis.py` |
+| **Origin** | AI-drafted (Week 7 `evaluate.py`). `TOL` was sized for the Cho-ENO and Athena++ cubes, whose mean field lies on a box axis to within 1e-6 deg. |
+| **Status** | Fixed in `grade_arepo_alexis.py`; test `test_grade_arepo_window_uses_applied_tilt` in `test_stageb_alexis.py` |
+
+### What went wrong
+
+The window was applied to the *true* tilt, measured from the cube's actual mean field. In the AREPO runs the mean field is up to 0.69° off the box axis (B10: the map rotated by 60° has a true tilt of 60.69°; B1: the 30° map has 29.45°). With 0.5° of slack, these maps fell outside the window: the B10 gravity-off grade was computed from 2 maps instead of 3 (median error +15.5° instead of +7.8°), with no message.
+
+### Fix
+
+`grade_arepo_alexis.py` selects the maps by the tilt the cube was rotated by (30, 45, 60° in the pre-registered analysis), and still measures each error against the true tilt. Every pre-registered AREPO grade now uses 3 maps; the test checks this, and that the B10 60° map's true tilt is above 60.5°.
+
+### Effect on committed outputs
+
+None on the key result: every Cho-ENO and Athena++ map's true tilt equals its applied tilt to within 1e-6°, so the same maps are selected either way. The AREPO grades were made with the fix from the start.
+
+## Bug 11: the AREPO step of `rebuild_alexis.py` crashed after its work, in a fresh project folder
+
+| | |
+|---|---|
+| **Found** | 10 Dec 2026, on the author's computer, running Stage B in a new folder |
+| **Failure mode** | **Late crash.** About 40 minutes of estimates were computed, then lost: `FileNotFoundError` when writing `cache/arepo_results.csv`. |
+| **File** | `rebuild_alexis.py`, `step_arepo()` |
+| **Origin** | AI-drafted (HW10). The step had only been run in the old project folder, where `cache/` existed. |
+| **Status** | Fixed (the step creates `cache/`); test `test_rebuild_arepo_step_creates_cache_folder` in `test_stageb_alexis.py`, shown to fail before the fix |
+
+### Effect on committed outputs
+
+None: the step was rerun after creating the folder, and its output is committed as `results/arepo/arepo_results_alexis.csv`.
