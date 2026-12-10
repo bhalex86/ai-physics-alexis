@@ -1,8 +1,8 @@
 # Testing a dust-polarization estimator of magnetic-field tilt in public MHD simulations
 
-**PHYS 7440 project, Bianca Alexis.** Chen et al. (2019, MNRAS 485, 3499) proposed estimating how far a cloud's magnetic field is tilted out of the plane of the sky from how weakly its dust emission is polarized. This project tests that method on public MHD simulations (CATS: Cho-ENO and AREPO runs), plus an Athena++ run of my own, where the true tilt is known. A read-only MCP server, **cats-tilt**, does the physics, so that Claude can answer questions about it without inventing numbers. Every answer carries a verification ID that can be checked independently.
+**PHYS 7440 project, Bianca Alexis.** Chen et al. (2019, MNRAS 485, 3499) proposed estimating how far a cloud's magnetic field is tilted out of the plane of the sky from how weakly its dust emission is polarized. This project tests that method on public MHD simulations (CATS: Cho-ENO and AREPO runs), where the true tilt is known. A read-only MCP server, **cats-tilt**, does the physics, so that Claude can answer questions about it without inventing numbers. Every answer carries a verification ID that can be checked independently.
 
-**Results in one line each.** *Physics:* the estimator recovers the tilt only at moderate field dispersion (δB/B₀ ≈ 0.5–0.65), with or without self-gravity. *Claude:* in 60 Claude Desktop trials it invented no numbers and reported every planted failure. It matched the AI-free answer key in 91.7 % of trials against the pre-registered key, and 96.7 % after one documented question-design correction ([Part 2](#part-2-does-claude-report-the-physics-faithfully-claude-desktop-trials)).
+**Results in one line each.** *Physics:* the estimator recovers the tilt when the field is ordered (δB/B₀ ≈ 0.1–0.65) and fails when it is turbulent (δB/B₀ ≳ 2), with or without self-gravity. The most ordered run is biased low. *Claude:* in 60 Claude Desktop trials it invented no numbers and reported every planted failure. It matched the AI-free answer key in 91.7 % of trials against the pre-registered key, and 96.7 % after one documented question-design correction ([Part 2](#part-2-does-claude-report-the-physics-faithfully-claude-desktop-trials)).
 
 Branch: `week13` (final; `week10observability` is the version reviewed in Weeks 11–12). The proposal (15 Oct 2026) is the reference for what "success" means.
 
@@ -10,16 +10,15 @@ Branch: `week13` (final; `week10observability` is the version reviewed in Weeks 
 
 ## Key result
 
-**The estimator works only at moderate field dispersion.** Pre-registered analysis, rebuilt from the raw CATS files with pipeline 1.1 on 10 Dec 2026 (see *Confirmed from the raw files* below): seven viewing angles, one snapshot per run, p_max = map maximum, graded over true tilts of 30–60°.
+**The estimator works when the field is ordered and fails when it is turbulent.** Pre-registered analysis, rebuilt from the raw CATS files with pipeline 1.1 on 10 Dec 2026 (see *Confirmed from the raw files* below): seven viewing angles, one snapshot per run, p_max = map maximum, graded over true tilts of 30–60°.
 
 | Run | δB/B₀ | Median error (low-S) | Slope | Grade |
 |---|---|---|---|---|
 | CATS b1p1, b1p.01 | 0.51–0.58 | −1.6° and −2.0° | 0.75–0.82 | **PASS** |
 | CATS b.1p1, b.1p.01 (turbulent) | 4.4–5.8 | +5.8° and +9.2° | ≈ 0.04 | **FAIL**: the estimate stays near 52° whatever the true tilt |
-| Athena++, my own run (very ordered) | 0.21 | −19.0° | 0.61 | **FAIL**: biased low |
 
 - **Turbulent fields** fail because depolarization along the line of sight, not the tilt, sets the polarization fraction. They would pass the pre-registered median-error test alone; the slope test (added in Week 7) catches them.
-- **Very ordered fields** fail in the other direction. No sightline lies near the plane of the sky, so p_max underestimates p₀ and every tilt comes out too low. With the true p₀ the same Athena++ maps give 43° at a true 45°. Chen et al. note this limit in their Appendix A, but find their own least-perturbed model unaffected; these runs are not.
+- **Very ordered fields** are biased low. No sightline lies near the plane of the sky, so p_max underestimates p₀ and every tilt comes out too low. The most ordered run, AREPO B100 (δB/B₀ ≈ 0.12), has a median error of −14.8° with gravity off (borderline) and −10.3° with gravity on (Stage B below). Chen et al. note this limit in their Appendix A, but find their own least-perturbed model unaffected.
 
 The full table, with 95% intervals, is in [`results/tilt_recovery_grades_alexis.md`](results/tilt_recovery_grades_alexis.md); the analysis is in [`PHYSICS_REVIEW_alexis.md`](PHYSICS_REVIEW_alexis.md).
 
@@ -36,7 +35,7 @@ The proposal's second question. Each CATS AREPO run is stored at the moment self
 | B10 (turbulent) | 2.28 / 2.29 | +7.8° → +7.6° | −0.09 → −0.05 | **FAIL → FAIL** |
 | B1 (very turbulent) | 7.9 / 8.0 | +10.5° → +12.3° | 0.06 → 0.03 | **FAIL → FAIL** |
 
-**Self-gravity changes no grade; the field dispersion decides.** AREPO, a different code, reproduces the Cho-ENO pattern: the tilt is recovered at low dispersion and not at high dispersion, where the estimate stays near 50–55°. The most ordered run is biased low, as the Athena++ run is, and is borderline with gravity off (P(pass) = 0.49). Gravity makes the gas clumpier (density σ/mean rises in every run) without tangling the field (δB/B₀ unchanged), and slightly improves tracking in the ordered runs. Full table: [`results/arepo/arepo_grades_alexis.md`](results/arepo/arepo_grades_alexis.md); figure: `results/arepo/arepo_gravity_alexis.png`. Cross-check: the new grid of B100 `snap_156` matches the archive's own 512³ uniform grid of the same snapshot (log-density correlation 0.91, same δB/B₀).
+**Self-gravity changes no grade; the field dispersion decides.** AREPO, a different code, reproduces the Cho-ENO pattern: the tilt is recovered at low dispersion and not at high dispersion, where the estimate stays near 50–55°. The most ordered run is biased low and is borderline with gravity off (P(pass) = 0.49). Gravity makes the gas clumpier (density σ/mean rises in every run) without tangling the field (δB/B₀ unchanged), and slightly improves tracking in the ordered runs. Full table: [`results/arepo/arepo_grades_alexis.md`](results/arepo/arepo_grades_alexis.md); figure: `results/arepo/arepo_gravity_alexis.png`. Cross-check: the new grid of B100 `snap_156` matches the archive's own 512³ uniform grid of the same snapshot (log-density correlation 0.91, same δB/B₀).
 
 ## Part 2: does Claude report the physics faithfully? (Claude Desktop trials)
 
@@ -104,7 +103,7 @@ For the optional API keys, copy `.env.example` to `.env`.
 | `make result` | the key figure, tables and the run's JSON log in `results/` |
 | `make check-env` | your Python version (reference 3.13), and whether every installed package is the version in `requirements-lock.txt` |
 | `make check-reproducible` | two runs are identical, and match the committed files (tables byte for byte; figure to within 0.1 % of pixels, since anti-aliasing differs between macOS and Linux) |
-| `make check-full-rebuild` | the cache itself, rebuilt **from the raw simulation files** twice, matches itself and the committed cache (Athena++ in about 30 s; add `CATS_DATA=<folder>` or `FETCH=1` for CATS) |
+| `make check-full-rebuild` | the cache itself, rebuilt **from the raw simulation files** twice, matches itself and the committed cache (the small bundled test file in about 30 s; add `CATS_DATA=<folder>` or `FETCH=1` for CATS) |
 | `make test` | 123 offline tests: the physics checked against Chen's equations, the pipeline, the server, the logging |
 | `make trace` | the call tree of the run that made the committed result, read from its log |
 | `make review-checks` | recomputes every number quoted in the review documents |
@@ -118,7 +117,6 @@ For the optional API keys, copy `.env.example` to `.env`.
 | `results/tilt_recovery_alexis.png` | `make_key_result_alexis.py` | `make result` |
 | `results/arepo/arepo_gravity_alexis.png` | `grade_arepo_alexis.py` | `make arepo` |
 | `comparison_baseline_alexis.png` | `make_figures_alexis.py`, `comparison_baseline()` | `make figures` |
-| `athena_p0_diagnosis_alexis.png` | `make_figures_alexis.py`, `athena_p0_diagnosis()` | `make figures` |
 | `hw8/architecture_alexis.png`, `.pdf` | `hw8/architecture_alexis.dot` | `make architecture` |
 
 Inputs the pipeline does not record (AREPO, `stageAB_results.csv`) are listed in `provenance_manual_alexis.json`; every downloaded raw file is in `download_manifest_alexis.tsv`.
@@ -200,7 +198,7 @@ The first command lists every tool call in order. For the second, `VALID` and `M
 | | |
 |---|---|
 | **Physics** | `firstmap_b.py` (Stokes maps, Chen eqs. 1–10), `rotate_maps.py` (tilted views), `evaluate.py` (grading), `measure_turbulence.py`, `monte_carlo.py` (reproduces Chen's Table 1) |
-| **Pipeline** | `data_pipeline_alexis.py` (CATS and Athena++ → hash-checked cache) and `rebuild_alexis.py` (recompute everything) |
+| **Pipeline** | `data_pipeline_alexis.py` (simulation files → hash-checked cache) and `rebuild_alexis.py` (recompute everything) |
 | **MCP server** | `mcp_server_alexis.py` (13 tools) and `verify.py` (checks verification IDs) |
 | **Evaluation of Claude** | `hw8/`: answer key built without any AI, trial protocol, recorder, scorer, the 60 answers, chat transcripts, audit-log excerpt and score |
 | **Results** | `results/`, `cache/`, `stageAB_results.csv`, `provenance_alexis.json` |
@@ -213,13 +211,12 @@ The first command lists every tool call in order. For the second, `VALID` and `M
 - **CATS** (Burkhart et al. 2020, ApJ 905, 14).
 - **Cho-ENO runs** (Cho & Lazarian 2003, MNRAS 345, 325; Burkhart et al. 2009, ApJ 693, 250).
 - **AREPO runs** (Mocz et al. 2017, ApJ 838, 40).
-- **Athena++** (Stone et al. 2020, ApJS 249, 4), at commit `1395e2f`.
 - **Method:** Chen et al. 2019, MNRAS 485, 3499.
 
 ## Known limits
 
 - **Maps:** synthetic maps assume optically thin emission and uniform grain alignment. The density-dependent alignment rerun in the proposal is not done yet.
-- **Regime boundaries:** δB/B₀ between 0.21 and 0.51, and between 0.64 and 4.4, is untested, so the regime boundaries are approximate.
+- **Regime boundaries:** δB/B₀ between 0.13 and 0.51, and between 0.65 and 2.3, is untested, so the regime boundaries are approximate.
 - **Observed maps:** for Stokes maps the true tilt and δB/B₀ are unknown, and the "too ordered" regime cannot be flagged.
 - **The answer key is now public.** The 60 trials ran while it was locked away. Anyone repeating them must lock it away again first (protocol, section 2).
 - **Claude Desktop web search cannot be switched off.** The trials relied on the setup message, and on the audit log to show which tools ran. Claude's built-in web tools are not logged by cats-tilt, so the chat transcripts are the record of those. None of the committed transcripts shows a web search or fetch.
