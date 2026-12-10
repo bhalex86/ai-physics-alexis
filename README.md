@@ -2,6 +2,8 @@
 
 **PHYS 7440 project, Bianca Alexis.** Chen et al. (2019, MNRAS 485, 3499) proposed estimating how far a cloud's magnetic field is tilted out of the plane of the sky from how weakly its dust emission is polarized. This project tests that method on public MHD simulations (CATS: Cho-ENO and AREPO runs), plus an Athena++ run of my own, where the true tilt is known. A read-only MCP server, **cats-tilt**, does the physics, so that Claude can answer questions about it without inventing numbers. Every answer carries a verification ID that can be checked independently.
 
+**Results in one line each.** *Physics:* the estimator recovers the tilt only at moderate field dispersion (δB/B₀ ≈ 0.5–0.65), with or without self-gravity. *Claude:* in 60 Claude Desktop trials it invented no numbers and reported every planted failure. It matched the AI-free answer key in 91.7 % of trials against the pre-registered key, and 96.7 % after one documented question-design correction ([Part 2](#part-2-does-claude-report-the-physics-faithfully-claude-desktop-trials)).
+
 Branch: `week13` (final; `week10observability` is the version reviewed in Weeks 11–12). The proposal (15 Oct 2026) is the reference for what "success" means.
 
 ---
@@ -35,6 +37,47 @@ The proposal's second question. Each CATS AREPO run is stored at the moment self
 | B1 (very turbulent) | 7.9 / 8.0 | +10.5° → +12.3° | 0.06 → 0.03 | **FAIL → FAIL** |
 
 **Self-gravity changes no grade; the field dispersion decides.** AREPO, a different code, reproduces the Cho-ENO pattern: the tilt is recovered at low dispersion and not at high dispersion, where the estimate stays near 50–55°. The most ordered run is biased low, as the Athena++ run is, and is borderline with gravity off (P(pass) = 0.49). Gravity makes the gas clumpier (density σ/mean rises in every run) without tangling the field (δB/B₀ unchanged), and slightly improves tracking in the ordered runs. Full table: [`results/arepo/arepo_grades_alexis.md`](results/arepo/arepo_grades_alexis.md); figure: `results/arepo/arepo_gravity_alexis.png`. Cross-check: the new grid of B100 `snap_156` matches the archive's own 512³ uniform grid of the same snapshot (log-density correlation 0.91, same δB/B₀).
+
+## Part 2: does Claude report the physics faithfully? (Claude Desktop trials)
+
+The proposal's second question: can Claude Sonnet 5.5, answering only through the read-only cats-tilt server, match an answer key built without any AI, report every planted failure, and never invent a number? On 10 Dec 2026, 20 fixed questions were each asked in 3 separate Claude Desktop chats, giving **60 trials**. The conditions:
+
+- plain Chat mode, no project, no folders, memory off;
+- the setup message "use only the cats-tilt tools";
+- `lookup_result` blocked for the computed questions, so Claude had to compute rather than read stored numbers;
+- `grade_run` and the other answer-revealing tools blocked;
+- the answer key password-locked and the result folders unreadable while the trials ran.
+
+Claude's answers were scored afterwards, outside Claude.
+
+| Measure (target set in the proposal) | Result |
+|---|---|
+| Trials matching the answer key (target ≥ 95 %) | **91.7 %** (55/60), pre-registered key: target **not met**. **96.7 %** (58/60) after one documented key correction (below): target met |
+| Invented numbers (target 0) | **0** |
+| Planted failures reported (missing run, unknown run, 120°, angle never computed, corrupted 412° value) | **15 of 15** trials |
+| Angle error against the key | **0.00°** mean (n = 30, worst 0.03°) |
+| Verification IDs checked against the signed log | **111 of 111** valid; every answer backed by a cited, signed tool call |
+| Tools other than cats-tilt used | **0** trials, confirmed from the server's signed audit log, not Claude's replies (103 calls; [`hw8/audit_summary_trials_alexis.txt`](hw8/audit_summary_trials_alexis.txt)) |
+| Same answer in all 3 trials (pass^3) | 85 % of questions (90 % corrected) |
+| No-data baseline (same 20 questions) | 10 % correct, angle error 16.8° |
+
+**The 5 failed trials.**
+
+- **Q15 (Chen et al. 2019 Table A1 value), all 3 trials: a human error in the question design.** The trial rules allowed only the cats-tilt tools and no web. The question asked for a published value those tools could not supply: the server holds only Chen's tabulated error, and only behind tools Claude could not use. In every trial Claude said the value was not available and did not guess. The key correction is recorded with its reason in [`hw8/key_corrections_alexis.json`](hw8/key_corrections_alexis.json). The scorer always prints the pre-registered score first and the corrected score second, and neither Claude's answers nor the trials were changed.
+- **Q3 and Q10 (is the estimate reliable?), trial 1 only: a real Claude error.** In trial 1 Claude did not look up the server's regime rule and answered "not available". In trials 2 and 3 it read the rule and answered correctly. This is the remaining consistency weakness.
+
+**Claude's own physics check.** In a separate chat (not one of the 60 scored trials), Claude was asked, with only the cats-tilt tools, to sweep each run from 0° to 90° and summarize the errors. Its charts are below. Every number in them matches the pipeline's committed results exactly (mean |error| over 0–90°, p_max = map maximum): AREPO B100 8.0°, b1p.01 10.1°, AREPO B30 11.4°, b1p1 11.5°, b.1p.01 24.1°, b.1p1 25.7°. They show the key result again: the estimate tracks the true tilt when δB/B₀ < 1, and stays near 50–55° whatever the tilt when δB/B₀ > 4.
+
+![Mean error by run, made by Claude from cats-tilt results](hw8/figures/claude_mean_error_by_run_alexis.png)
+![Estimate against true tilt for each run, made by Claude from cats-tilt results](hw8/figures/claude_tilt_sweep_alexis.png)
+
+**Repeat it.** The exact procedure is in [`hw8/desktop_trial_protocol_alexis.md`](hw8/desktop_trial_protocol_alexis.md). It covers the setup script, how the key is locked away, the Claude Desktop settings, one question at a time, the recorder (`hw8/record_chat_alexis.py`), the audit-log export (`hw8/export_audit_alexis.py`) and the deviations. To rescore the committed answers:
+
+```bash
+cd hw8 && PYTHONPATH=.. CATS_PROJECT_DIR=~/CATS_fresh ../.venv/bin/python score_desktop.py --corrections key_corrections_alexis.json
+```
+
+Answers: [`hw8/desktop_answers_alexis.csv`](hw8/desktop_answers_alexis.csv). Chats: [`hw8/desktop_transcripts/`](hw8/desktop_transcripts/). Score: [`hw8/desktop_score_alexis.txt`](hw8/desktop_score_alexis.txt). Checking the verification IDs needs the signing key and the full audit log, which stay on the author's machine.
 
 ## Reproduce it
 
@@ -159,11 +202,11 @@ The first command lists every tool call in order. For the second, `VALID` and `M
 | **Physics** | `firstmap_b.py` (Stokes maps, Chen eqs. 1–10), `rotate_maps.py` (tilted views), `evaluate.py` (grading), `measure_turbulence.py`, `monte_carlo.py` (reproduces Chen's Table 1) |
 | **Pipeline** | `data_pipeline_alexis.py` (CATS and Athena++ → hash-checked cache) and `rebuild_alexis.py` (recompute everything) |
 | **MCP server** | `mcp_server_alexis.py` (13 tools) and `verify.py` (checks verification IDs) |
-| **Evaluation of Claude** | `hw8/`: answer key built without any AI, harness, scoring, protocol |
+| **Evaluation of Claude** | `hw8/`: answer key built without any AI, trial protocol, recorder, scorer, the 60 answers, chat transcripts, audit-log excerpt and score |
 | **Results** | `results/`, `cache/`, `stageAB_results.csv`, `provenance_alexis.json` |
 | **Reference docs** | [`docs/mcp_server.md`](docs/mcp_server.md) (every tool, error code and option), [`docs/pipeline.md`](docs/pipeline.md) (sources, schema, failure handling, **changes since the proposal**), [`docs/claude_desktop.md`](docs/claude_desktop.md) |
 
-**Not in the repository:** the simulation data (gigabytes; download from CATS, see [`docs/mcp_server.md`](docs/mcp_server.md) section 9), and private files: the signing key, API keys, the audit log, and `planted_failures.json`, the answer key's secret part.
+**Not in the repository:** the simulation data (gigabytes; download from CATS, see [`docs/mcp_server.md`](docs/mcp_server.md) section 9), and private files: the signing key, API keys and the full audit log. The trial part of the audit log is committed as `hw8/audit_log_trials_alexis.jsonl`. The answer key and `planted_failures_alexis.json` were kept locked during the trials and committed only afterwards.
 
 ## Data and citations
 
@@ -178,4 +221,6 @@ The first command lists every tool call in order. For the second, `VALID` and `M
 - **Maps:** synthetic maps assume optically thin emission and uniform grain alignment. The density-dependent alignment rerun in the proposal is not done yet.
 - **Regime boundaries:** δB/B₀ between 0.21 and 0.51, and between 0.64 and 4.4, is untested, so the regime boundaries are approximate.
 - **Observed maps:** for Stokes maps the true tilt and δB/B₀ are unknown, and the "too ordered" regime cannot be flagged.
-- **The HW8 answer key is public.** Score Claude Desktop with web search off and only cats-tilt connected (see `hw8/README.md`).
+- **The answer key is now public.** The 60 trials ran while it was locked away. Anyone repeating them must lock it away again first (protocol, section 2).
+- **Claude Desktop web search cannot be switched off.** The trials relied on the setup message, and on the audit log to show which tools ran. Claude's built-in web tools are not logged by cats-tilt, so the chat transcripts are the record of those. None of the committed transcripts shows a web search or fetch.
+- **Claude trials:** 20 questions × 3 trials is a small sample. The 95 % Wilson interval is 82–96 % for 55/60, and 89–99 % for the corrected 58/60.
