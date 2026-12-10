@@ -1,27 +1,40 @@
 Full rebuild check: raw simulation files -> cache, built twice, vs the committed cache
-pipeline version 1.1; sources: athena; CATS run folders found: none
+pipeline version 1.1; sources: both; CATS run folders found: b.1p.01, b.1p1, b1p.01, b1p1
 
 1. two independent builds from the raw files
-   build A  50e1c9edddf639e24cc6e09a4075455349682dbf3662753f5b0b812182f23303
-   build B  50e1c9edddf639e24cc6e09a4075455349682dbf3662753f5b0b812182f23303
+   build A  f652f9a3a5318f01b9b78b9fd306f5dfb83d2c03a0cf4c399990741d8eb99a59
+   build B  f652f9a3a5318f01b9b78b9fd306f5dfb83d2c03a0cf4c399990741d8eb99a59
    -> IDENTICAL
 
-2. runs in the committed cache: 5; rebuilt: 1 of them; NOT rebuilt here: cho:b.1p.01:t750, cho:b.1p1:t900, cho:b1p.01:t900, cho:b1p1:t900
+2. runs in the committed cache: 5; rebuilt: 5 of them
 
 3. raw input files (SHA-256 vs the hashes stored in the committed cache)
    athenapp:1395e2f:Turb.out2.00050     SAME
+   cho:b.1p.01:t750                     SAME
+   cho:b.1p1:t900                       SAME
+   cho:b1p.01:t900                      SAME
+   cho:b1p1:t900                        SAME
 
 4. rebuilt rows vs committed rows (runs rebuilt above)
-   datasets: 1 rows in both, 0 only committed, 0 only rebuilt (new tilts/snapshots of the HW10 method)
-   estimates: 14 rows in both, 0 only committed, 24 only rebuilt (new tilts/snapshots of the HW10 method)
-      err: max |difference| 0.2
-      err_lowS: max |difference| 0.1
-      gamma_2D_peak: max |difference| 0.1
-      gamma_obs: max |difference| 0.2
-      gamma_obs_lowS: max |difference| 0.1
-      gamma_obs_truep0: max |difference| 0.1
+   datasets: 5 rows in both, 0 only committed, 0 only rebuilt (new tilts/snapshots of the HW10 method)
+      source_url: e.g. cho:b.1p.01:t750: https://users.flatironinstitute.org/~bburkhart/data/CATS/MHD/256/b.1p.01/t_750/dens_t750.fits.gz -> https://users.flatironinstitute.org/~bburkhart/data/CATS/MHD/256/b.1p.01/t_750/dens_t750.fits
+   estimates: 70 rows in both, 0 only committed, 120 only rebuilt (new tilts/snapshots of the HW10 method)
+      err: max |difference| 2.2
+      err_lowS: max |difference| 2.9
+      gamma_2D_peak: max |difference| 2.3
+      gamma_obs: max |difference| 2.2
+      gamma_obs_lowS: max |difference| 2.9
+      gamma_obs_truep0: max |difference| 1.3
+      gamma_obs_truep0_lowS: max |difference| 1.5
       median_S_deg: max |difference| 0.06041
-      p0_derived: max |difference| 0.000105
-      p_max: max |difference| 0.000116
+      p0_derived: max |difference| 0.000845
+      p_max: max |difference| 0.000906
 
-VERDICT: PARTIAL. The runs rebuilt here are deterministic from their raw files, but differ from the committed rows (above): the committed cache was built by pipeline 1.0, this is 1.1. The CATS runs need their cubes: `make check-full-rebuild CATS_DATA=<folder>` (or FETCH=1); add ADOPT=1 to replace the committed cache with the rebuild.
+5. key result computed from the rebuilt cache vs results/
+   DIFFERENT          tilt_recovery_alexis.png (41085 pixels differ)
+   DIFFERENT          tilt_recovery_grades_alexis.csv
+   DIFFERENT          tilt_recovery_grades_alexis.md
+   DIFFERENT          tilt_recovery_points_alexis.csv
+
+VERDICT: the current pipeline, run from the raw files, does not give the committed cache (differences above). Adopting the rebuild.
+ADOPTED: cache/ and provenance_alexis.json replaced (hash f652f9a3a5318f01b9b78b9fd306f5dfb83d2c03a0cf4c399990741d8eb99a59); results/ remade. Check the README numbers, then commit.
