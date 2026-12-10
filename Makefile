@@ -92,7 +92,7 @@ trace:
 
 test:
 	ATHDF=$(ATHDF) $(PYTHON) -m pytest -q test_physics_alexis.py test_observability_alexis.py test_data_pipeline_alexis.py \
-	  test_mcp_server_alexis.py test_evaluate.py test_full_rebuild_alexis.py test_stageb_alexis.py
+	  test_mcp_server_alexis.py test_evaluate.py test_full_rebuild_alexis.py test_stageb_alexis.py test_my_tilt_alexis.py
 
 pipeline:
 	$(PYTHON) data_pipeline_alexis.py --fetch --build --verify --all

@@ -2,6 +2,8 @@
 
 **PHYS 7440 project, Bianca Alexis.** Chen et al. (2019, MNRAS 485, 3499) proposed estimating how far a cloud's magnetic field is tilted out of the plane of the sky from how weakly its dust emission is polarized. This project tests that method on public MHD simulations (CATS: Cho-ENO and AREPO runs), where the true tilt is known. A read-only MCP server, **cats-tilt**, does the physics, so that Claude can answer questions about it without inventing numbers. Every answer carries a verification ID that can be checked independently.
 
+**Your own data:** to get tilts from your own simulation cubes or Stokes maps, follow [`OWN_DATA.md`](OWN_DATA.md) (one command, `python my_tilt_alexis.py`, or ask Claude).
+
 **Results in one line each.** *Physics:* the estimator recovers the tilt when the field is ordered (δB/B₀ ≈ 0.1–0.65) and fails when it is turbulent (δB/B₀ ≳ 2), with or without self-gravity. The most ordered run is biased low. *Claude:* in 60 Claude Desktop trials it invented no numbers and reported every planted failure. It matched the AI-free answer key in 91.7 % of trials against the pre-registered key, and 96.7 % after one documented question-design correction ([Part 2](#part-2-does-claude-report-the-physics-faithfully-claude-desktop-trials)).
 
 Branch: `week13` (final; `week10observability` is the version reviewed in Weeks 11–12). The proposal (15 Oct 2026) is the reference for what "success" means.
@@ -118,7 +120,7 @@ For the optional API keys, copy `.env.example` to `.env`.
 | `make check-env` | your Python version (reference 3.13), and whether every installed package is the version in `requirements-lock.txt` |
 | `make check-reproducible` | two runs are identical, and match the committed files (tables byte for byte; figure to within 0.1 % of pixels, since anti-aliasing differs between macOS and Linux) |
 | `make check-full-rebuild` | the cache itself, rebuilt **from the raw simulation files** twice, matches itself and the committed cache (the small bundled test file in about 30 s; add `CATS_DATA=<folder>` or `FETCH=1` for CATS) |
-| `make test` | 123 offline tests: the physics checked against Chen's equations, the pipeline, the server, the logging |
+| `make test` | 126 offline tests: the physics checked against Chen's equations, the pipeline, the server, the logging |
 | `make trace` | the call tree of the run that made the committed result, read from its log |
 | `make review-checks` | recomputes every number quoted in the review documents |
 | `make rebuild` | recomputes everything from the CATS and AREPO data (needs the data; about 2 GB of downloads) |
@@ -214,6 +216,7 @@ The first command lists every tool call in order. For the second, `VALID` and `M
 | **Physics** | `firstmap_b.py` (Stokes maps, Chen eqs. 1–10), `rotate_maps.py` (tilted views), `evaluate.py` (grading), `measure_turbulence.py`, `monte_carlo.py` (reproduces Chen's Table 1) |
 | **Pipeline** | `data_pipeline_alexis.py` (simulation files → hash-checked cache) and `rebuild_alexis.py` (recompute everything) |
 | **MCP server** | `mcp_server_alexis.py` (13 tools) and `verify.py` (checks verification IDs) |
+| **Your own data** | `my_tilt_alexis.py` and the guide [`OWN_DATA.md`](OWN_DATA.md) |
 | **Evaluation of Claude** | `hw8/`: answer key built without any AI, trial protocol, recorder, scorer, the 60 answers, chat transcripts, audit-log excerpt and score |
 | **Results** | `results/`, `cache/`, `stageAB_results.csv`, `provenance_alexis.json` |
 | **Reference docs** | [`docs/mcp_server.md`](docs/mcp_server.md) (every tool, error code and option), [`docs/pipeline.md`](docs/pipeline.md) (sources, schema, failure handling, **changes since the proposal**), [`docs/claude_desktop.md`](docs/claude_desktop.md) |
