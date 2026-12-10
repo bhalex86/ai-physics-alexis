@@ -70,6 +70,20 @@ Claude's answers were scored afterwards, outside Claude.
 ![Mean error by run, made by Claude from cats-tilt results](hw8/figures/claude_mean_error_by_run_alexis.png)
 ![Estimate against true tilt for each run, made by Claude from cats-tilt results](hw8/figures/claude_tilt_sweep_alexis.png)
 
+**Lock and unlock the answer key.** The key must be unreadable while Claude runs:
+```bash
+bash hw8/answer_key_lock_alexis.sh lock     # before the trials: choose a password; the key goes into ~/answer_key_locked.zip
+bash hw8/answer_key_lock_alexis.sh status   # check: every line "absent" or "LOCKED"
+bash hw8/answer_key_lock_alexis.sh unlock   # after all 60 answers are recorded: enter the password
+```
+`lock` zips the three key files with a password outside the repository, deletes the readable copies, and makes the result folders unreadable. `unlock` reverses all three. Do not commit while it is locked, because git sees the key files as deleted.
+
+**Turn off web search.** In each new chat, click the **+** button (or the slider icon) at the bottom left of the message box, find **Web search**, and switch it off. Some Claude Desktop versions have no Web search toggle, including the one used for these trials. Claude then searches whenever it decides it helps, and you cannot switch it off. In that case:
+
+- start every chat with the setup message ("In this chat, use only the cats-tilt tools. Do not use web search, web fetch, file reading, terminal commands or any other tool.");
+- watch for a "Searching the web" step in each reply;
+- record any such trial as contaminated (protocol, section 3).
+
 **Repeat it.** The exact procedure is in [`hw8/desktop_trial_protocol_alexis.md`](hw8/desktop_trial_protocol_alexis.md). It covers the setup script, how the key is locked away, the Claude Desktop settings, one question at a time, the recorder (`hw8/record_chat_alexis.py`), the audit-log export (`hw8/export_audit_alexis.py`) and the deviations. To rescore the committed answers:
 
 ```bash

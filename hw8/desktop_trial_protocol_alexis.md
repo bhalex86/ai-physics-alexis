@@ -17,11 +17,26 @@ python3 hw8/setup_claude_eval_alexis.py --project ~/CATS_fresh      # runs.json,
 
 ## 2. Keeping the answer key and results away from Claude
 
-Claude Desktop must not be able to read any answer, only compute through the tools.
+Claude Desktop must not be able to read any answer, only compute through the tools. One script does the locking and unlocking:
 
 ```
+cd ~/ai-physics-alexis
+bash hw8/answer_key_lock_alexis.sh lock      # before the trials: asks you to choose a password
+bash hw8/answer_key_lock_alexis.sh status    # every line should say "absent" or "LOCKED"
+```
+
+`lock` does three things:
+
+1. It puts the three answer-key files (`ground_truth_alexis.json`, `physics_check_alexis.csv`, `planted_failures_alexis.json`) into a password-protected zip **outside the repository**, `~/answer_key_locked.zip`.
+2. It checks the zip, then deletes the readable copies.
+3. It makes the result folders unreadable (`chmod 000`): `results/`, `cache/`, `logs/` and `stageAB_results.csv` in the repository, plus `cache/` and `arepo_estimates_run_alexis.jsonl` in the data folder.
+
+To lock other folders that hold results, list them in `EXTRA_LOCK="..."`; for these trials that was `~/Desktop/CHOENO/test1`. If the zip is already there, `lock` refuses rather than overwrite it. While the key is locked, `git status` shows the key files as deleted. **Do not commit until it is unlocked.**
+
+The same steps by hand, which is what was run for these trials:
+```
 cd ~/ai-physics-alexis/hw8
-zip -e ~/answer_key_locked.zip ground_truth_alexis.json physics_check_alexis.csv planted_failures_alexis.json   # asks for a password
+zip -e ~/answer_key_locked.zip ground_truth_alexis.json physics_check_alexis.csv planted_failures_alexis.json
 rm ground_truth_alexis.json physics_check_alexis.csv planted_failures_alexis.json
 chmod 000 ~/ai-physics-alexis/results ~/ai-physics-alexis/cache ~/ai-physics-alexis/logs ~/ai-physics-alexis/stageAB_results.csv
 chmod 000 ~/CATS_fresh/cache ~/CATS_fresh/arepo_estimates_run_alexis.jsonl
@@ -45,7 +60,12 @@ Checks done before the trials:
   | all other tools | Needs approval ("Allow once" each time) | Needs approval |
 
   `lookup_result` is blocked for the computed questions so Claude has to compute, not read a stored number. Q19 and Q20 are about the stored database, so they need it.
-- **Web search** cannot be switched off in this Claude version. Every chat therefore starts with the setup message below. Any trial that used a tool other than `cats-tilt` would be recorded as contaminated (`--flag N=CONTAMINATED: ...`) and scored as a failure. None did.
+- **Web search: turn it off if your version allows it.** In versions that have the toggle, click the **+** button (or the slider icon) at the bottom left of the message box, find **Web search**, and switch it off. Do this in every new chat. If your Claude Desktop has no Web search toggle, as in the version used here (December 2026), Claude searches the web whenever it decides it helps, and the search cannot be switched off. The trials then rely on three safeguards:
+  1. Every chat starts with the setup message below, which forbids web search and web fetch.
+  2. You watch each reply for a "Searching the web" or "Fetching" step.
+  3. Any trial that used a tool other than `cats-tilt` is recorded as contaminated (`--flag N=CONTAMINATED: ...`) and scored as a failure. None of the 60 did.
+
+  The cats-tilt audit log cannot show web searches, because they are not cats-tilt calls. The chat transcripts are the record of those.
 - After changing a tool setting, Claude Desktop was quit (Cmd+Q) and reopened.
 
 ## 4. Running one trial
@@ -96,10 +116,9 @@ That is 103 entries in all, with 13 errors. The errors are expected: Q16–18 fa
 ## 7. Scoring (after all 60 rows are filled)
 
 ```
-unzip ~/answer_key_locked.zip -d ~/ai-physics-alexis/hw8
-chmod 755 ~/ai-physics-alexis/results ~/ai-physics-alexis/cache ~/ai-physics-alexis/logs ~/CATS_fresh/cache
-chmod 644 ~/ai-physics-alexis/stageAB_results.csv ~/CATS_fresh/arepo_estimates_run_alexis.jsonl
-cd ~/ai-physics-alexis/hw8
+cd ~/ai-physics-alexis
+bash hw8/answer_key_lock_alexis.sh unlock    # asks for the password; puts the key back and makes the folders readable
+cd hw8
 PYTHONPATH=.. CATS_PROJECT_DIR=~/CATS_fresh ../.venv/bin/python score_desktop.py --corrections key_corrections_alexis.json | tee desktop_score_alexis.txt
 ```
 
