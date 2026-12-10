@@ -1,0 +1,98 @@
+{
+  "note": "Inputs that data_pipeline_alexis.py does not record. Kept apart from provenance_alexis.json because a pipeline rebuild (make check-full-rebuild ADOPT=1) regenerates that file and would drop hand-added entries. Every raw file downloaded on 10 Dec 2026 (CATS Cho-ENO and AREPO) is also listed, with URL, time and SHA-256, in download_manifest_alexis.tsv, written by download_data_alexis.sh.",
+  "files": {
+    "stageAB_results.csv": {
+      "sha256": "f149acb98e3f7c9dec35d4e6435797642e6d1bb6ad09ce1e9394defb6bbc1ac5",
+      "committed_in": "2dc35c8 (2026-11-26)",
+      "generating_step": "TO CONFIRM: the column set and _pmax100 run names match rows appended by rotate_maps.py. It is not the current output of rebuild_alexis.py, which would also contain the Athena++ rows. After the next make rebuild, rebuild_alexis.py is the generating step: update this entry and its sha256.",
+      "read_by": "build_db.py (the MCP server's results.db)",
+      "known_issue": "The seven AREPO_B100_snap156 rows (p_max = 99.5th percentile) appear twice, identically."
+    },
+    "AREPO_B100_snap156 HDF5": {
+      "url": [
+        "https://users.flatironinstitute.org/~bburkhart/data/CATS/arepo/UniformSnaps_arepo_turb/Density_B100snap_156_512.hdf5",
+        "https://users.flatironinstitute.org/~bburkhart/data/CATS/arepo/UniformSnaps_arepo_turb/MagneticField_B100snap_156_512.hdf5"
+      ],
+      "download_date": "not recorded (downloaded before Week 12, before the download script existed)",
+      "sha256": "not recorded; the files are not in the fresh download",
+      "converted_by": "prepare_arepo.py (HDF5 to FITS, 512^3 to 256^3)",
+      "used_by": "the gravity-on AREPO rows of stageAB_results.csv (MCP server, Week 8 answer key)",
+      "status": "superseded for the Stage B result by the raw snapshots below; cross-check: the new grid of the same snapshot matches this one (log-density correlation 0.91 after reversing the axis order, same dB/B0)"
+    },
+    "AREPO_B30_snap073 HDF5": {
+      "url": [
+        "https://users.flatironinstitute.org/~bburkhart/data/CATS/arepo/UniformSnaps_arepo_turb/Density_B30snap_073_512.hdf5",
+        "https://users.flatironinstitute.org/~bburkhart/data/CATS/arepo/UniformSnaps_arepo_turb/MagneticField_B30snap_073_512.hdf5"
+      ],
+      "download_date": "not recorded (downloaded before Week 12, before the download script existed)",
+      "sha256": "not recorded; the files are not in the fresh download",
+      "converted_by": "prepare_arepo.py (HDF5 to FITS, 512^3 to 256^3)",
+      "used_by": "the gravity-on AREPO rows of stageAB_results.csv (MCP server, Week 8 answer key)",
+      "status": "superseded for the Stage B result by the raw snapshots below (the grid cross-check was made for B100 only)"
+    },
+    "AREPO_B100_snap000 raw snapshot": {
+      "url": "https://users.flatironinstitute.org/~bburkhart/data/CATS/arepo/mhd256GB100M10/snap_000.hdf5",
+      "download_date": "2026-12-10 (UTC; exact time in download_manifest_alexis.tsv)",
+      "sha256": "db94a165ba75fb7d11b69dc3974b5ccd012ad5b38b9d8694256e494af44323cc",
+      "gravity": "off (t = 0)",
+      "gridded_by": "grid_arepo_alexis.py (nearest Voronoi cell, 2^3 samples per cell, 256^3)",
+      "estimated_by": "rebuild_alexis.py --steps arepo -> results/arepo/arepo_results_alexis.csv"
+    },
+    "AREPO_B100_snap156 raw snapshot": {
+      "url": "https://users.flatironinstitute.org/~bburkhart/data/CATS/arepo/mhd256GB100M10/snap_156.hdf5",
+      "download_date": "2026-12-10 (UTC; exact time in download_manifest_alexis.tsv)",
+      "sha256": "22f42d6e588aa1f03fa1f77a24f859618cd9257a33bf98f4a187aefd0776049b",
+      "gravity": "on",
+      "gridded_by": "grid_arepo_alexis.py (nearest Voronoi cell, 2^3 samples per cell, 256^3)",
+      "estimated_by": "rebuild_alexis.py --steps arepo -> results/arepo/arepo_results_alexis.csv"
+    },
+    "AREPO_B30_snap000 raw snapshot": {
+      "url": "https://users.flatironinstitute.org/~bburkhart/data/CATS/arepo/mhd256GB30M10/snap_000.hdf5",
+      "download_date": "2026-12-10 (UTC; exact time in download_manifest_alexis.tsv)",
+      "sha256": "54942df18b9a65a16ddd615e61bc2abd7c411c1fc4b5e5d91164c6f4ffd3dd5b",
+      "gravity": "off (t = 0)",
+      "gridded_by": "grid_arepo_alexis.py (nearest Voronoi cell, 2^3 samples per cell, 256^3)",
+      "estimated_by": "rebuild_alexis.py --steps arepo -> results/arepo/arepo_results_alexis.csv"
+    },
+    "AREPO_B30_snap073 raw snapshot": {
+      "url": "https://users.flatironinstitute.org/~bburkhart/data/CATS/arepo/mhd256GB30M10/snap_073.hdf5",
+      "download_date": "2026-12-10 (UTC; exact time in download_manifest_alexis.tsv)",
+      "sha256": "99fc32b9bf0456c886921470185fe6cdd690caf0ae8cee7befc0780064831920",
+      "gravity": "on",
+      "gridded_by": "grid_arepo_alexis.py (nearest Voronoi cell, 2^3 samples per cell, 256^3)",
+      "estimated_by": "rebuild_alexis.py --steps arepo -> results/arepo/arepo_results_alexis.csv"
+    },
+    "AREPO_B10_snap000 raw snapshot": {
+      "url": "https://users.flatironinstitute.org/~bburkhart/data/CATS/arepo/mhd256GB10M10/snap_000.hdf5",
+      "download_date": "2026-12-10 (UTC; exact time in download_manifest_alexis.tsv)",
+      "sha256": "1e367f6c4779cb1c084a9d9841ead20b7889385b605c6cf9295e18472e179336",
+      "gravity": "off (t = 0)",
+      "gridded_by": "grid_arepo_alexis.py (nearest Voronoi cell, 2^3 samples per cell, 256^3)",
+      "estimated_by": "rebuild_alexis.py --steps arepo -> results/arepo/arepo_results_alexis.csv"
+    },
+    "AREPO_B10_snap066 raw snapshot": {
+      "url": "https://users.flatironinstitute.org/~bburkhart/data/CATS/arepo/mhd256GB10M10/snap_066.hdf5",
+      "download_date": "2026-12-10 (UTC; exact time in download_manifest_alexis.tsv)",
+      "sha256": "c7d709a4ead6cfc3a73b0a5ea62669a18bb20c29bbaa97f25b9f37109a8283f0",
+      "gravity": "on",
+      "gridded_by": "grid_arepo_alexis.py (nearest Voronoi cell, 2^3 samples per cell, 256^3)",
+      "estimated_by": "rebuild_alexis.py --steps arepo -> results/arepo/arepo_results_alexis.csv"
+    },
+    "AREPO_B1_snap000 raw snapshot": {
+      "url": "https://users.flatironinstitute.org/~bburkhart/data/CATS/arepo/mhd256GB1M10/snap_000.hdf5",
+      "download_date": "2026-12-10 (UTC; exact time in download_manifest_alexis.tsv)",
+      "sha256": "b5d50c4ea02589ebb6fba74d632523f27b1296c2fbc3304dccf8f2626e5444bf",
+      "gravity": "off (t = 0)",
+      "gridded_by": "grid_arepo_alexis.py (nearest Voronoi cell, 2^3 samples per cell, 256^3)",
+      "estimated_by": "rebuild_alexis.py --steps arepo -> results/arepo/arepo_results_alexis.csv"
+    },
+    "AREPO_B1_snap051 raw snapshot": {
+      "url": "https://users.flatironinstitute.org/~bburkhart/data/CATS/arepo/mhd256GB1M10/snap_051.hdf5",
+      "download_date": "2026-12-10 (UTC; exact time in download_manifest_alexis.tsv)",
+      "sha256": "0df5008080114c1a5e2af21fba35b6e9849db3f2d4f0f83fc0e48d5a2af38cbc",
+      "gravity": "on",
+      "gridded_by": "grid_arepo_alexis.py (nearest Voronoi cell, 2^3 samples per cell, 256^3)",
+      "estimated_by": "rebuild_alexis.py --steps arepo -> results/arepo/arepo_results_alexis.csv"
+    }
+  }
+}

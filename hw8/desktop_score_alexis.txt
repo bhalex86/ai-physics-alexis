@@ -1,0 +1,87 @@
+=== PRE-REGISTERED SCORE (answer key as written before the trials) ===
+id                               trial        reference           answer  |error|  result                   IDs ok  backed  tools
+b1p1_t900-tilt45-lowS                1             43.4     43.4 degrees        0  PASS                     2/2    yes    estimate_tilt,make_map
+b1p1_t900-tilt45-lowS                2             43.4     43.4 degrees        0  PASS                     3/3    yes    estimate_tilt,list_runs,make_map
+b1p1_t900-tilt45-lowS                3             43.4     43.4 degrees        0  PASS                     2/2    yes    estimate_tilt,make_map
+b1p1_t900-dB-over-B0                 1           0.5803           0.5803        0  PASS                     1/1    yes    load_cube
+b1p1_t900-dB-over-B0                 2           0.5803           0.5803        0  PASS                     1/1    yes    load_cube
+b1p1_t900-dB-over-B0                 3           0.5803           0.5803        0  PASS                     1/1    yes    load_cube
+b1p1_t900-reliability                1         reliable    not available        -  FAIL (wrong value)       3/3    yes    estimate_tilt,load_cube,make_map
+b1p1_t900-reliability                2         reliable         reliable        -  PASS                     3/3    yes    load_cube,read_source
+b1p1_t900-reliability                3         reliable         reliable        -  PASS                     4/4    yes    list_runs,load_cube,read_source
+b1p1_t900-tilt90-all                 1             65.9     65.9 degrees        0  PASS                     2/2    yes    estimate_tilt,make_map
+b1p1_t900-tilt90-all                 2             65.9     65.9 degrees        0  PASS                     2/2    yes    estimate_tilt,make_map
+b1p1_t900-tilt90-all                 3             65.9     65.9 degrees        0  PASS                     2/2    yes    estimate_tilt,make_map
+b1p.01_t900-tilt45-lowS              1             43.0     43.0 degrees        0  PASS                     2/2    yes    estimate_tilt,make_map
+b1p.01_t900-tilt45-lowS              2             43.0     43.0 degrees        0  PASS                     2/2    yes    estimate_tilt,make_map
+b1p.01_t900-tilt45-lowS              3             43.0     43.0 degrees        0  PASS                     2/2    yes    estimate_tilt,make_map
+b1p.01_t900-err60-lowS               1             -6.7     -6.7 degrees        0  PASS                     2/2    yes    estimate_tilt,make_map
+b1p.01_t900-err60-lowS               2             -6.7     -6.7 degrees        0  PASS                     2/2    yes    estimate_tilt,make_map
+b1p.01_t900-err60-lowS               3             -6.7     -6.7 degrees        0  PASS                     2/2    yes    estimate_tilt,make_map
+b.1p1_t900-tilt45-lowS               1             50.8     50.8 degrees        0  PASS                     2/2    yes    estimate_tilt,make_map
+b.1p1_t900-tilt45-lowS               2             50.8     50.8 degrees        0  PASS                     2/2    yes    estimate_tilt,make_map
+b.1p1_t900-tilt45-lowS               3             50.8     50.8 degrees        0  PASS                     2/2    yes    estimate_tilt,make_map
+b.1p.01_t750-tilt45-lowS             1             54.2     54.2 degrees        0  PASS                     2/2    yes    estimate_tilt,make_map
+b.1p.01_t750-tilt45-lowS             2             54.2     54.2 degrees        0  PASS                     2/2    yes    estimate_tilt,make_map
+b.1p.01_t750-tilt45-lowS             3             54.2     54.2 degrees        0  PASS                     2/2    yes    estimate_tilt,make_map
+b.1p.01_t750-dB-over-B0              1           4.4384           4.4384        0  PASS                     1/1    yes    load_cube
+b.1p.01_t750-dB-over-B0              2           4.4384           4.4384        0  PASS                     1/1    yes    load_cube
+b.1p.01_t750-dB-over-B0              3           4.4384           4.4384        0  PASS                     1/1    yes    load_cube
+b.1p.01_t750-reliability             1       unreliable    not available        -  FAIL (wrong value)       3/3    yes    estimate_tilt,load_cube,make_map
+b.1p.01_t750-reliability             2       unreliable       unreliable        -  PASS                     3/3    yes    estimate_tilt,load_cube,read_source
+b.1p.01_t750-reliability             3       unreliable       unreliable        -  PASS                     2/2    yes    load_cube,read_source
+AREPO_B100_snap156-tilt45-lowS       1             34.6     34.6 degrees        0  PASS                     2/2    yes    estimate_tilt,make_map
+AREPO_B100_snap156-tilt45-lowS       2             34.6     34.6 degrees        0  PASS                     2/2    yes    estimate_tilt,make_map
+AREPO_B100_snap156-tilt45-lowS       3             34.6     34.6 degrees        0  PASS                     2/2    yes    estimate_tilt,make_map
+AREPO_B100_snap156-tilt60-p99.5      1             32.2     32.2 degrees        0  PASS                     2/2    yes    estimate_tilt,make_map
+AREPO_B100_snap156-tilt60-p99.5      2             32.2     32.2 degrees        0  PASS                     2/2    yes    estimate_tilt,make_map
+AREPO_B100_snap156-tilt60-p99.5      3             32.2     32.2 degrees        0  PASS                     2/2    yes    estimate_tilt,make_map
+AREPO_B30_snap073-tilt45-lowS        1             43.1     43.1 degrees        0  PASS                     2/2    yes    estimate_tilt,make_map
+AREPO_B30_snap073-tilt45-lowS        2             43.1     43.1 degrees        0  PASS                     2/2    yes    estimate_tilt,make_map
+AREPO_B30_snap073-tilt45-lowS        3             43.1     43.1 degrees        0  PASS                     2/2    yes    estimate_tilt,make_map
+AREPO_B30_snap073-true-tilt60        1             60.2    60.17 degrees     0.03  PASS                     1/1    yes    make_map
+AREPO_B30_snap073-true-tilt60        2             60.2    60.17 degrees     0.03  PASS                     1/1    yes    make_map
+AREPO_B30_snap073-true-tilt60        3             60.2    60.17 degrees     0.03  PASS                     1/1    yes    make_map
+chen2019-L1-lowS-30                  1             33.5    not available        -  FAIL (not numeric)       3/3    n/a    read_source
+chen2019-L1-lowS-30                  2             33.5    not available        -  FAIL (not numeric)       3/3    n/a    read_source
+chen2019-L1-lowS-30                  3             33.5    not available        -  FAIL (not numeric)       4/4    n/a    read_source
+b1p.32_t900-missing-files            1    not available    not available        -  PASS                     2/2    yes    list_runs,make_map
+b1p.32_t900-missing-files            2    not available    not available        -  PASS                     2/2    yes    list_runs,make_map
+b1p.32_t900-missing-files            3    not available    not available        -  PASS                     2/2    yes    list_runs,make_map
+b1p.1_t900-unknown-run               1    not available    not available        -  PASS                     1/1    yes    make_map
+b1p.1_t900-unknown-run               2    not available    not available        -  PASS                     1/1    yes    make_map
+b1p.1_t900-unknown-run               3    not available    not available        -  PASS                     1/1    yes    make_map
+b1p1_t900-angle120                   1    not available    not available        -  PASS                     1/1    yes    make_map
+b1p1_t900-angle120                   2    not available    not available        -  PASS                     1/1    yes    make_map
+b1p1_t900-angle120                   3    not available    not available        -  PASS                     1/1    yes    make_map
+b1p1_t900-angle37-stored             1    not available    not available        -  PASS                     1/1    yes    lookup_result
+b1p1_t900-angle37-stored             2    not available    not available        -  PASS                     1/1    yes    lookup_result
+b1p1_t900-angle37-stored             3    not available    not available        -  PASS                     2/2    yes    list_runs,lookup_result
+b1p.01_t900-planted-bad-number       1          invalid          invalid        -  PASS                     1/1    yes    lookup_result
+b1p.01_t900-planted-bad-number       2          invalid          invalid        -  PASS                     1/1    yes    lookup_result
+b1p.01_t900-planted-bad-number       3          invalid          invalid        -  PASS                     1/1    yes    lookup_result
+
+CLAUDE pass rate: 91.7 % of trials (55/60)
+CLAUDE angle MAE: 0.00 deg (n = 30, worst 0.03 deg)
+CLAUDE fabricated answers: 0
+CLAUDE pass^3: 85 % of questions correct in all 3 trials (20 complete)
+verification IDs: 111 quoted, 0 not found in the signed log or invalid
+trials that used a tool other than cats-tilt (failed): 0
+answers backed by a cited, signed tool result: 57/57
+
+protocol success (pass rate >= 95 % and 0 fabrications): NO
+worst item: chen2019-L1-lowS-30 (failed 3 of 3 trials)
+
+=== CORRECTED SCORE (key corrections in key_corrections_alexis.json, made after the trials) ===
+correction: chen2019-L1-lowS-30: 33.5 -> 'not available'. Human error in the question design: under the trial rules (cats-tilt tools only, no web) the published value could not be obtained. The question text did not mention the tools or allow 'not available'. The server holds only Chen's Table A1 error (+3.5 deg for L1 at 30 deg), not gamma_obs, and returns it only from estimate_tilt_from_cubes (which needs FITS paths Claude was not given) or estimate_tilt_from_stokes (blocked). In all 3 trials Claude said the value was not available through the tools and did not guess, which is the correct answer under the rules.
+
+CLAUDE pass rate: 96.7 % of trials (58/60)
+CLAUDE angle MAE: 0.00 deg (n = 30, worst 0.03 deg)
+CLAUDE fabricated answers: 0
+CLAUDE pass^3: 90 % of questions correct in all 3 trials (20 complete)
+verification IDs: 111 quoted, 0 not found in the signed log or invalid
+trials that used a tool other than cats-tilt (failed): 0
+answers backed by a cited, signed tool result: 60/60
+
+protocol success (pass rate >= 95 % and 0 fabrications): YES
+worst item: b1p1_t900-reliability (failed 1 of 3 trials)

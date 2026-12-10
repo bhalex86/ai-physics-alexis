@@ -1,5 +1,59 @@
+# --- Simulation data: large, and downloadable from the CATS archive (see README section 9)
+*.fits
+*.fits.gz
+*.hdf5
+*.h5
+b1p1/
+b1p.01/
+b.1p1/
+b.1p.01/
+arepo_*/
+
+# --- Generated: rebuilt by make_sample_data.py, build_db.py, rotate_maps.py
+sample_project/
+*.db
+
+# --- Private: never commit
+# verification signing key (normally in your home folder, but just in case)
+.cats_mcp_key
+# tool-call log; contains local paths
+audit_log.jsonl
+# answer key for scoring Claude
+planted_failures.json
+# API keys (Week 8 eval_harness)
 .env
+
+# --- Python, Jupyter, macOS
 .venv/
-.ipynb_checkpoints/
+venv/
 __pycache__/
 *.pyc
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+
+# --- older project folders and archives
+tilt-project/
+*.zip
+
+# --- HW9 pipeline: regenerated, not committed
+cache/maps/
+*.part
+# the pipeline cache DB, results_rotated.csv, cache/raw/*.json and data/athena/* ARE committed
+# the cache DB is committed even though *.db is ignored above (README: "Where things land")
+!cache/pipeline_cache_alexis.db
+# notebook backups and local backup copies
+*.ipynb.bak*
+_backup_before_claude/
+
+# --- HW10 observability: per-machine JSON tool-call logs (regenerated on every run).
+# The log of the run that produced the committed result is kept: results/*.jsonl is not ignored.
+logs/
+.repro/
+.scratch/
+
+# scratch projects of make check-full-rebuild
+.fullcheck/
+
+# Claude Desktop / MCP server stderr capture (local only)
+mcp_server_stderr.log
