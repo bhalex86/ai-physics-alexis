@@ -8,7 +8,7 @@
 |---|---|
 | `make check-reproducible` | the key result, made twice, is identical, and matches the committed files (tables byte for byte; figure pixel for pixel on the same operating system, and to within 0.1 % of pixels across macOS and Linux, where anti-aliasing differs) |
 | `python data_pipeline_alexis.py --verify` | the committed cache still has the hash recorded when it was built, and every raw data file still has its recorded SHA-256. It prints `VERIFY OK` |
-| `make test` | 147 tests (146 pass, 1 skipped without `CATS_LIVE=1`), including two that build the pipeline twice and compare the results, three that run the full-rebuild check on synthetic CATS cubes, and sixteen that check how Claude's answers are scored and that the exported trial audit log still verifies |
+| `make test` | 148 tests (147 pass, 1 skipped without `CATS_LIVE=1`), including two that build the pipeline twice and compare the results, three that run the full-rebuild check on synthetic CATS cubes, and sixteen that check how Claude's answers are scored and that the exported trial audit log still verifies |
 | `make check-full-rebuild` | the cache, rebuilt **from the raw simulation files** in two independent scratch folders, is identical both times; the raw files have the SHA-256 stored in the committed cache; every committed row is compared column by column. Report: `results/full_rebuild_check_alexis.txt` |
 | `make check-env` | the installed packages are the versions in `requirements-lock.txt` |
 | `make rebuild`, then `python data_pipeline_alexis.py --build --verify --all` | a full rebuild from the CATS data matches the previous build. It prints `REPRODUCED` (needs the data) |

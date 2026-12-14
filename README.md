@@ -65,7 +65,7 @@ Claude's answers were scored afterwards, outside Claude.
 **The 5 failed trials.**
 
 - **Q15 (Chen et al. 2019 Table A1 value), all 3 trials: a human error in the question design.** The trial rules allowed only the cats-tilt tools and no web. The question asked for a published value those tools could not supply: the server holds only Chen's tabulated error, and only behind tools Claude could not use. In every trial Claude said the value was not available and did not guess. The key correction is recorded with its reason in [`hw8/key_corrections_alexis.json`](hw8/key_corrections_alexis.json). The scorer always prints the pre-registered score first and the corrected score second, and neither Claude's answers nor the trials were changed.
-- **Q3 and Q10 (is the estimate reliable?), trial 1 only: a Claude error, with a cause in the server.** The tools Claude used (`make_map`, `estimate_tilt`, `load_cube`) do not return the reliability verdict; only `estimate_tilt_from_cubes` does. In trial 1 Claude said so correctly and answered "not available", instead of reading the server's regime rule with `read_source`. In trials 2 and 3 it read the rule and answered correctly. This is the remaining consistency weakness; returning the verdict from `estimate_tilt` would remove it.
+- **Q3 and Q10 (is the estimate reliable?), trial 1 only: a Claude error, with a cause in the server.** The tools Claude used (`make_map`, `estimate_tilt`, `load_cube`) do not return the reliability verdict; only `estimate_tilt_from_cubes` does. In trial 1 Claude said so correctly and answered "not available", instead of reading the server's regime rule with `read_source`. In trials 2 and 3 it read the rule and answered correctly. This was the remaining consistency weakness. Since the HW13 review, `estimate_tilt` and `load_cube` return the verdict (`field_regime`), with a warning when the estimate is biased low or unreliable, so this cause is gone (the trials ran before the change).
 
 **Claude's own physics check.** In a separate chat (not one of the 60 scored trials), Claude was asked, with only the cats-tilt tools, to sweep each run from 0° to 90° and summarize the errors. Its charts are below. Every number in them matches the pipeline's committed results exactly (mean |error| over 0–90°, p_max = map maximum): AREPO B100 8.0°, b1p.01 10.1°, AREPO B30 11.4°, b1p1 11.5°, b.1p.01 24.1°, b.1p1 25.7°. They show the key result again: the estimate tracks the true tilt when δB/B₀ < 1, and stays near 50–55° whatever the tilt when δB/B₀ > 4.
 
@@ -121,7 +121,7 @@ For the optional API keys, copy `.env.example` to `.env`.
 | `make check-env` | your Python version (reference 3.13), and whether every installed package is the version in `requirements-lock.txt` |
 | `make check-reproducible` | two runs are identical, and match the committed files (tables byte for byte; figure to within 0.1 % of pixels, since anti-aliasing differs between macOS and Linux) |
 | `make check-full-rebuild CATS_DATA=<folder>` | the cache itself, rebuilt **from the raw CATS files** twice (`FETCH=1` downloads them), matches itself and the committed cache. Without the CATS files it replaces the committed report with a partial one; `git checkout results/full_rebuild_check_alexis.txt` restores it |
-| `make test` | 147 offline tests: the physics checked against Chen's equations, the pipeline, the server, the logging, the scoring of Claude's answers |
+| `make test` | 148 offline tests: the physics checked against Chen's equations, the pipeline, the server, the logging, the scoring of Claude's answers |
 | `make trace` | the call tree of the run that made the committed result, read from its log |
 | `make review-checks` | recomputes every number quoted in the review documents |
 | `make rebuild` | recomputes everything from the CATS and AREPO data (needs the data; about 2 GB of downloads) |
@@ -146,7 +146,7 @@ Claude reaches the data only through the cats-tilt server, which runs on your co
 
 **2. Choose the data.**
 - *Sample data, no download:* `make sample` makes `sample_project/`, with a small synthetic cube called `sample_run`.
-- *The real simulations:* use a project folder holding `runs.json` (which lists each run's four FITS cubes: density, Bx, By, Bz), the run folders with the cubes (e.g. `b1p1/dens_t900.fits.gz`; download them from CATS as in [`docs/mcp_server.md`](docs/mcp_server.md) section 9), and `results.db`, made from the current cache by `.venv/bin/python rebuild_alexis.py --project <folder> --steps results` (after its `pipeline` and `arepo` steps; `make rebuild` runs them all). Do not build it from the repository's `stageAB_results.csv`: that is the pre-HW10 file (15° steps, old values). `runs.json` gives paths relative to the project folder.
+- *The real simulations:* use a project folder holding `runs.json` (which lists each run's four FITS cubes: density, Bx, By, Bz), the run folders with the cubes (e.g. `b1p1/dens_t900.fits.gz`; download them from CATS as in [`docs/mcp_server.md`](docs/mcp_server.md) section 9), and `results.db`, built in the repository folder by `.venv/bin/python build_db.py --results stageAB_results.csv --out <folder>/results.db` (`stageAB_results.csv` holds the stored results of all six runs, 0–90° in 5° steps, exactly as in the Claude trials). `runs.json` gives paths relative to the project folder.
 
 **3. Get the three full paths** (run in the repository folder; for real data, use your project folder in the last line):
 ```bash
@@ -214,12 +214,12 @@ The first command lists every tool call in order. For the second, `VALID` and `M
 
 | | |
 |---|---|
-| **Physics** | `firstmap_b.py` (Stokes maps, Chen eqs. 1–10), `rotate_maps.py` (tilted views), `evaluate.py` (grading), `measure_turbulence.py`, `monte_carlo.py` (reproduces Chen's Table 1) |
+| **Physics** | `firstmap_b.py` (Stokes maps, Chen eqs. 1–10), `rotate_maps.py` (tilted views), `evaluate.py` (grading), `measure_turbulence.py`, `monte_carlo.py` (reproduces Chen's Table 1 to within 0.005) |
 | **Pipeline** | `data_pipeline_alexis.py` (simulation files → hash-checked cache) and `rebuild_alexis.py` (recompute everything) |
 | **MCP server** | `mcp_server_alexis.py` (15 tools; the 60 Claude trials used the first 13, before `list_data_files` and `estimate_tilt_from_athdf` were added) and `verify.py` (checks verification IDs) |
 | **Your own data** | `my_tilt_alexis.py` and the guide [`OWN_DATA.md`](OWN_DATA.md) |
 | **Evaluation of Claude** | `hw8/`: answer key built without any AI, trial protocol, recorder, scorer, the 60 answers, chat transcripts, audit-log excerpt and score |
-| **Results** | `results/`, `cache/`, `provenance_alexis.json`. `stageAB_results.csv` is the pre-HW10 results file (15° steps), kept for the record |
+| **Results** | `results/`, `cache/`, `provenance_alexis.json`, `stageAB_results.csv` (the stored results behind the server's `results.db`) |
 | **Reference docs** | [`docs/mcp_server.md`](docs/mcp_server.md) (every tool, error code and option), [`docs/pipeline.md`](docs/pipeline.md) (sources, schema, failure handling, **changes since the proposal**), [`docs/claude_desktop.md`](docs/claude_desktop.md) |
 
 **Not in the repository:** the simulation data (gigabytes; download from CATS, see [`docs/mcp_server.md`](docs/mcp_server.md) section 9), and private files: the signing key, API keys and the full audit log. The trial part of the audit log is committed as `hw8/audit_log_trials_alexis.jsonl`, with the home folder in file paths written as `~`. `verify.py` puts it back before checking a signature, so the entries still verify with the key. The answer key and `planted_failures_alexis.json` were kept locked during the trials and committed only afterwards.

@@ -2,11 +2,11 @@
   "note": "Inputs that data_pipeline_alexis.py does not record. Kept apart from provenance_alexis.json because a pipeline rebuild (make check-full-rebuild ADOPT=1) regenerates that file and would drop hand-added entries. Every raw file downloaded on 10 Dec 2026 (CATS Cho-ENO and AREPO) is also listed, with URL, time and SHA-256, in download_manifest_alexis.tsv, written by download_data_alexis.sh.",
   "files": {
     "stageAB_results.csv": {
-      "sha256": "f149acb98e3f7c9dec35d4e6435797642e6d1bb6ad09ce1e9394defb6bbc1ac5",
-      "committed_in": "2dc35c8 (2026-11-26)",
-      "generating_step": "TO CONFIRM: the column set and _pmax100 run names match rows appended by rotate_maps.py. It is not the current output of rebuild_alexis.py, which would also contain the Athena++ rows. After the next make rebuild, rebuild_alexis.py is the generating step: update this entry and its sha256.",
-      "read_by": "build_db.py (the MCP server's results.db)",
-      "known_issue": "The seven AREPO_B100_snap156 rows (p_max = 99.5th percentile) appear twice, identically."
+      "sha256": "805046be3dc15aab4be9aebc336ac3a44db9a0088eb2e68b4c246ac6a0d92482",
+      "committed_in": "HW13 review fixes (14 Dec 2026)",
+      "generating_step": "The rows the Claude Desktop trial database (results.db, 10 Dec 2026) was built from, regenerated in the HW13 review from the committed results: cache/results_rotated.csv in its file order without the Athena++ rows (the trial project had no Athena++ run), then the rows of the two AREPO runs in runs.json (AREPO_B100_snap156, AREPO_B30_snap073) from results/arepo/arepo_results_alexis.csv. 228 rows: 6 runs x 2 p_max rules x 19 tilts (0-90 deg in 5 deg steps). build_db.py --plant-failures on this file reproduces every lookup_result in hw8/audit_log_trials_alexis.jsonl, row ids included (db:results:86 for the planted row). rebuild_alexis.py --steps results writes the same rows sorted by run name.",
+      "read_by": "build_db.py (the MCP server's results.db); hw8/setup_claude_eval_alexis.py",
+      "previous_version": "sha256 f149acb98e3f7c9dec35d4e6435797642e6d1bb6ad09ce1e9394defb6bbc1ac5 (2dc35c8, 2026-11-26): pre-HW10 values, 15 deg steps, old AREPO grid, seven AREPO_B100_snap156 rows duplicated. Planting into it gave the wrong true value 44.0 in hw8/planted_failures_alexis.json."
     },
     "AREPO_B100_snap156 HDF5": {
       "url": [

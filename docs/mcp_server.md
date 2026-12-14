@@ -136,9 +136,9 @@ The two core endpoints are `cats_catalog` (external API) and `estimate_tilt_from
 | `read_source` | `name` | the code and docstring of a physics function, and the Chen equation it implements | the project's modules |
 | `list_runs` | none | approved runs, whether their files exist, what is stored | `runs.json`, `results.db` |
 | `run_properties` | `run_id` | stored turbulence measurements (δB/B₀, M_s, M_A) | `results.db` |
-| `load_cube` | `run_id` | summary of a run's cubes | FITS cubes |
+| `load_cube` | `run_id` | summary of a run's cubes, with the field regime (reliable, biased low or unreliable) | FITS cubes |
 | `make_map` | `run_id`, `angle` | summary of one synthetic map, and its `map_id` | FITS cubes |
-| `estimate_tilt` | `map_id`, `pmax_percentile` | estimate for that map | FITS cubes |
+| `estimate_tilt` | `map_id`, `pmax_percentile` | estimate for that map, with the run's field regime and a warning when it is biased low or unreliable | FITS cubes |
 | `lookup_result` | `run_id`, `angle`, `pmax_rule` | one stored result | `results.db` |
 | `grade_run` | `run_id`, `pmax_rule` | grade: median \|error\| and slope over 30–60° | `results.db` |
 | `get_call_log` | `last_n` | this session's calls, in order, with verification IDs | audit log |

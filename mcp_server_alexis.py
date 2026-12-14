@@ -95,7 +95,7 @@ ERROR_CODES = {
     "INTERNAL_ERROR": "an unexpected exception inside a tool (reported, not crashed)",
 }
 CATS_BASE_URL = "https://users.flatironinstitute.org/~bburkhart/data/CATS/"
-ORDERED_FIELD_LIMIT = 1.0    # dB/B0 below this: ordered field dominates (tested 0.51-0.64 pass, 4.4-5.8 fail)
+ORDERED_FIELD_LIMIT = 1.0    # dB/B0 below this: ordered field dominates (tested 0.51-0.65 pass, 2.3-8.0 fail)
 # PHYSICS_REVIEW_alexis.md, finding 1: a field can also be TOO ordered.  With little dispersion
 # no sightline lies near the plane of the sky, so p_max < p0/(1 - p0/3), the derived p0 is too
 # small and every tilt comes out too LOW, more so at larger tilt.  Tested: AREPO B100
@@ -589,15 +589,17 @@ def regime(dB_B0):
     """This project's finding (six runs): the estimator works in a window of moderate
     dispersion and fails on both sides of it.
 
-      dB/B0 >= 1      turbulence dominates: estimates stay near 45-58 deg whatever the
-                      true tilt (b.1p1, b.1p.01: dB/B0 = 4.4-5.8).            -> unreliable
+      dB/B0 >= 1      turbulence dominates: estimates stay near 46-58 deg whatever the
+                      true tilt (CATS b.1p1, b.1p.01, AREPO B10, B1: dB/B0 = 2.3-8.0).
+                                                                              -> unreliable
       dB/B0 < 0.35    the field is so ordered that no sightline lies near the plane of the
                       sky: p_max underestimates p0 and the tilt comes out too low, the more
-                      so the larger the tilt (AREPO B100 0.12: -14 deg at 60; Athena++ 0.21:
-                      -19 deg at 45).  The estimate is then roughly a LOWER BOUND.
-                                                                              -> biased_low
-      in between      passed in all three runs tested (dB/B0 = 0.51-0.64).   -> reliable
-    0.21-0.51 and 0.64-4.4 are untested.  ``ordered_field_dominates`` keeps its meaning
+                      so the larger the tilt (AREPO B100 0.12-0.13: -12 to -18 deg at 60;
+                      Athena++ 0.21: -19 deg at 45).  The estimate is then roughly a LOWER
+                      BOUND.                                                  -> biased_low
+      in between      passed in every run tested (CATS b1p1, b1p.01, AREPO B30:
+                      dB/B0 = 0.51-0.65).                                     -> reliable
+    0.21-0.51 and 0.65-2.3 are untested.  ``ordered_field_dominates`` keeps its meaning
     (dB/B0 < 1) for clients that read it.
     The low-dispersion limit is stated by Chen et al. (2019), Appendix A (p_max "may be
     significantly below the intrinsic maximum" for well-ordered fields); they found their
@@ -607,18 +609,18 @@ def regime(dB_B0):
     if dB_B0 >= ORDERED_FIELD_LIMIT:
         return {**base, "reliability": "unreliable",
                 "note": f"the turbulent field is {dB_B0:.1f} times the mean field: in this project's "
-                        "tests (dB/B0 = 4.4-5.8) the estimator failed, staying near 45-58 deg whatever "
+                        "tests (dB/B0 = 2.3-8.0) the estimator failed, staying near 46-58 deg whatever "
                         "the true tilt; treat this estimate as unreliable"}
     if dB_B0 < LOW_DISPERSION_LIMIT:
         return {**base, "reliability": "biased_low",
                 "note": f"the field is very ordered (dB/B0 = {dB_B0:.2f} < {LOW_DISPERSION_LIMIT}): "
                         "no sightline lies near the plane of the sky, so p_max underestimates p0 and "
-                        "the tilt is underestimated, more at larger tilts (this project: -14 deg at "
-                        "60 deg for dB/B0 = 0.12, -19 deg at 45 deg for dB/B0 = 0.21). Treat the "
-                        "estimate as a lower bound on the tilt"}
+                        "the tilt is underestimated, more at larger tilts (this project: -12 to -18 deg "
+                        "at 60 deg for dB/B0 = 0.12-0.13, -19 deg at 45 deg for dB/B0 = 0.21). Treat "
+                        "the estimate as a lower bound on the tilt"}
     return {**base, "reliability": "reliable",
             "note": "moderate field dispersion: the regime where the estimator worked in this "
-                    "project's tests (dB/B0 = 0.51-0.64, three runs)"}
+                    "project's tests (dB/B0 = 0.51-0.65: CATS b1p1, b1p.01, AREPO B30)"}
 
 
 # ================================================================ tool: external CATS archive
@@ -1079,6 +1081,15 @@ def project_cube(run_id):
     return c
 
 
+def cube_dB_over_B0(c):
+    """Field dispersion of a loaded cube (computed once, then kept with the cube)."""
+    if "dB_over_B0" not in c:
+        B = c["B"]
+        dB = float(np.sqrt(sum(((B[k] - B[k].mean())**2).mean() for k in "xyz")))
+        c["dB_over_B0"] = dB / float(np.linalg.norm(c["mean"]))
+    return c["dB_over_B0"]
+
+
 def project_map(run_id, angle):
     mid = f"map:{run_id}:{angle:g}"
     with _lock:
@@ -1090,7 +1101,8 @@ def project_map(run_id, angle):
     c = project_cube(run_id)
     _, Q, U, p, cos2g = rm.rotated_maps(c["rho"], c["B"], angle, c["field_ax"], c["perp_ax"])
     m = {"Q": Q, "U": U, "p": p, "cos2g": cos2g,
-         "truth": rm.true_gamma(c["mean"], angle, c["field_ax"], c["perp_ax"])}
+         "truth": rm.true_gamma(c["mean"], angle, c["field_ax"], c["perp_ax"]),
+         "dB_over_B0": cube_dB_over_B0(c)}
     with _lock:
         _maps[mid] = m
         while len(_maps) > 8:
@@ -1102,15 +1114,17 @@ def project_map(run_id, angle):
 @receipted
 def load_cube(run_id: RunId) -> dict[str, Any]:
     """Load an approved run's cubes and summarize them (shape, mean field and its axis,
-    dB/B0, density statistics). Returns numbers only, never arrays."""
+    dB/B0, density statistics), with the estimator's reliability for this field
+    (field_regime: reliable, biased_low or unreliable). Returns numbers only, never arrays."""
     c = project_cube(run_id)
-    B, rho, mean = c["B"], c["rho"], c["mean"]
-    dB = float(np.sqrt(sum(((B[k] - B[k].mean())**2).mean() for k in "xyz")))
+    rho, mean = c["rho"], c["mean"]
+    dB_B0 = cube_dB_over_B0(c)
     return {"run_id": run_id, "shape": list(rho.shape),
             "mean_field": {k: rnd(v, 6) for k, v in zip("xyz", mean)},
-            "field_axis": c["field_ax"], "dB_over_B0": rnd(dB / np.linalg.norm(mean), 4),
+            "field_axis": c["field_ax"], "dB_over_B0": rnd(dB_B0, 4),
             "density_max_over_mean": rnd(rho.max() / rho.mean(), 2),
-            "density_sigma_over_mean": rnd(rho.std() / rho.mean(), 4)}
+            "density_sigma_over_mean": rnd(rho.std() / rho.mean(), 4),
+            "field_regime": regime(dB_B0)}
 
 
 @mcp.tool()
@@ -1131,7 +1145,9 @@ def make_map(run_id: RunId, angle: Angle) -> dict[str, Any]:
 @receipted
 def estimate_tilt(map_id: MapId, pmax_percentile: PmaxPct = 100.0) -> dict[str, Any]:
     """Run Chen et al.'s estimator on a map from make_map. pmax_percentile 100 = map
-    maximum (the pre-registered rule). Returns estimates, true tilt and errors."""
+    maximum (the pre-registered rule). Returns estimates, true tilt, errors, and the
+    estimator's reliability for this run's field (field_regime); a warning repeats it
+    when the estimate is biased low or unreliable."""
     pct = check_pct(pmax_percentile)
     parts = map_id.split(":") if isinstance(map_id, str) else []
     if len(parts) != 3 or parts[0] != "map":
@@ -1145,8 +1161,11 @@ def estimate_tilt(map_id: MapId, pmax_percentile: PmaxPct = 100.0) -> dict[str, 
     out = {"map_id": mid, "pmax_percentile": pct, "true_tilt_gamma_B": rnd(m["truth"], 2),
            **{k: rnd(v, 3) for k, v in r.items() if k != "n_pixels_used"},
            "err": rnd(r["gamma_obs"] - m["truth"], 3),
-           "err_lowS": rnd(r["gamma_obs_lowS"] - m["truth"], 3)}
+           "err_lowS": rnd(r["gamma_obs_lowS"] - m["truth"], 3),
+           "field_regime": regime(m["dB_over_B0"])}
     w = range_warnings(out)
+    if out["field_regime"]["reliability"] != "reliable":
+        w.append(out["field_regime"]["note"])
     if w:
         out["warnings"] = w
     return out

@@ -4,6 +4,8 @@ PHYS 7440 project, B. Alexis. Review of 26 Nov 2026, covering every module that 
 
 Every number in this review that is not read from the committed cache is recomputed by `review_checks_alexis.py` (`make review-checks`), with its output committed as `results/review_checks_alexis.txt`; section letters are cited next to each number.
 
+> **Updated 14 Dec 2026 (HW13 review).** The numbers below are the current ones: the CATS cache was rebuilt from the raw files with the HW10 method on 10 Dec (`e9148c3`), and the AREPO runs were gridded again from the raw snapshots. Status lines marked *14 Dec* say what has happened to each finding since 26 Nov.
+
 Method: every equation was checked against Chen et al. (2019, MNRAS 485, 3499; arXiv:1810.10020). Every module's self-test was run. Each suspected problem was then measured on the committed Athena++ snapshot or on controlled synthetic cubes before anything was changed. The new tests in `test_physics_alexis.py` (30) and `test_mcp_server_alexis.py` (1) encode the results.
 
 **Summary.** The implementation of Chen's estimator is correct. The main error is in the **conclusions drawn from it**: the project and the MCP server said the method works whenever δB/B₀ < 1, but the project's own data show it also fails when the field is *too* ordered (finding 1). Three further errors were fixed (findings 2–4). Six systematics are measured and documented but deliberately not changed, because changing them would alter the pre-registered method and the HW8 answer key (findings 5–10).
@@ -19,7 +21,7 @@ Method: every equation was checked against Chen et al. (2019, MNRAS 485, 3499; a
 | Dispersion S over the 8 nearest neighbours (eqs. 5–6) | paper; same arctan2 form |
 | Low-S cut S < median S, γ_obs as the Gaussian-KDE peak | paper (Sec. 4.2 uses the median) |
 | Chen Table A1 errors quoted by the server (e.g. L1: +19.5, +3.5, −3.6, −17.1°) and the abstract's "within 10°–25°" | paper, all 12 table values |
-| Monte Carlo reproduction of Chen Table 1 | `monte_carlo.py --N 20000`: largest difference 0.005, which is sampling noise |
+| Monte Carlo reproduction of Chen Table 1 | `monte_carlo.py`: matches to 0.001 for κ_γ = 16; for κ_γ = 1 it is lower by up to 0.005 (0.033 vs 0.038 at κ_p = 1, cos²γ = 0.9). That is **not** sampling noise: the difference is the same at N = 20 000 and 100 000, and 5 seeds move the value by at most 0.0003 (HW13 review). The cause is not found yet; it is small next to the estimator's errors |
 | Tilted-view geometry: right-handed frame, true tilt γ_B, exact grid sampling at 0° and 90° | `rotate_maps --selftest`; new `test_estimate_does_not_depend_on_which_axis_holds_the_field` (relabelling the box so the field lies along y gives identical maps) |
 | Line-of-sight averaging only depolarizes: p ≤ eq. 8 ceiling, so derived p₀ ≤ true p₀ | new `test_no_map_exceeds_the_eq8_ceiling` (δB/B₀ = 0.1, 0.5, 3; 0°, 45°, 90°) |
 | AREPO conversion: mass-conserving block average, div B axis matching, full-resolution slab sums | `prepare_arepo --selftest`, `check_arepo --selftest`; axis bookkeeping matches `firstmap_b.sky_components` |
@@ -35,18 +37,18 @@ Method: every equation was checked against Chen et al. (2019, MNRAS 485, 3499; a
 
 **Severity: high (scientific conclusion; the server told the LLM a wrong reliability).**
 
-`mcp_server_alexis.regime()` labelled every δB/B₀ < 1 as "the regime where the estimator worked (δB/B₀ = 0.1–0.64)". The README said the same. But the project's own six runs show a failure on the low-dispersion side as well (low-S estimates, p_max = map maximum; CATS and Athena++ rows from `results/review_checks_alexis.txt` section F, AREPO rows from `hw8/physics_check_alexis.csv`):
+`mcp_server_alexis.regime()` labelled every δB/B₀ < 1 as "the regime where the estimator worked (δB/B₀ = 0.1–0.64)". The README said the same. But the project's own six runs show a failure on the low-dispersion side as well (low-S estimates, p_max = map maximum; CATS and Athena++ rows from `results/review_checks_alexis.txt` section F, AREPO rows from `results/arepo/arepo_results_alexis.csv`; all updated on 14 Dec to the current results):
 
 | Run | δB/B₀ | Derived p₀ (true 0.15) at 30/45/60° | Error at 30/45/60° | Grade |
 |---|---|---|---|---|
-| AREPO B100 | 0.12 | n/a | −5.7 / −9.2 / −14.2° | pass, only just; bias grows with tilt |
-| Athena++ (own run) | 0.21 | 0.127 / 0.095 / 0.054 | −11.6 / −19.0 / −23.1° | **FAIL** |
-| b1p.01 | 0.51 | 0.135 / 0.127 / 0.120 | +1.0 / −1.9 / −6.6° | PASS |
-| b1p1 | 0.58 | 0.114 / 0.114 / 0.087 | +0.8 / −1.9 / −4.8° | PASS |
-| AREPO B30 | 0.64 | n/a | +6.8 / +2.2 / −3.6° | PASS |
+| AREPO B100, gravity on | 0.12 | 0.133 / 0.109 / 0.081 | −4.7 / −10.3 / −12.3° | PASS; bias grows with tilt. Gravity off (0.13): −14.8° median, borderline |
+| Athena++ (own run) | 0.21 | 0.127 / 0.095 / 0.054 | −11.5 / −19.0 / −23.1° | **FAIL** |
+| b1p.01 | 0.51 | 0.135 / 0.127 / 0.119 | +0.9 / −2.0 / −6.7° | PASS |
+| b1p1 | 0.58 | 0.114 / 0.114 / 0.087 | +0.7 / −1.6 / −4.6° | PASS |
+| AREPO B30, gravity on | 0.65 | 0.128 / 0.123 / 0.121 | +4.8 / −2.1 / −1.7° | PASS |
 | b.1p.01, b.1p1 | 4.4, 5.8 | ≈ 0.07–0.11 | estimates stay near 51–54° | FAIL |
 
-**This limit is stated by Chen et al. themselves** (2019, Appendix A). Measuring p_max "assumes that one of the observed sightlines has γ ≈ 0". For a well-ordered field closer to the line of sight, "the observed pmax may be significantly below the intrinsic maximum polarization fraction". The project's contribution is not the mechanism but its **size and consequence**. Chen et al. go on to say that in their least-perturbed model (L1) the method "works nicely … even when the magnetic field is almost aligned with the observer's line of sight", because γ is "better reflected by the difference between pmax and p". This project's Athena++ run (δB/B₀ = 0.21) contradicts that: it is off by −19° at 45° and fails the grade, and AREPO B100 (0.12) is off by −14° at 60°. Possible reasons, which a further run could separate: different field statistics (driven, sub-Alfvénic boxes rather than colliding-flow clouds), resolution (64³ for Athena++), and p₀ (0.15 here, 0.1 in Chen). This contrast is worth a paragraph in the paper.
+**This limit is stated by Chen et al. themselves** (2019, Appendix A). Measuring p_max "assumes that one of the observed sightlines has γ ≈ 0". For a well-ordered field closer to the line of sight, "the observed pmax may be significantly below the intrinsic maximum polarization fraction". The project's contribution is not the mechanism but its **size and consequence**. Chen et al. go on to say that in their least-perturbed model (L1) the method "works nicely … even when the magnetic field is almost aligned with the observer's line of sight", because γ is "better reflected by the difference between pmax and p". This project's Athena++ run (δB/B₀ = 0.21) contradicts that: it is off by −19° at 45° and fails the grade, and AREPO B100 (0.12–0.13) is off by −12° to −18° at 60°. Possible reasons, which a further run could separate: different field statistics (driven, sub-Alfvénic boxes rather than colliding-flow clouds), resolution (64³ for Athena++), and p₀ (0.15 here, 0.1 in Chen). This contrast is worth a paragraph in the paper.
 
 **Mechanism.** Eq. 9 assumes that some sightline in the map has its field in the plane of the sky, so that p_max = p₀/(1 − p₀/3). In a very ordered field viewed at tilt γ, the flattest sightline is still tilted by about γ minus the field's angular spread. p_max is then eq. 7 evaluated at that angle, and the derived p₀ is too small. Eq. 10 then turns every p into too small a tilt, and the error grows with γ. Your `check_p0_athena_alexis.py` shows exactly this for the Athena++ box. With the true p₀, the same pipeline gives 43.2° at 45° (`gamma_obs_truep0_lowS`). The new test `test_very_ordered_field_is_biased_low_with_derived_p0` reproduces it on a controlled divergence-free cube: at δB/B₀ = 0.1 and 60°, the estimate is more than 10° low, and the known p₀ recovers it to within 3°.
 
@@ -59,7 +61,7 @@ Method: every equation was checked against Chen et al. (2019, MNRAS 485, 3499; a
 
 The limit lies in the untested gap 0.21–0.51; a run in that range would pin it down. `hw8/make_ground_truth.py` uses the same rule. Its two reliability items (b1p1 at 0.58, b.1p.01 at 4.4) keep their answers, so the HW8 answer key is unchanged. The README's failure-mode section and the server's caveats are corrected.
 
-**Limit.** S does not reveal this regime: median S is 0.6–1.3° for the Athena++ run and 0.5–1.6° for the passing b1p1. So for Stokes maps (observations) it cannot be flagged, and the caveat says so.
+**Limit.** S does not reveal this regime: median S is 0.6–1.4° for the Athena++ run and 0.5–1.6° for the passing b1p1. So for Stokes maps (observations) it cannot be flagged, and the caveat says so.
 
 ### 2. `measure_turbulence.py` computed a non-standard Alfvén Mach number
 
@@ -80,7 +82,7 @@ M_A was the cell average of |v|·√ρ/|B|, which uses the *local total* field. 
 
 **Severity: medium (reproducibility).**
 
-`stageAB_results.csv`, `stageAB_grades.csv`, `turbulence.csv` and `runs.json` were listed as committed, and the README's own command `build_db.py --results stageAB_results.csv` depends on them. They are on no branch. **Fix:** the README now says so, and gives the working alternative (`build_db.py --results cache/results_rotated.csv`, five runs). **Action for you:** commit these four files from your computer, after regenerating `turbulence.csv` (finding 2).
+`stageAB_results.csv`, `stageAB_grades.csv`, `turbulence.csv` and `runs.json` were listed as committed, and the README's own command `build_db.py --results stageAB_results.csv` depends on them. They are on no branch. **Fix:** the README now says so, and gives the working alternative (`build_db.py --results cache/results_rotated.csv`, five runs). **Action for you:** commit these four files from your computer, after regenerating `turbulence.csv` (finding 2). *14 Dec:* `runs.json`, `stageAB_results.csv` and `stageAB_grades.csv` are committed; `stageAB_results.csv` was regenerated from the current results and holds exactly the rows of the Claude trial database, so the README's `build_db.py --results stageAB_results.csv` works again. `turbulence.csv` is still not in the repository.
 
 ### 4. A hidden module-level setting chose the p_max rule
 
@@ -94,7 +96,7 @@ M_A was the cell average of |v|·√ρ/|B|, which uses the *local total* field. 
 
 ## Systematics: measured, then changed (second pass, same day)
 
-Findings 5, 6, 8, 9 and 10 below were first only documented, then implemented on request. The status of each is given at its end. **The committed cache, figure and answer key still hold the old-method CATS numbers**, because the CATS archive could not be reached from this workspace. `python rebuild_alexis.py` recomputes all of them, with one command, on a machine that has the data (see "Rebuild" at the end).
+Findings 5, 6, 8, 9 and 10 below were first only documented, then implemented on request. The status of each is given at its end. On 26 Nov the committed cache, figure and answer key still held the old-method CATS numbers, because the CATS archive could not be reached from this workspace. *14 Dec:* all three were recomputed with the new method on 10 Dec (cache rebuilt from the raw files and adopted in `e9148c3`; answer key regenerated the same day), and the numbers in this review are the current ones.
 
 ### 5. KDE subsampling noise is larger than the answer-key tolerance
 
@@ -117,7 +119,7 @@ So the angle dependence of the error contains a small resolution artefact. It ma
 
 ### 7. The passing runs pass partly because two biases cancel
 
-The derived p₀ is low even in the passing runs (b1p1: 0.114 at 30°, 24% below 0.15), which biases the tilt **low**. With the true p₀ the same b1p1 map gives 40.4° at a true 30°, about 10° **high** (section F of `results/review_checks_alexis.txt`). Depolarization along the line of sight lowers p and biases it **high**. In b1p1 and b1p.01 the two nearly cancel, giving errors under 2° at 30–45°. A PASS therefore does not show that each assumption of the method holds. The `gamma_obs_truep0*` columns separate the two effects and are worth showing in the write-up.
+The derived p₀ is low even in the passing runs (b1p1: 0.114 at 30°, 24% below 0.15), which biases the tilt **low**. With the true p₀ the same b1p1 map gives 40.4° at a true 30°, about 10° **high** (section F of `results/review_checks_alexis.txt`). Depolarization along the line of sight lowers p and biases it **high**. In b1p1 and b1p.01 the two nearly cancel, giving errors of 2° or less at 30–45°. A PASS therefore does not show that each assumption of the method holds. The `gamma_obs_truep0*` columns separate the two effects and are worth showing in the write-up.
 
 ### 8. The grade rests on three tilts and one snapshot per run
 
@@ -133,6 +135,8 @@ The derived p₀ is low even in the passing runs (b1p1: 0.114 at 30°, 24% below
 
 The snapshot list needs checking against the archive the first time it is fetched: a missing snapshot is recorded as `data_status = missing` and does not stop the build.
 
+*14 Dec (HW13 review):* the 5° tilts are in the committed results, but the 10 Dec rebuild used the primary snapshot only, so the committed cache holds **one snapshot per run**. The extended analysis therefore pools the 7 tilts of one snapshot, and no snapshot band is drawn; the three-snapshot extension still needs the extra snapshots downloaded and `--all`. The bootstrap also has little to resample in the pre-registered grade: with 3 maps there are only 24 usable resamples, so its intervals and P(pass) are rough ranges, not formal 95 % intervals.
+
 ### 9. Different p₀ from Chen
 
 Chen et al. used p₀ = 0.1 for their simulations; this project uses 0.15 (King et al. 2018). The inversion uses the derived p₀, so the effect is second order, but the server's comparison with Chen's Table A1 errors is not like for like. Say so where the comparison is quoted. **Done:** the server's Chen block now carries a `p0_note` that says this.
@@ -146,6 +150,8 @@ Chen et al. used p₀ = 0.1 for their simulations; this project uses 0.15 (King 
 ---
 
 ## Rebuild (applies all the changes above to the CATS and AREPO results)
+
+*14 Dec:* done on 10 Dec 2026 for the primary snapshots (see the README, *Confirmed from the raw files*).
 
 The archive `users.flatironinstitute.org` was not reachable from this workspace, so the CATS numbers could not be recomputed here. On your computer, in the project folder (with `runs.json`, the CATS run folders and `arepo_*/grid256/`):
 

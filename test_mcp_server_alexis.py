@@ -43,6 +43,11 @@ RECEIPT = {"verification_id": {"type": "string", "pattern": r"^V-[0-9a-f]{4}-\d{
            "call_number": {"type": "integer", "minimum": 1}}
 
 
+FIELD_REGIME = {"type": "object", "required": ["dB_over_B0", "ordered_field_dominates", "reliability", "note"],
+                "properties": {"reliability": {"enum": ["reliable", "biased_low", "unreliable"]},
+                               "dB_over_B0": {"type": "number", "minimum": 0}}}
+
+
 def obj(required, props=None, **extra):
     return {"type": "object", "required": ["verification_id", "call_number", *required],
             "properties": {**RECEIPT, **(props or {})}, **extra}
@@ -130,14 +135,16 @@ OUTPUT_SCHEMAS = {
         "properties": {"cube_files_present": {"type": "boolean"}}}}}),
     "run_properties": obj(["source", "run"], {"source": {"type": "string",
                                                          "pattern": r"^db:turbulence:\d+$"}}),
-    "load_cube": obj(["run_id", "shape", "mean_field", "field_axis", "dB_over_B0"], {
+    "load_cube": obj(["run_id", "shape", "mean_field", "field_axis", "dB_over_B0", "field_regime"], {
         "shape": {"type": "array", "items": {"type": "integer"}, "minItems": 3, "maxItems": 3},
-        "field_axis": {"enum": ["x", "y", "z"]}, "dB_over_B0": {"type": "number", "minimum": 0}}),
+        "field_axis": {"enum": ["x", "y", "z"]}, "dB_over_B0": {"type": "number", "minimum": 0},
+        "field_regime": FIELD_REGIME}),
     "make_map": obj(["map_id", "run_id", "angle", "true_tilt_gamma_B", "p_max"], {
         "map_id": {"type": "string", "pattern": "^map:[^:]+:[0-9.]+$"}, "angle": ANGLE,
         "true_tilt_gamma_B": ANGLE, "p_max": {"type": "number", "minimum": 0, "maximum": 1}}),
     "estimate_tilt": obj(["map_id", "gamma_obs", "gamma_obs_lowS", "true_tilt_gamma_B", "err",
-                          "err_lowS"], {"gamma_obs": ANGLE, "gamma_obs_lowS": ANGLE}),
+                          "err_lowS", "field_regime"], {"gamma_obs": ANGLE, "gamma_obs_lowS": ANGLE,
+                                                        "field_regime": FIELD_REGIME}),
     "lookup_result": obj(["source", "run", "rule", "angle", "gamma_obs", "gamma_obs_lowS",
                           "gamma_B_true"], {
         "source": {"type": "string", "pattern": r"^db:results:\d+$"},
@@ -597,6 +604,59 @@ def test_very_ordered_field_is_flagged_biased_low(project):
     assert out["estimate_deg"]["low_S"] < out["true_tilt_gamma_B_deg"]     # the bias it warns of
     strong = ok("estimate_tilt_from_cubes", CUBES)                       # dB/B0 ~ 0.5: no warning
     assert strong["field_regime"]["reliability"] == "reliable"
+
+
+def _write_cube(project, name, dB_over_B0, mean_x, seed):
+    """A divergence-free test cube with a chosen field dispersion, registered as a run."""
+    n, rng = 32, np.random.default_rng(seed)
+    k = np.fft.fftfreq(n)
+    kk = np.sqrt(k[:, None, None]**2 + k[None, :, None]**2 + k[None, None, :]**2)
+    kk[0, 0, 0] = 1
+    smooth = lambda: np.real(np.fft.ifftn(np.fft.fftn(rng.standard_normal((n, n, n))) * kk**-2.5))
+    d1 = lambda a, ax: (np.roll(a, -1, ax) - np.roll(a, 1, ax)) / 2
+    A0, A1, A2 = smooth(), smooth(), smooth()
+    Bz, By, Bx = d1(A2, 1) - d1(A1, 2), d1(A0, 2) - d1(A2, 0), d1(A1, 0) - d1(A0, 1)
+    s = dB_over_B0 * mean_x / np.sqrt(np.mean(Bx**2 + By**2 + Bz**2))
+    d = project / name
+    d.mkdir(exist_ok=True)
+    for f, arr in [("dens", np.exp(0.3 * smooth() / smooth().std())), ("magx", Bx * s + mean_x),
+                   ("magy", By * s), ("magz", Bz * s)]:
+        fits.PrimaryHDU(arr.astype(np.float32)).writeto(d / f"{f}.fits", overwrite=True)
+    reg = json.loads((project / "runs.json").read_text())
+    reg["runs"][name] = {"code": "test", "gravity": False, "snapshot": "x", "description": "test cube",
+                         **{k: f"{name}/{f}.fits" for k, f in
+                            [("rho", "dens"), ("bx", "magx"), ("by", "magy"), ("bz", "magz")]}}
+    (project / "runs.json").write_text(json.dumps(reg))
+
+
+def test_estimate_tilt_and_load_cube_report_the_field_regime(project):
+    """HW13 review: the reliability verdict used to come only from estimate_tilt_from_cubes, so
+    Claude, using make_map -> estimate_tilt as in the trials, never saw a 'biased low' or
+    'unreliable' warning. load_cube and estimate_tilt now carry the same verdict."""
+    registry = (project / "runs.json").read_text()
+    try:
+        _check_regimes(project)
+    finally:
+        (project / "runs.json").write_text(registry)          # leave the shared project as it was
+
+
+def _check_regimes(project):
+    _write_cube(project, "ordered_run", 0.1, 1.0, 7)       # very ordered: biased low
+    _write_cube(project, "turbulent_run", 5.0, 0.1, 4)     # turbulence dominates: unreliable
+    for run, expect, phrase in [("b1p1_t900", "reliable", None), ("ordered_run", "biased_low", "lower bound"),
+                                ("turbulent_run", "unreliable", "unreliable")]:
+        cube = ok("load_cube", {"run_id": run})
+        assert cube["field_regime"]["reliability"] == expect, (run, cube["field_regime"])
+        assert cube["field_regime"]["dB_over_B0"] == pytest.approx(cube["dB_over_B0"], abs=1e-3)
+        m = ok("make_map", {"run_id": run, "angle": 60})
+        e = ok("estimate_tilt", {"map_id": m["map_id"], "pmax_percentile": 100})
+        assert e["field_regime"] == cube["field_regime"]
+        if phrase is None:
+            assert not any("dB/B0" in w for w in e.get("warnings", []))
+        else:
+            assert any(phrase in w for w in e["warnings"]), e.get("warnings")
+    ordered = ok("estimate_tilt", {"map_id": "map:ordered_run:60", "pmax_percentile": 100})
+    assert ordered["gamma_obs_lowS"] < ordered["true_tilt_gamma_B"]                  # the bias it warns of
 
 
 def test_no_tool_can_read_the_answer_key(project):

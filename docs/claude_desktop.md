@@ -124,10 +124,10 @@ To test the physics, ask for the live tools by name and say "do not use stored r
 | Run | δB/B₀ | Regime | Expected from the cubes (low-S, 30 / 45 / 60°) |
 |---|---|---|---|
 | `b1p.01_t900` | 0.51 | `reliable`: follows the true tilt | ≈ 31 / 43 / 53° |
-| `AREPO_B30_snap073` | 0.64 | `reliable`, with gravity | ≈ 36 / 47 / 56° (true 29.6 / 44.6 / 59.6°) |
+| `AREPO_B30_snap073` | 0.65 | `reliable`, with gravity | ≈ 35 / 43 / 59° (true 30.2 / 45.2 / 60.2°) |
 | `b.1p.01_t750` | 4.4 | `unreliable`: turbulence dominates | ≈ 52–54° at every tilt |
 
-Values are from `hw8/physics_check_alexis.csv`. Live results can differ by up to about 2° until `make rebuild` brings the stored results up to the HW10 method.
+Values are from the committed results (`cache/results_rotated.csv`, `results/arepo/arepo_results_alexis.csv`), made with the HW10 method; live results match them. `load_cube` and `estimate_tilt` report the regime in `field_regime`.
 
 **1. Compute from the cubes** (one new chat per run; replace the four paths with the run's entries in `runs.json`):
 

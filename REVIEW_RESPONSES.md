@@ -154,8 +154,7 @@ Thank you for auditing both branches and for the exact commands and hashes, whic
 
 ### Item 3, data provenance (PARTIAL)
 
-- **`stageAB_results.csv`:** partly **Fixed** in `74e4ff8`. Its entry is in `provenance_manual_alexis.json`, with your SHA-256 (`f149acb9…bc1ac5`).
-  - The generating step is marked *to confirm*. The committed file lacks the Athena++ rows that `rebuild_alexis.py` would now write, so it predates the current script. The entry will be updated after the next `make rebuild`.
+- **`stageAB_results.csv`:** **Fixed** in the HW13 review fixes (14 Dec). The file was regenerated from the current results; it holds exactly the 228 rows of the Claude trial database, and rebuilding `results.db` from it reproduces every `lookup_result` in the signed trial log, row ids included. Its generating step and new SHA-256 (`805046be…0d92482`) are in `provenance_manual_alexis.json`; the old file (`f149acb9…bc1ac5`, pre-HW10) is recorded there as the previous version.
   - The entry is in a separate file because `ADOPT=1` regenerates `provenance_alexis.json`.
 - **AREPO snapshots:** **Fixed** in `283f016`. All eight raw snapshots (four runs, gravity off and on) were downloaded again on 10 December; `provenance_manual_alexis.json` gives each one's URL, date and SHA-256, and `download_manifest_alexis.tsv` the exact download time. The two older entries (the archive's 512³ uniform files) now give their URLs; their download date and SHA-256 were never recorded, and they are superseded by the raw snapshots for the Stage B result.
 - **The bug-1 404 URL:** **Fixed** in `e9148c3`, by the CATS rebuild (C1 above).
@@ -176,5 +175,4 @@ The README now says that `make reproduce` rewrites the tracked `results/key_resu
 | What | Comment | Needs |
 |---|---|---|
 | One live `--mode llm` call | B1, step 4 | my API key; rebuild the answer key first |
-| The generating step of `stageAB_results.csv` | audit item 3 | a `make rebuild`; the key result does not use this file |
 | The pre-registered-test sentence in the paper | C3 | the paper, `paper_final_alexis.tex` |
