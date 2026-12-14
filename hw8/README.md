@@ -11,7 +11,7 @@ This project tests the Chen et al. (2019) dust-polarization estimator of magneti
 | `evaluation_protocol_alexis.md` | One-page protocol: metric, baseline, test dataset (with DOIs), uncertainty method and success threshold |
 | `architecture_alexis.pdf` / `.png` | Pipeline from the CATS data through preprocessing, the MCP server and Claude to the evaluation step (`.dot` is the Graphviz source) |
 | `bibliography_alexis.md` | Three annotated papers (about 150 words each, APA) |
-| `baseline_alexis.ipynb` | The prior-only baseline, scored with the course harness: pass rate 10.0 % (95 % CI 2.8–30.1 %), angle MAE 16.8° (95 % CI 10.7–23.5°) |
+| `baseline_alexis.ipynb` | The prior-only baseline, scored with the course harness: pass rate 10.0 % (95 % CI 2.8–30.1 %), angle MAE 16.4° (95 % CI 10.2–23.3°) |
 
 ## Supporting files
 

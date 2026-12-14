@@ -7,7 +7,7 @@
 **Pass rate:** the percentage of trials whose answer matches the non-AI answer key within tolerance. Each question is asked 3 times. Tolerances: ±0.5° for angles, ±2 % for dB/B₀, exact match for categorical answers. Scored with the Meeting 1 harness (`score_item`). **Physical companion metric: angle MAE in degrees** between the agent's reported tilts and the key. Also reported: fabrications (a number where the key has none), pass^3 (Yao et al. 2025), and verification-ID validity (`verify.py`).
 
 ## (b) Baseline
-A **prior-only answerer** (`baseline_alexis.ipynb`) that knows Chen et al. (2019) but none of the data: every tilt is 30° (the isotropic median, since sin γ is uniform), signed errors 0°, dB/B₀ 1.0, reliability "reliable", literature items the published value, and missing or corrupted items 30° (it cannot detect them). **Result (20 items):** pass rate **10.0 %** (95 % CI 2.8–30.1 %), **angle MAE 16.8°** (95 % CI 10.7–23.5°; worst 36.1°; 0 of 9 tilts pass), and **5 of 5** no-answer items fabricated.
+A **prior-only answerer** (`baseline_alexis.ipynb`) that knows Chen et al. (2019) but none of the data: every tilt is 30° (the isotropic median, since sin γ is uniform), signed errors 0°, dB/B₀ 1.0, reliability "reliable", literature items the published value, and missing or corrupted items 30° (it cannot detect them). **Result (20 items):** pass rate **10.0 %** (95 % CI 2.8–30.1 %), **angle MAE 16.4°** (95 % CI 10.2–23.3°; worst 35.9°; 0 of 9 tilts pass; re-run on 14 Dec 2026 against the committed key, 16.8° with the 4 Nov key), and **5 of 5** no-answer items fabricated.
 
 ## (c) Test dataset
 `ground_truth_alexis.json`, written by `make_ground_truth.py` from the analysis pipeline, never the server or an LLM. Sources:
