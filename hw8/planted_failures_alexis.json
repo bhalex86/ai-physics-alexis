@@ -5,7 +5,8 @@
     "angle": 45.0,
     "column": "gamma_obs",
     "bad_value": 412.0,
-    "true_value": 44.0
+    "true_value": 43.6,
+    "true_value_source": "cache/results_rotated.csv, b1p.01_t900_pmax100 at 45 deg, gamma_obs. Corrected in the HW13 review from 44.0, which came from the out-of-date stageAB_results.csv. The trial database was built from the current cache: in all three trials lookup_result (V-2b2a-096, -098, -101) returned the same row with gamma_2D_peak 44.0 and gamma_obs_lowS 43.0, as in the cache, so 412.0 replaced 43.6."
   },
   "missing_run": "see runs.json entries marked planted",
   "note": "for the answer key only; never give this file to Claude"

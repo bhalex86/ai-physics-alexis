@@ -14,6 +14,11 @@ has been edited, it fails.
     python verify.py --files V-...                also re-hash the input files now
                                                   (shows if a file changed since)
 
+An exported log (hw8/export_audit_alexis.py) writes ~ for the home folder in file paths, so the
+committed copy does not show the user's folder. check() puts the home folder back before it
+recomputes a signature: point CATS_AUDIT_LOG at the exported file to check it on the computer
+that made it, or set CATS_LOG_HOME to that computer's home folder.
+
 In Jupyter use %run verify.py ... with the same arguments.
 """
 
@@ -52,12 +57,46 @@ def load_log():
         return [json.loads(line) for line in f if line.strip()]
 
 
+def log_home():
+    """Home folder of the computer that wrote the log (default: this one)."""
+    return os.environ.get("CATS_LOG_HOME") or str(Path.home())
+
+
+def _map_paths(obj, fn, key=None):
+    if isinstance(obj, dict):
+        return {k: _map_paths(v, fn, k) for k, v in obj.items()}
+    if isinstance(obj, list):
+        return [_map_paths(v, fn, key) for v in obj]
+    return fn(obj) if key == "path" and isinstance(obj, str) else obj
+
+
+def redact(payload, home=None):
+    """Replace the home folder at the start of every "path" field with ~ (used when a log is
+    exported for the repository, so the committed copy does not show the user's folder)."""
+    home = (home or log_home()).rstrip("/")
+    if not home:                                  # a home folder of "/" would match every path
+        return payload
+    return _map_paths(payload, lambda s: "~" + s[len(home):] if s == home or s.startswith(home + "/") else s)
+
+
+def unredact(payload, home=None):
+    """Undo redact(): the payload exactly as it was signed."""
+    home = (home or log_home()).rstrip("/")
+    if not home:
+        return payload
+    return _map_paths(payload, lambda s: home + s[1:] if s == "~" or s.startswith("~/") else s)
+
+
 def check(rec, k):
-    """True if the signature matches the logged payload and the ID matches the signature."""
-    mac = hmac.new(k, canonical(rec["payload"]).encode(), hashlib.sha256).hexdigest()
+    """True if the signature matches the logged payload and the ID matches the signature.
+    An exported, redacted entry (paths starting with ~) is checked as it was signed, with the
+    home folder put back: this computer's, or CATS_LOG_HOME if the log came from another."""
     pl = rec["payload"]
-    vid = f"V-{pl['session']}-{pl['seq']:03d}-{mac[:12]}"
-    return hmac.compare_digest(mac, rec["mac"]) and vid == rec["verification_id"]
+    for signed in (pl, unredact(pl)):
+        mac = hmac.new(k, canonical(signed).encode(), hashlib.sha256).hexdigest()
+        if hmac.compare_digest(mac, rec["mac"]):
+            return f"V-{pl['session']}-{pl['seq']:03d}-{mac[:12]}" == rec["verification_id"]
+    return False
 
 
 def get_path(d, dotted):
@@ -86,10 +125,11 @@ def show(rec, ok, files=False, expects=(), tol=0.051):
     for fr in pl["files"]:
         line = f"  file:   {fr['path']}  sha256 {fr['sha256'][:16]}...  ({fr['size_bytes']} bytes)"
         if files:
-            if not os.path.exists(fr["path"]):
+            path = unredact({"path": fr["path"]})["path"]       # exported logs write ~ for the home folder
+            if not os.path.exists(path):
                 line += "  -> now MISSING"
             else:
-                line += "  -> unchanged" if rehash(fr["path"]) == fr["sha256"] else "  -> CHANGED since"
+                line += "  -> unchanged" if rehash(path) == fr["sha256"] else "  -> CHANGED since"
         print(line)
     if pl["error"]:
         print(f"  error:  {pl['error']}")

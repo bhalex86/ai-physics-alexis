@@ -4,7 +4,8 @@ setup_claude_eval_alexis.py  --  prepare the Claude Desktop evaluation (proposal
   1. writes <project>/runs.json: the repository's runs.json, with the AREPO runs pointing at
      the grids made by grid_arepo_alexis.py from the raw snapshots (the planted missing run
      b1p.32_t900 is kept); every other run's four cubes must exist
-  2. builds <project>/results.db from stageAB_results.csv, with the planted bad number
+  2. builds <project>/results.db from <project>/stageAB_results.csv (written by
+     rebuild_alexis.py from the current cache), with the planted bad number
      (build_db.py --plant-failures; the true value goes to <project>/planted_failures.json)
   3. rebuilds the answer key from the same project: hw8/make_ground_truth.py
      -> hw8/ground_truth_alexis.json, hw8/physics_check_alexis.csv (never calls an LLM)
@@ -112,7 +113,16 @@ def main():
     write_runs(project)
 
     step(2, "results.db with the planted bad number")
-    run([sys.executable, REPO / "build_db.py", "--results", REPO / "stageAB_results.csv",
+    # HW13 review: the stored results must be the project's, written by rebuild_alexis.py from
+    # the current cache. The repository's stageAB_results.csv predates the HW10 method (15 deg
+    # steps, old values): planting into it recorded the wrong true value (44.0, not 43.6).
+    results_csv = project / "stageAB_results.csv"
+    if not results_csv.exists():
+        sys.exit(f"{results_csv} not found. Make it from the current cache first:\n"
+                 f"  python rebuild_alexis.py --project {project}                   (all steps), or\n"
+                 f"  python rebuild_alexis.py --project {project} --steps results   (if the pipeline\n"
+                 f"  and arepo steps have already run, so {project}/cache holds their results)")
+    run([sys.executable, REPO / "build_db.py", "--results", results_csv,
          "--turbulence", project / "turbulence.csv", "--out", project / "results.db",
          "--plant-failures"], cwd=project)
 

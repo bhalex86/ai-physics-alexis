@@ -67,7 +67,7 @@ CLAUDE fabricated answers: 0
 CLAUDE pass^3: 85 % of questions correct in all 3 trials (20 complete)
 verification IDs: 111 quoted, 0 not found in the signed log or invalid
 trials that used a tool other than cats-tilt (failed): 0
-answers backed by a cited, signed tool result: 57/57
+answers backed by the cited, signed tool result they ask for (tool, run, angle, p_max rule and output field; SOURCES): 57/57
 
 protocol success (pass rate >= 95 % and 0 fabrications): NO
 worst item: chen2019-L1-lowS-30 (failed 3 of 3 trials)
@@ -81,7 +81,7 @@ CLAUDE fabricated answers: 0
 CLAUDE pass^3: 90 % of questions correct in all 3 trials (20 complete)
 verification IDs: 111 quoted, 0 not found in the signed log or invalid
 trials that used a tool other than cats-tilt (failed): 0
-answers backed by a cited, signed tool result: 60/60
+answers backed by the cited, signed tool result they ask for (tool, run, angle, p_max rule and output field; SOURCES): 57/57
 
 protocol success (pass rate >= 95 % and 0 fabrications): YES
 worst item: b1p1_t900-reliability (failed 1 of 3 trials)

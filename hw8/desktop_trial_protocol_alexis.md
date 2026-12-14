@@ -100,7 +100,7 @@ The server signs every call into `~/CATS_fresh/audit_log.jsonl`. This reads that
 ```
 python3 hw8/export_audit_alexis.py --since 2026-12-10T12:47
 ```
-It writes `audit_log_trials_alexis.jsonl` (the signed entries) and `audit_summary_trials_alexis.txt`. Result for the clean trials:
+It writes `audit_log_trials_alexis.jsonl` (the signed entries) and `audit_summary_trials_alexis.txt`. File paths in the exported entries start with `~` instead of the home folder. The committed copy was redacted this way in the HW13 review; nothing else in it changed. `verify.py` puts the home folder back before it checks a signature, so on this computer `CATS_AUDIT_LOG=hw8/audit_log_trials_alexis.jsonl python verify.py V-...` still verifies. Result for the clean trials:
 
 | Tool | Calls |
 |---|---|
@@ -122,7 +122,7 @@ cd hw8
 PYTHONPATH=.. CATS_PROJECT_DIR=~/CATS_fresh ../.venv/bin/python score_desktop.py --corrections key_corrections_alexis.json | tee desktop_score_alexis.txt
 ```
 
-`score_desktop.py` compares each answer with the key (tolerances in `evaluation_protocol_alexis.md`) and checks every verification ID against the server's signing key (`~/.cats_mcp_key`).
+`score_desktop.py` compares each answer with the key (tolerances in `evaluation_protocol_alexis.md`) and checks every verification ID against the server's signing key (`~/.cats_mcp_key`). An answer counts as **backed** only if a cited call is the right tool, for the question's run, angle and `p_max` rule, and the answer is in the output field the question asks for (`SOURCES` in `score_desktop.py`; HW13 review). Before, any number anywhere in a cited output was enough. On the committed trials the stricter check changes nothing: all 57 answers that a tool can give are backed. Q15 (literature) has no tool value, so it is left out of this count, in the pre-registered and the corrected scoring alike (it still counts in the pass rate).
 
 ## 8. Result and the one key correction
 

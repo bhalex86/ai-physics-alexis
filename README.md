@@ -57,7 +57,7 @@ Claude's answers were scored afterwards, outside Claude.
 | Invented numbers (target 0) | **0** |
 | Planted failures reported (missing run, unknown run, 120°, angle never computed, corrupted 412° value) | **15 of 15** trials |
 | Angle error against the key | **0.00°** mean (n = 30, worst 0.03°) |
-| Verification IDs checked against the signed log | **111 of 111** valid; every answer backed by a cited, signed tool call |
+| Verification IDs checked against the signed log | **111 of 111** valid. All 57 answers that a tool can give match the output field the question asks for, in a cited, signed call for the right run, angle and `p_max` rule (Q15 has no tool value) |
 | Tools other than cats-tilt used | **0** trials, confirmed from the server's signed audit log, not Claude's replies (103 calls; [`hw8/audit_summary_trials_alexis.txt`](hw8/audit_summary_trials_alexis.txt)) |
 | Same answer in all 3 trials (pass^3) | 85 % of questions (90 % corrected) |
 | No-data baseline (same 20 questions) | 10 % correct, angle error 16.8° |
@@ -98,15 +98,16 @@ Answers: [`hw8/desktop_answers_alexis.csv`](hw8/desktop_answers_alexis.csv). Cha
 
 **Requirements:** Python 3.13 and git. Graphviz only to redraw the architecture diagram.
 
-If `python3.13` is not found, install Python 3.13 first: on macOS with `brew install python@3.13` or the installer from [python.org](https://www.python.org/downloads/); with conda, `conda create -n py313 python=3.13 && conda activate py313`, then use `python` in place of `python3.13` below. Another Python version is not covered: some pinned packages may not exist for it. `make check-env` prints your Python version next to the reference 3.13, and any package that differs from the lock file.
+If `python3.13` is not found, install Python 3.13 first: on macOS with `brew install python@3.13` or the installer from [python.org](https://www.python.org/downloads/); with conda, `conda create -n py313 python=3.13 && conda activate py313`, then run `make venv BASE_PYTHON=python` below. Another Python version is not covered: some pinned packages may not exist for it. `make check-env` prints your Python version next to the reference 3.13, and any package that differs from the lock file.
 
 ```bash
 git clone https://github.com/bhalex86/ai-physics-alexis.git && cd ai-physics-alexis
 git checkout week13
-python3.13 -m venv .venv && source .venv/bin/activate
-pip install -r requirements-lock.txt
+make venv
 make reproduce
 ```
+
+`make venv` creates `.venv` with Python 3.13 and installs `requirements-lock.txt` into it (once). After that every `make` target runs `.venv/bin/python`, so you do not need to activate the venv, and a different `python3` on your PATH cannot change the result. Without a `.venv`, `make` stops and says how to fix it if a package is missing.
 
 `requirements-lock.txt` holds the exact versions the result was made with. `make reproduce` needs no download. It makes the key result, the Stage B (AREPO) grades and figure, and the two diagnostic figures, then checks that the result is identical when made twice and matches the committed files. It rewrites the tracked `results/key_result_run_alexis.jsonl` and can rewrite the PNGs, so `git status` may not be clean afterwards.
 
@@ -120,7 +121,7 @@ For the optional API keys, copy `.env.example` to `.env`.
 | `make check-env` | your Python version (reference 3.13), and whether every installed package is the version in `requirements-lock.txt` |
 | `make check-reproducible` | two runs are identical, and match the committed files (tables byte for byte; figure to within 0.1 % of pixels, since anti-aliasing differs between macOS and Linux) |
 | `make check-full-rebuild` | the cache itself, rebuilt **from the raw simulation files** twice, matches itself and the committed cache (the small bundled test file in about 30 s; add `CATS_DATA=<folder>` or `FETCH=1` for CATS) |
-| `make test` | 131 offline tests: the physics checked against Chen's equations, the pipeline, the server, the logging |
+| `make test` | 147 offline tests: the physics checked against Chen's equations, the pipeline, the server, the logging, the scoring of Claude's answers |
 | `make trace` | the call tree of the run that made the committed result, read from its log |
 | `make review-checks` | recomputes every number quoted in the review documents |
 | `make rebuild` | recomputes everything from the CATS and AREPO data (needs the data; about 2 GB of downloads) |
@@ -221,7 +222,7 @@ The first command lists every tool call in order. For the second, `VALID` and `M
 | **Results** | `results/`, `cache/`, `stageAB_results.csv`, `provenance_alexis.json` |
 | **Reference docs** | [`docs/mcp_server.md`](docs/mcp_server.md) (every tool, error code and option), [`docs/pipeline.md`](docs/pipeline.md) (sources, schema, failure handling, **changes since the proposal**), [`docs/claude_desktop.md`](docs/claude_desktop.md) |
 
-**Not in the repository:** the simulation data (gigabytes; download from CATS, see [`docs/mcp_server.md`](docs/mcp_server.md) section 9), and private files: the signing key, API keys and the full audit log. The trial part of the audit log is committed as `hw8/audit_log_trials_alexis.jsonl`. The answer key and `planted_failures_alexis.json` were kept locked during the trials and committed only afterwards.
+**Not in the repository:** the simulation data (gigabytes; download from CATS, see [`docs/mcp_server.md`](docs/mcp_server.md) section 9), and private files: the signing key, API keys and the full audit log. The trial part of the audit log is committed as `hw8/audit_log_trials_alexis.jsonl`, with the home folder in file paths written as `~`. `verify.py` puts it back before checking a signature, so the entries still verify with the key. The answer key and `planted_failures_alexis.json` were kept locked during the trials and committed only afterwards.
 
 ## Data and citations
 
