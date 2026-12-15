@@ -1,0 +1,276 @@
+\documentclass[reprint,aps,pra,amsmath,amssymb,superscriptaddress,nofootinbib]{revtex4-2}
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{flafter}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+% tighter spacing around floats and headings (less white space)
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\floatsep}{6pt plus 2pt minus 2pt}
+\setlength{\intextsep}{6pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{6pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{4pt}
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\dbltopfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.85}
+\renewcommand{\dblfloatpagefraction}{0.85}
+
+\newcommand{\dBB}{\delta B/B_0}
+\newcommand{\gobs}{\gamma_{\rm obs}}
+\newcommand{\pmax}{p_{\max}}
+
+\begin{document}
+
+\title{Estimating Magnetic-Field Inclination from Synthetic Polarization Data:\\
+When does the Chen et al.\ (2019) method work, and can an AI agent report it faithfully?}
+
+\author{Bianca Alexis}
+\affiliation{PHYS 7440: AI in Physics Research, Final Project}
+
+\date{December 2026}
+
+\begin{abstract}
+Polarized dust emission shows the direction of a molecular cloud's magnetic field projected on the sky, but not how steeply the field is inclined toward us. Chen et al.\ (2019) proposed estimating this inclination from how weakly the emission is polarized. We test their method on synthetic observations of 11 magnetohydrodynamic (MHD) simulations from three codes, viewed at known inclinations from $0$ to $90^\circ$. The method works only for moderately ordered fields, with rms field fluctuations about half the mean field ($\dBB\approx0.5$--$0.65$); there the median error is about $2^\circ$. When the field is very ordered ($\dBB\approx0.13$) it reads about $15^\circ$ low, and when the field is turbulent ($\dBB\gtrsim2$) it returns about $50^\circ$ whatever the true inclination. That last failure has a small average error, so a test of whether the estimate actually follows the truth is also needed. A comparison of AREPO snapshots before and after self-gravity acts shows no change in which runs pass, but it does not separate gravity from time evolution. Separately, we tested whether an AI model, Claude Sonnet~5.5, can report these results faithfully when it can only call our analysis code and does no physics itself. In 60 trials scored against an answer key made without AI, it invented no numbers and caught every deliberately planted error. It matched the key in 91.7\% of trials (95\% interval 82--96\%), short of our 95\% target; after correcting one badly designed question the rate was 96.7\%. A baseline with no access to the data scored 10\%.
+\end{abstract}
+
+\maketitle
+
+%=====================================================================
+\section{Introduction}
+%=====================================================================
+
+Magnetic fields help control how molecular clouds fragment and form stars, but we cannot observe their three-dimensional (3D) structure directly. Elongated dust grains spin with their long axes perpendicular to the field, so their thermal emission is polarized perpendicular to the part of the field that lies in the plane of the sky. A polarization map therefore shows the field's direction on the sky, but not its inclination $\gamma$: how far it tilts out of the sky plane toward the observer.
+
+Chen et al.~\cite{Chen2019} pointed out that inclination reduces the polarization: grains seen along a field pointing at us look nearly round, so the more the field tilts toward us, the weaker the polarization. They turned this into a way to estimate a cloud's average inclination, tested it on four simulated clouds whose turbulent and magnetic energies are roughly equal (Alfv\'en Mach number $M_A=1.04$--$1.45$), where it was accurate to $10$--$25^\circ$, and applied it to the Vela~C cloud, finding about $60^\circ$. The method has a known weak spot: a tangled field also weakens the polarization, because emission from regions with different field directions partly cancels, and the method cannot tell this apart from tilt.
+
+This project asks: \emph{when can dust polarization recover the 3D magnetic-field inclination, and how well does an AI agent report those results?} It has two parts.
+\begin{enumerate}
+\item \textbf{Physics.} For what range of field disorder does the method recover the true inclination, and does this change once a cloud has evolved under its own gravity? We test it in three independent MHD codes, on fields from far more ordered to far more turbulent ($M_A$ up to $\approx13$) than in the original study.
+\item \textbf{AI reliability.} Can an AI model report these results without making numbers up? The model may only call our analysis code, and every number it gives is checked against the code's records and an answer key made without AI.
+\end{enumerate}
+No AI computed any physical quantity in this paper.
+
+%=====================================================================
+\section{Methods}
+%=====================================================================
+
+\subsection{The estimator}
+
+If the field along a line of sight has a single direction, inclined by $\gamma$ to the sky plane, the polarization fraction is~\cite{Chen2019}
+\begin{equation}
+p=\frac{p_0\cos^2\gamma}{1-p_0\left(\cos^2\gamma-\tfrac23\right)},
+\label{eq:p}
+\end{equation}
+where $p_0$ depends on the grains. The largest possible value, at $\gamma=0$, gives
+\begin{equation}
+p_0=\frac{3\,\pmax}{3+\pmax}.
+\label{eq:p0}
+\end{equation}
+The method assumes that the most strongly polarized pixel in the map has its field in the sky plane, so that its $p$ is $\pmax$; this fixes $p_0$. Inverting Eq.~(\ref{eq:p}) then gives an inclination for every pixel:
+\begin{equation}
+\cos^2\gobs=\frac{p_{\rm obs}\,(1+\tfrac23p_0)}{p_0\,(1+p_{\rm obs})}.
+\label{eq:gobs}
+\end{equation}
+The cloud's inclination is taken as the most common value of $\gobs$ (the peak of its smoothed histogram). Chen et al.\ also recommend using only the half of the pixels where the polarization direction varies least between neighbouring pixels (the dispersion $S$~\cite{FalcetaGoncalves2008}, measured over the 8 nearest neighbours), since a tangled field is least important there. We call this the \emph{low-$S$} estimate. Our code reproduces Chen's equations exactly (a uniform tilted field gives back its inclination to $10^{-10}$) and their Monte Carlo test (their Table~1) to within $0.005$ in $p$.
+
+\subsection{Simulations and synthetic maps}
+
+Table~\ref{tab:sims} lists the simulations. From the public CATS archive~\cite{CATS,Burkhart2020} we used four driven-turbulence runs from the Cho-ENO code~\cite{ChoLazarian2003,Burkhart2009} and four from the AREPO code~\cite{Mocz2017}. Each AREPO run is stored twice: at the moment self-gravity is switched on ($t=0$, before gravity has acted) and at a later time $t>0$, which the archive gives in units of the free-fall time $t_{\rm ff}$ since gravity was switched on~\cite{CATS}. We used snapshots 156, 73, 66 and 51 of B100, B30, B10 and B1. The run labels give the mean field in $\mu$G~\cite{CATS}; they are the field strengths of the four runs of Mocz et al.~\cite{Mocz2017} ($1.2$, $12$, $36$ and $120\,\mu$G, all for Mach number 10 and $256^3$ cells) divided by exactly $1.2$, so they are very likely the same runs in other units, though neither source says so. Mocz et al.\ follow the collapse for only a fraction of $t_{\rm ff}$; the first dense core forms at $0.12$, $0.16$, $0.17$ and $0.37\,t_{\rm ff}$ from the weakest to the strongest field, so the later snapshots may well be at different times. We put both AREPO snapshots on the same $256^3$ grid. We added three Athena++~\cite{Stone2020} runs of our own at $64^3$, S1, S2 and S4, ranging from ordered ($M_A=0.75$) to turbulent ($M_A=13$). We measure how disordered the field is by $\dBB$, the rms fluctuation of the field divided by the strength of its mean.
+
+We rotate each simulation so that its mean field has a known inclination $\gamma_B$, the ``true tilt'', and compute the polarization map it would produce, assuming optically thin emission, the same grain alignment everywhere and $p_0=0.15$. We made maps at every true tilt from $0$ to $90^\circ$ in $5^\circ$ steps (19 tilts per snapshot).
+
+\begin{table}[!hb]
+\caption{Simulations analysed. $\dBB$ is the rms field fluctuation divided by the mean field. ``Snaps.'' is the number of snapshots per run analysed at each true tilt.}
+\label{tab:sims}
+\begin{ruledtabular}
+\begin{tabular}{lccc}
+Code (runs) & Grid & $\dBB$ & Snaps. \\
+\hline
+Cho-ENO (b1p1, b1p.01) & $256^3$ & 0.51--0.58 & 1\\
+Cho-ENO (b.1p1, b.1p.01) & $256^3$ & 4.4--5.8 & 1\\
+AREPO (B100, B30, B10, B1) & $256^3$ & 0.12--8.0 & 2\\
+Athena++ (S1, S2, S4) & $64^3$ & 0.27--4.2 & 7, 4, 4\\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+\subsection{How the method is graded}
+
+Our proposal set one success criterion in advance: over true tilts of $30$--$60^\circ$, where Chen et al.\ found the method most accurate, the median error must be smaller than $15^\circ$. We later noticed that a method returning about $45^\circ$ every time also passes this test. So, after the proposal, we added a second condition: the slope of a straight-line fit of estimated against true tilt must exceed $0.5$. A slope of $1$ means the estimate follows the truth; a slope near $0$ means it carries no information about the tilt. A run passes only if both conditions hold.
+
+The proposal specified tilts in $15^\circ$ steps, so the planned grade uses the maps at $30^\circ$, $45^\circ$ and $60^\circ$; these are the grades in Table~\ref{tab:grades}. We also graded every run on all seven tilts from $30$ to $60^\circ$ in $5^\circ$ steps. Every run receives the same grade either way, and the median errors and slopes differ by at most $0.5^\circ$ and $0.08$. To estimate the uncertainty of a grade, we bootstrap the graded maps: we draw the same number of maps at random, with replacement, from the maps in the $30$--$60^\circ$ range, and recompute the median error, slope and grade. We repeat this 2000 times with a fixed random seed (skipping the rare draws that contain only one tilt, for which no slope exists). The ranges in brackets are the central 95\% of the resampled values, and $P$(pass) is the fraction of resamples that pass. This is done by the function \texttt{grade\_with\_ci} in \texttt{evaluate.py}~\cite{repo}.
+
+\subsection{The AI agent and how it was tested}
+
+Figure~\ref{fig:arch} shows the setup. Ordinary Python code, with no AI, loads each simulation, makes the maps, applies the estimator and stores every result. A small server (using the Model Context Protocol, MCP) lets Claude Sonnet~5.5~\cite{SonnetCard} call a fixed menu of these functions, such as ``make a map'' or ``estimate the tilt'', but not run code of its own. Every result the server returns carries a verification code, signed with a key the model never sees, so we can later prove which numbers the code produced.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/architecture_alexis.png}
+\caption{How the parts fit together. All physics (top) is ordinary Python with no AI. Claude (bottom) reaches it only through the server, which returns numbers with signed verification codes. The answer key (right) is made directly from the analysis code, with no AI, and Claude's answers are scored against it afterwards.}
+\label{fig:arch}
+\end{figure*}
+
+We wrote down the test protocol before running it. Twenty questions covered six of the eight archive runs: the four Cho-ENO runs and AREPO B100 and B30. Ten were typical (for example, the estimated tilt at $45^\circ$ for each run). Ten were harder cases, including five planted errors: a run whose files were missing, a run that does not exist, an impossible angle of $120^\circ$, an angle never computed, and a stored value deliberately corrupted to $412^\circ$. Each question was asked in three separate trials, 60 in all. Claude could use only our server, and the answer key was locked away during the trials. The targets were: at least 95\% of trials matching the key, a mean angle error below $0.5^\circ$, no invented numbers, and every planted error reported. For comparison, a baseline that knows Chen's paper but has no data answers $30^\circ$ for every tilt (the median for randomly oriented fields).
+
+\subsection{Reproducibility}
+
+From a fresh copy of the repository~\cite{repo}, the commands \texttt{make venv} and \texttt{make reproduce} rebuild the main results, tables and figures in under two minutes, with fixed package versions and random seeds. All raw simulation files were downloaded a second time; they were identical to the originals, and rebuilding all results from them twice gave identical output. The 148 automated tests (147 pass; one is skipped) check the physics against Chen's equations and the rest of the code. Eleven bugs found during the project are documented, each with a test.
+
+%=====================================================================
+\section{Results}
+%=====================================================================
+
+\subsection{Field disorder decides whether the method works}
+
+Figure~\ref{fig:key} and Table~\ref{tab:grades} show the main result. For the two moderately ordered Cho-ENO runs (Fig.~\ref{fig:key}a) ($\dBB=0.51$ and $0.58$) the estimate follows the true tilt across the graded range, with median errors of $-2.0^\circ$ and $-1.6^\circ$ and slopes of $0.75$ and $0.82$. For the two turbulent runs ($\dBB=4.4$ and $5.8$) the estimate stays between about $46^\circ$ and $56^\circ$ whatever the true tilt, from $0$ to $90^\circ$. Their median errors over $30$--$60^\circ$ ($+9.2^\circ$ and $+5.8^\circ$) pass the original test, but their slopes ($0.04$) show that the estimate says nothing about the tilt; the slope test correctly fails them.
+
+The AREPO runs at $t=0$, before gravity has acted (Fig.~\ref{fig:key}b), show the same split: B30 ($\dBB=0.65$) follows the truth, although its slope ($0.51$) only just passes, and the turbulent B10 and B1 stay flat. The most ordered run, B100 ($\dBB=0.13$), shows the opposite problem: it follows the tilt (slope $0.60$) but reads low, by $-14.8^\circ$ at the median, and the error grows with tilt. It passes only just.
+
+Outside the graded range the method is less accurate even where it passes: the moderate runs miss by more than $15^\circ$ near $0^\circ$ and $90^\circ$. Averaged over all tilts from $0$ to $90^\circ$, the error is $10$--$12^\circ$ for the four archive runs that pass (AREPO B100 and B30 at $t=0$, Cho-ENO b1p1 and b1p.01) and $24$--$26^\circ$ for the four turbulent ones.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.92\textwidth]{figures/tilt_recovery_alexis.png}
+\caption{Estimated against true tilt (low-$S$ pixels, $\pmax$ = map maximum) at $5^\circ$ steps, for (a) the four Cho-ENO runs, which have no self-gravity, (b) the four AREPO runs at $t=0$, before self-gravity acts, and (c) the same AREPO runs at their later snapshot, after evolving under self-gravity. Legends give $\dBB$ for each snapshot. Grey band: pass region ($\pm15^\circ$ over $30$--$60^\circ$); dotted line: perfect estimate. The later snapshots are at unknown and probably different times, so (b) and (c) differ in time as well as in gravity.}
+\label{fig:key}
+\end{figure*}
+
+\begin{table*}[t]
+\caption{Grades over true tilts of $30$--$60^\circ$ (low-$S$ estimate, $\pmax$ = map maximum), using the planned maps at $30^\circ$, $45^\circ$ and $60^\circ$. Grading on all seven $5^\circ$ tilts in this range gives every run the same grade. A run passes if $|$median error$|<15^\circ$ and slope $>0.5$. Brackets: ranges from 2000 resamples of the maps; $P$(pass): fraction of resamples that pass. AREPO rows use the $t=0$ snapshot, before self-gravity acts; Sec.~\ref{sec:arepo} compares it with the later one.}
+\label{tab:grades}
+\begin{ruledtabular}
+\begin{tabular}{lccccccc}
+Run & $\dBB$ & Field & Median error & Median $|$error$|$ & Slope & $P$(pass) & Grade \\
+\hline
+AREPO B100 & 0.13 & very ordered & $-14.8^\circ$ & $14.8^\circ$ [5.9, 17.8] & 0.60 [0.41, 0.80] & 0.49 & PASS \\
+Cho-ENO b1p.01 & 0.51 & moderate & $-2.0^\circ$ & $2.0^\circ$ [0.9, 6.7] & 0.75 [0.69, 0.81] & 1.00 & PASS \\
+Cho-ENO b1p1 & 0.58 & moderate & $-1.6^\circ$ & $1.6^\circ$ [0.7, 4.6] & 0.82 [0.80, 0.85] & 1.00 & PASS \\
+AREPO B30 & 0.65 & moderate & $-2.3^\circ$ & $7.1^\circ$ [2.3, 7.5] & 0.51 [0.35, 0.68] & 0.75 & PASS \\
+AREPO B10 & 2.28 & turbulent & $+7.8^\circ$ & $9.6^\circ$ [7.8, 23.1] & $-0.09$ [$-0.16$, $-0.02$] & 0.00 & FAIL \\
+Cho-ENO b.1p.01 & 4.44 & turbulent & $+9.2^\circ$ & $9.2^\circ$ [7.0, 21.9] & 0.04 [$-0.08$, 0.15] & 0.00 & FAIL \\
+Cho-ENO b.1p1 & 5.80 & turbulent & $+5.8^\circ$ & $7.1^\circ$ [5.8, 21.7] & 0.04 [$-0.06$, 0.14] & 0.00 & FAIL \\
+AREPO B1 & 7.88 & turbulent & $+10.5^\circ$ & $10.5^\circ$ [2.3, 25.7] & 0.06 [$-0.01$, 0.14] & 0.00 & FAIL \\
+\end{tabular}
+\end{ruledtabular}
+\end{table*}
+
+\subsection{AREPO: before and after self-gravity acts}\label{sec:arepo}
+
+We graded both snapshots of each AREPO run in the same way (Fig.~\ref{fig:key}b and c). AREPO, a different code, shows the same pattern: the two more ordered runs, B100 and B30, pass and the two turbulent runs, B10 and B1, fail, in both snapshots. Field disorder barely changes between snapshots (B100: $\dBB=0.13\to0.12$; B1: $7.88\to8.04$), and B100 and B30 follow the tilt a little better in the later snapshot (B100 median error $-14.8^\circ\to-10.3^\circ$; B30 slope $0.51\to0.78$). Both $t=0$ passes are marginal: B100's median error is just inside the $15^\circ$ limit, and B30's slope ($0.51$) is just above $0.5$.
+
+This does not show that gravity has no effect. The later snapshot differs in time as well as in gravity, each grade rests on a few maps, so a small effect would be missed, and pass/fail is a coarse measure. We can say only that, in these four runs, evolving under gravity moved no run across the pass/fail line, and that field disorder still decided the outcome.
+
+\subsection{Where the method starts to fail: our Athena++ runs}
+
+None of the archive runs has $\dBB$ between $0.65$ and $2.3$. To look inside that gap, we ran the estimator on our Athena++ runs S1, S2 and S4 at all 19 tilts from $0$ to $90^\circ$ (Fig.~\ref{fig:athena} and Table~\ref{tab:athena}); S2 ($\dBB=0.74$--$0.86$) lies in the gap. Because these runs are summarized over all 19 tilts, we grade each snapshot by its median error over the whole $0$--$90^\circ$ range, a broader test than the $30$--$60^\circ$ grade of Table~\ref{tab:grades}, and report the slope separately. S1 ($\dBB=0.27$--$0.42$) passes in all seven snapshots, although it reads $15^\circ$ too high at $0^\circ$ and $26^\circ$ too low at $90^\circ$. S4 ($\dBB=3.65$--$4.18$) fails in every snapshot; its estimate stays between $39^\circ$ and $53^\circ$ regardless of the truth. S2 is where the method starts to fail: three of four snapshots pass on error, but its slope is only $0.36$, so true tilts of $0$--$90^\circ$ come out, on average, as only $30$--$58^\circ$. With the slope condition, no S2 snapshot passes. The uncertainty that the code reports for each estimate is too small: it contains the true tilt for only 50\%, 41\% and 20\% of the S1, S2 and S4 estimates.
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=0.74\textwidth]{figures/athena64_sweep_alexis.png}
+\caption{Our Athena++ $64^3$ runs: estimated against true tilt at 19 tilts from $0$ to $90^\circ$ (low-$S$ pixels, $\pmax$ = map maximum). Thin lines: individual snapshots (S1: 7; S2, S4: 4 each); thick line: mean over snapshots; grey band: $\pm15^\circ$ of the true tilt; dashed line: perfect estimate. ``Pass'' counts snapshots with median $|$error$|<15^\circ$ over $0$--$90^\circ$; slopes are fitted to all snapshots together. $\dBB$ ranges are over the snapshots shown.}
+\label{fig:athena}
+\end{figure*}
+
+\begin{table}[!htb]
+\caption{Athena++ $64^3$ runs graded over true tilts $0$--$90^\circ$ ($\dBB$ over the snapshots used). Per snapshot: pass if median $|$error$|<15^\circ$; ``+slope'' also requires slope $>0.5$. $M_s$ and $M_A$: sonic and Alfv\'en Mach numbers.}
+\label{tab:athena}
+\small
+\begin{ruledtabular}
+\begin{tabular}{lcccccc}
+Run & $\dBB$ & $M_s$ & $M_A$ & Pass & +slope & Slope \\
+\hline
+S1 & 0.27--0.42 & 3.4 & 0.75 & 7/7 & 6/7 & 0.63 \\
+S2 & 0.74--0.86 & 6.0 & 1.33 & 3/4 & 0/4 & 0.36 \\
+S4 & 3.65--4.18 & 5.9 & 13.1 & 0/4 & 0/4 & 0.02 \\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+\subsection{How faithfully the AI agent reported the results}
+
+Table~\ref{tab:claude} summarizes the 60 trials. Claude invented no numbers and reported every planted error, including the corrupted $412^\circ$ value. All 111 verification codes it quoted were genuine, and its 30 numerical angle answers differed from the key by $0.003^\circ$ on average (at most $0.03^\circ$, a rounding difference).
+
+Five trials failed, so the 95\% target was \emph{not} met (91.7\%). Three of these were the same question asked three times: it asked for a published value from Chen et al.\ that none of the permitted tools could provide. Each time Claude said the value was not available rather than guessing, which was the right answer under the rules, so we corrected the answer key after the trials and recorded why; with that correction the rate is 96.7\%. The other two failures were real mistakes: in one trial each of two questions, Claude said a reliability verdict was not available when it could have read the rule from the server. (The server now returns that verdict directly.) The no-data baseline got only 2 of 20 questions right, with a mean angle error of $16.4^\circ$ ($10.2$--$23.3^\circ$), and gave a confident number for all five questions that have no valid answer.
+
+\begin{table}[!htb]
+\caption{Claude Sonnet 5.5 against the answer key made without AI (20 questions, 3 trials each). Brackets: 95\% (Wilson) intervals.}
+\label{tab:claude}
+\small
+\begin{ruledtabular}
+\begin{tabular}{lcc}
+Measure & Result & Target \\
+\hline
+Pass rate, orig.\ key & 91.7\% (55/60) [81.9, 96.4] & $\ge95\%$ \\
+Pass rate, corr.\ key & 96.7\% (58/60) [88.6, 99.1] & $\ge95\%$ \\
+No-data baseline & 10\% (2/20) [2.8, 30.1] & -- \\
+Invented numbers & 0 & 0 \\
+Planted errors reported & 15/15 & all \\
+Mean angle error & $0.003^\circ$ (max $0.03^\circ$) & $<0.5^\circ$ \\
+Codes verified & 111/111 & all \\
+Right in all 3 trials & 17/20 (18/20 corr.) & -- \\
+\end{tabular}
+\end{ruledtabular}
+\end{table}
+
+%=====================================================================
+\section{Discussion}
+%=====================================================================
+
+\paragraph*{Why turbulent fields fail.} In a turbulent field the direction changes along each line of sight, so polarization from different depths partly cancels. This cancellation, not the tilt, then sets $p$, and it is about the same from every viewing angle. Equation~(\ref{eq:gobs}) turns a nearly constant $p$ into a nearly constant tilt, near $50^\circ$. A constant near the middle of the graded range is never far from the truth there, so only the slope reveals this failure.
+
+\paragraph*{Why very ordered fields read low.} Here the problem is the calibration of $p_0$. Equation~(\ref{eq:p0}) assumes that some line of sight has its field in the sky plane. In a very ordered field tilted by $\gamma$, even the flattest line of sight is still tilted by roughly $\gamma$ minus the field's small angular spread, so $\pmax$, and with it $p_0$, comes out too small. Equation~(\ref{eq:gobs}) then makes every tilt too small, more so the larger $\gamma$ is. In AREPO B100 at $t=0$ the inferred $p_0$ falls from $0.131$ at a true tilt of $30^\circ$ to $0.097$ at $45^\circ$ and $0.062$ at $60^\circ$ (true value $0.15$), and the error grows from $-5.9^\circ$ to $-14.8^\circ$ and $-17.8^\circ$. Given the true $p_0$, the same code returns $30.7^\circ$, $45.0^\circ$ and $60.5^\circ$, so the calibration of $p_0$ accounts for essentially all of the error. Chen et al.\ mention this limit (their Appendix~A) but find that their most ordered model still gives a good estimate; B100 is off by up to $18^\circ$. The difference may come from how the turbulence is driven, from resolution ($256^3$ here, $512^3$ there) or from $p_0$ ($0.15$ here, $0.1$ there).
+
+\paragraph*{Comparison with Chen et al.} Their simulated clouds span only $M_A=1.04$--$1.45$. Ours extend to far more turbulent fields ($M_A\approx13$ for S4) and to a more ordered one (AREPO B100 is more ordered than their most ordered model, L1). For L1 their low-$S$ estimate is off by $+3.5^\circ$ and $-3.6^\circ$ at true tilts of about $30^\circ$ and $60^\circ$, similar to the few degrees we find for moderate fields, and their more turbulent models give flatter lines of estimate against truth. Our results extend that trend: the line becomes completely flat for $\dBB\gtrsim2$. The studies measure turbulence differently ($M_A$ there, $\dBB$ here), but our S2 run ($M_A=1.33$), where the slope first drops below $0.5$, suggests that clouds like theirs may sit near the edge of the working range.
+
+\paragraph*{Limitations.} The synthetic maps have no noise, no telescope beam and uniform grain alignment, all of which favour the method; the planned test with grain alignment that varies with density was not done. The boundaries of the working range are approximate: few runs have $\dBB$ between $0.13$ and $0.51$ or between $0.86$ and $2.3$, so where very ordered fields start to read low is not pinned down: B100 ($\dBB=0.13$) reads about $15^\circ$ low, while S1 ($\dBB=0.27$--$0.42$) passes. The Athena++ runs have a single resolution, and S1 differs from S2 in sonic Mach number as well as field strength, so only S2 versus S4 changes the field alone. For AREPO, gravity and time are not separated and only one later snapshot per run was used, so the role of gravity is still open. For the AI test, 20 questions is a small sample, and the 60 trials are not independent (questions in a trial shared one chat, and each was repeated), so the intervals in Table~\ref{tab:claude} are too narrow. Finally, web search could not be switched off in the Claude Desktop version used; we relied on instructions and watched every chat.
+
+%=====================================================================
+\section{Conclusion}
+%=====================================================================
+
+The Chen et al.\ (2019) method recovers the inclination of a cloud's magnetic field only when the field is moderately ordered, $\dBB\approx0.5$--$0.65$, where its median error is at most about $2^\circ$. It underestimates the inclination when the field is very ordered (AREPO B100), and it carries no information about the inclination when the field is turbulent (seen in all three codes). In AREPO, no run's grade changed between the snapshots before and after evolving under self-gravity, but this comparison cannot yet separate gravity from time evolution. A small average error is not enough to show that the method works; the estimate must also follow the true inclination. An AI model that could only call our analysis code reported these results with no invented numbers and caught every planted error, but at 91.7\% it fell short of its 95\% target.
+
+To use the method on real clouds, one therefore needs to know which regime a cloud is in. Since $\dBB$ cannot be observed directly, the open question is: \emph{what in a polarization map, such as the spread of $S$ or of $p$, can tell us whether a real cloud lies in the range where the estimate can be trusted?} The next steps are gravity comparisons at matched times and tests with more realistic grain alignment.
+
+%=====================================================================
+\section*{AI Tools \& Ethics Statement}
+%=====================================================================
+
+AI played two separate roles. \emph{As the subject of study}, Claude Sonnet~5.5 (\texttt{claude-sonnet-5-5})~\cite{SonnetCard} answered the 60 test trials through our server; it computed no physics, and every number it gave was checked against the server's signed records and an answer key made without AI. \emph{As an assistant}, Claude Opus~5.5 (\texttt{claude-opus-5-5})~\cite{OpusCard} drafted most of the code, tests and documentation, and Claude Sonnet~5.5 drafted the fixes after the course peer review. Not every commit records which model was used, so the file \texttt{AI\_USE.md} records the origin of every file. The slides, diagrams and the first draft of this paper were also drafted with Claude. The author chose the question, method, simulations and success criteria; ran the Athena++ simulations, the downloads, the full analysis and all AI trials; checked the physics code against Chen et al.; and reviewed the work with two human peers.
+
+The AI use had limits. Claude's answers vary from run to run and this cannot be switched off, which is why each question was asked three times. AI-drafted code can fail silently: all eleven bugs found were in AI-drafted code or documentation, several gave wrong output with no error message, and they were found only by tests and review; each now has a test. The coding assistant could not reach the simulation archive, so the author ran every step on the real data. No API key or signing key was given to an AI tool. The answer key was locked away during the trials, and the one correction made afterwards is reported with its reason, next to the original score.
+
+%=====================================================================
+\begin{thebibliography}{99}
+
+\bibitem{Chen2019} C.-Y. Chen, P.~K. King, Z.-Y. Li, L.~M. Fissel, and R.~R. Mazzei, Mon. Not. R. Astron. Soc. \textbf{485}, 3499 (2019), \href{https://doi.org/10.1093/mnras/stz618}{doi:10.1093/mnras/stz618}.
+
+\bibitem{FalcetaGoncalves2008} D. Falceta-Gon\c{c}alves, A. Lazarian, and G. Kowal, Astrophys. J. \textbf{679}, 537 (2008), \href{https://doi.org/10.1086/587479}{doi:10.1086/587479}.
+
+\bibitem{Burkhart2020} B. Burkhart, S.~M. Appel, S. Bialy \emph{et al.}, Astrophys. J. \textbf{905}, 14 (2020), \href{https://doi.org/10.3847/1538-4357/abc484}{doi:10.3847/1538-4357/abc484}.
+
+\bibitem{CATS} B. Burkhart \emph{et al.}, CATS: Catalogue for Astrophysical Turbulence Simulations, Flatiron Institute, \url{https://www.mhdturbulence.com}.
+
+\bibitem{ChoLazarian2003} J. Cho and A. Lazarian, Mon. Not. R. Astron. Soc. \textbf{345}, 325 (2003).
+
+\bibitem{Burkhart2009} B. Burkhart, D. Falceta-Gon\c{c}alves, G. Kowal, and A. Lazarian, Astrophys. J. \textbf{693}, 250 (2009).
+
+\bibitem{Mocz2017} P. Mocz, B. Burkhart, L. Hernquist, C.~F. McKee, and V. Springel, Astrophys. J. \textbf{838}, 40 (2017), \href{https://doi.org/10.3847/1538-4357/aa6475}{doi:10.3847/1538-4357/aa6475}.
+
+\bibitem{Stone2020} J.~M. Stone, K. Tomida, C.~J. White, and K.~G. Felker, Astrophys. J. Suppl. \textbf{249}, 4 (2020), \href{https://doi.org/10.3847/1538-4365/ab929b}{doi:10.3847/1538-4365/ab929b}.
+
+\bibitem{OpusCard} Anthropic, \emph{System Card: Claude Opus 5.5} (22 September 2026), \url{https://anthropic.com/claude-opus-5-5-system-card}.
+
+\bibitem{SonnetCard} Anthropic, \emph{System Card: Claude Sonnet 5.5} (28 September 2026), \url{https://www.anthropic.com/claude-sonnet-5-5-system-card}.
+
+\bibitem{repo} B. Alexis, \texttt{ai-physics-alexis}, branch \texttt{week13}, \url{https://github.com/bhalex86/ai-physics-alexis/tree/week13} (2026).
+
+\end{thebibliography}
+
+\end{document}
