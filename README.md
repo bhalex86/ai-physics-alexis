@@ -4,7 +4,7 @@
 
 **Your own data:** to get tilts from your own simulation cubes, Athena++ `.athdf` files or Stokes maps, follow [`OWN_DATA.md`](OWN_DATA.md) (one command, `python my_tilt_alexis.py`, or ask Claude).
 
-**Results in one line each.** *Physics:* the estimator recovers the tilt when the field is moderately ordered (δB/B₀ ≈ 0.5–0.65), reads about 15° low and passes only just when it is very ordered (AREPO B100, δB/B₀ ≈ 0.13), and fails when it is turbulent (δB/B₀ ≳ 2). In AREPO, no grade changes between the snapshot at the moment self-gravity is switched on and a later one, but the two also differ in time, so the effect of gravity is not isolated. *Claude:* in 60 Claude Desktop trials it invented no numbers and reported every planted failure. It matched the AI-free answer key in 91.7 % of trials against the pre-registered key, and 96.7 % after one documented question-design correction ([Part 2](#part-2-does-claude-report-the-physics-faithfully-claude-desktop-trials)).
+**Results in one line each.** *Physics:* the estimator recovers the tilt best when the field is moderately ordered (δB/B₀ ≈ 0.3–0.65 in our runs; median |error| 1.6–7.1° for the archive runs), reads about 15° low and passes only just when it is very ordered (AREPO B100, δB/B₀ ≈ 0.13), and fails when it is turbulent (δB/B₀ ≳ 2). In AREPO, no grade changes between the snapshot at the moment self-gravity is switched on and a later one, but the two also differ in time, so the effect of gravity is not isolated. *Claude:* in 60 Claude Desktop trials it invented no numbers and reported every planted failure. It matched the AI-free answer key in 91.7 % of trials against the pre-registered key, and 96.7 % after one documented question-design correction ([Part 2](#part-2-does-claude-report-the-physics-faithfully-claude-desktop-trials)).
 
 Final version: tag `v1.0-final` (branch `week13`; `week10observability` is the version reviewed in Weeks 11–12). The paper is [`paper/paper_final_alexis.pdf`](paper/paper_final_alexis.pdf); every number in it is traced to its source in [`claim_trace_alexis.md`](claim_trace_alexis.md). The proposal (15 Oct 2026) is the reference for what "success" means.
 
@@ -109,7 +109,9 @@ make venv
 make reproduce
 ```
 
-The paper is `paper/paper_final_alexis.pdf` (RevTeX 4.2). To rebuild it: `cd paper && pdflatex paper_final_alexis.tex && pdflatex paper_final_alexis.tex`. The Athena++ sweep in its Table III and Figure 3 is reproduced by `python3 data/athena/cubes_64_tilt_sweep/analysis/grade_0_90.py data/athena/cubes_64_tilt_sweep/analysis/tilt_sweep/merged_0_90.csv`.
+The paper is `paper/paper_final_alexis.pdf` (RevTeX 4.2). To rebuild it: `cd paper && pdflatex paper_final_alexis.tex && pdflatex paper_final_alexis.tex`. The Athena++ sweep in its Table III and Figure 3 is reproduced by `python3 data/athena/cubes_64_tilt_sweep/analysis/grade_0_90.py data/athena/cubes_64_tilt_sweep/analysis/tilt_sweep/merged_0_90.csv`. `make reproduce` also redraws the paper's Figures 2 and 3 (`make paper-figures`).
+
+**Scratch notebooks:** `review.ipynb` and `test_prototype.ipynb` are early prototypes kept for the record; they are not part of the result. The analysis notebook is `lab_notebook_alexis.ipynb`.
 
 `make venv` creates `.venv` with Python 3.13 and installs `requirements-lock.txt` into it (once). After that every `make` target runs `.venv/bin/python`, so you do not need to activate the venv, and a different `python3` on your PATH cannot change the result. Without a `.venv`, `make` stops and says how to fix it if a package is missing.
 

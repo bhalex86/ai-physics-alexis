@@ -15,11 +15,12 @@ RESULT_LOG := $(RESULTS)/key_result_run_alexis.jsonl
 ATHDF := data/athena/Turb.out2.00050.athdf
 export PYTHONHASHSEED := 0
 
-.PHONY: venv deps reproduce arepo figures architecture review-checks rebuild help result check-reproducible check-full-rebuild check-env lock trace pipeline pipeline-athena test sample clean-logs
+.PHONY: venv deps reproduce paper-figures arepo figures architecture review-checks rebuild help result check-reproducible check-full-rebuild check-env lock trace pipeline pipeline-athena test sample clean-logs
 
 help:
 	@echo "make venv                once, from a fresh clone: .venv from requirements-lock.txt ($(BASE_PYTHON))"
 	@echo "make reproduce           key result + Stage B (AREPO) + other figures + the reproducibility check"
+	@echo "make paper-figures       the paper's Figures 2 and 3 (paper/figures/)"
 	@echo "make arepo               Stage B: AREPO gravity off vs on, graded (results/arepo/)"
 	@echo "make figures             the two diagnostic figures (also in the lab notebook)"
 	@echo "make architecture        redraw hw8/architecture_alexis (needs Graphviz)"
@@ -38,7 +39,12 @@ help:
 
 # One command from a fresh clone: key result, the other two figures, then the check that the
 # result is identical when made twice and matches the committed files.
-reproduce: deps result arepo figures check-reproducible
+reproduce: deps result arepo figures paper-figures check-reproducible
+
+# The paper's Figures 2 and 3 (paper/figures/), from the committed result files.
+paper-figures: deps
+	$(PYTHON) paper/figures/make_tilt_recovery_alexis.py
+	$(PYTHON) paper/figures/make_athena64_sweep_alexis.py data/athena/cubes_64_tilt_sweep/analysis/tilt_sweep/merged_0_90.csv paper/figures/athena64_sweep_alexis.png
 
 # The project's environment, exactly as locked. BASE_PYTHON=... if Python 3.13 has another name.
 venv:
