@@ -12,7 +12,7 @@ To regenerate the files below: `make venv && make reproduce` (Stage A and B resu
 | Working window, median error | δB/B₀ ≈ 0.5–0.65; median error −2.3° to −1.6° ("about 2°") | `results/tilt_recovery_grades_alexis.csv` (b1p.01 −2.0, b1p1 −1.6); `results/arepo/arepo_grades_alexis.csv` (B30, gravity off, −2.3) | low-S, p_max = max, pre-registered rows |
 | Very ordered field reads low | about 15° (B100 at t = 0: −14.8°) | `results/arepo/arepo_grades_alexis.csv`, `AREPO_B100_snap000` | as above |
 | Turbulent fields return about 50° | Cho-ENO 46–56°, AREPO 50–58° at every tilt | `results/tilt_recovery_points_alexis.csv`, `results/arepo/arepo_results_alexis.csv` (`*_pmax100` rows), column `gamma_obs_lowS` | min and max per run |
-| Claude pass rate | 91.7 % (55/60), 95 % interval 81.9–96.4 %; corrected 96.7 % (58/60) | `hw8/desktop_score_alexis.txt` (both scores); interval: Wilson, see "Derived numbers" | |
+| Claude pass rate | 91.7 % (55/60), 95 % interval 81.9–96.4 %; corrected 96.7 % (58/60) | Claude's responses: `hw8/desktop_transcripts/` (the full chats, 3 trials; questions 1–18 in one chat, 19–20 in a second) and `hw8/desktop_answers_alexis.csv` (the 60 answers recorded from them); answer key: `hw8/ground_truth_alexis.json`; scores: `hw8/desktop_score_alexis.txt`; interval: Wilson, see "Derived numbers" | compare each answer in the transcripts with the key, or rerun `hw8/score_desktop.py` |
 | No-data baseline | 10 % (2/20) | `hw8/evaluation_protocol_alexis.md` section (b); `hw8/baseline_alexis.ipynb` | |
 | Chen et al. simulations | M_A = 1.04–1.45; accurate to 10–25°; Vela C ≈ 60° | Chen et al. 2019, MNRAS 485, 3499: Table 2, abstract | paper |
 
@@ -57,7 +57,6 @@ To regenerate the files below: `make venv && make reproduce` (Stage A and B resu
 | S2 compressed | true 0–90° → 30–58° on average | `merged_0_90.csv` (mean curve 29.8–58.7°) | |
 | S4 flat | 39–53° | `merged_0_90.csv` (S4 estimates 38.8–52.5°) | |
 | Tool uncertainty coverage | 50 %, 41 %, 20 % | `analysis/grade_0_90.py` output ("within tool +/-") | |
-| Five re-run spot checks matched | 5/5 | **Not in the repository.** Shown on slide 10 (calls 577–581 of the cats-tilt log). Either commit that log excerpt or remove the sentence | |
 | Claude trials, Table IV | 0 invented numbers; 15/15 planted failures; 111/111 IDs valid; 17/20 (18/20) correct in all 3 trials | `hw8/desktop_score_alexis.txt` | |
 | Mean angle error | 0.003° (worst 0.03°) | `hw8/desktop_score_alexis.txt` prints 0.00 (rounded); 0.003 = mean of the 30 per-answer errors | see "Derived numbers" |
 | Five failed trials | Q15 × 3 (key corrected); Q3, Q10 trial 1 | `hw8/desktop_score_alexis.txt`; `hw8/key_corrections_alexis.json` | |
