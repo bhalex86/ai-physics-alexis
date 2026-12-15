@@ -1,0 +1,41 @@
+\documentclass[reprint,aps,pra,amsmath,amssymb,superscriptaddress,nofootinbib]{revtex4-2}
+
+\usepackage{graphicx}
+\usepackage{booktabs}
+
+\newcommand{\dBB}{\delta B/B_0}
+
+\begin{document}
+
+\title{Results (draft): Can an MCP-restricted AI agent report the Chen et al.\ (2019) tilt estimates faithfully?}
+\author{Bianca Alexis}
+\affiliation{PHYS 7440: AI in Physics Research, Homework 12}
+\date{}
+
+\maketitle
+
+\section*{Results}
+
+\paragraph*{Primary metric.} The pre-registered metric is the share of trials in which Claude Sonnet 5.5, answering only through the read-only \texttt{cats-tilt} MCP server, matches an answer key that the analysis code produced with no AI. Over 60 trials (20 questions, each asked in three separate Claude Desktop chats) Claude matched the key in $91.7\%$ of trials (55/60; 95\% Wilson interval $81.9$--$96.4\%$). This is below the $95\%$ target set in the proposal, and we report it as a miss. After one documented correction to the key, explained below, the rate is $96.7\%$ (58/60; $88.6$--$99.1\%$). A baseline that knows Chen et al.\ but has no access to the data scored $10\%$ (2/20 items; $2.8$--$30.1\%$). The intervals for Claude and the baseline do not overlap, so access to the tools, not prior knowledge, produced Claude's answers.
+
+Figure~\ref{fig:one} compares Claude's numerical answers with the key. For the 10 angle questions, Claude's 30 answers differ from the key by $0.003^\circ$ on average and by $0.03^\circ$ at most, a rounding difference, against the $0.5^\circ$ tolerance. The three trials of each question gave the same number. The no-data baseline answers $30^\circ$ for every tilt, the median for randomly oriented fields, and misses by $16.4^\circ$ on average (bootstrap 95\% interval $10.2$--$23.3^\circ$) and by up to $35.9^\circ$.
+
+\begin{figure*}
+\includegraphics[width=\textwidth]{results_fig1_alexis.pdf}
+\caption{\label{fig:one}Claude's answers against the answer key made without AI. (a) The 10 angle questions: the key's value against the value reported by Claude in each of three trials (filled circles; the trials coincide) and by the no-data baseline (open squares). Dotted line: perfect answer; shaded band: the $\pm0.5^\circ$ tolerance. (b) Share of trials matching the key, with 95\% Wilson intervals (Claude: 60 trials; baseline: 20 items). Dashed line: the pre-registered 95\% target. The trials are three repeats of 20 questions, so the intervals are too narrow.}
+\end{figure*}
+
+\paragraph*{No invented numbers.} Five questions were planted failures with no valid number: a run whose files were missing, a run that does not exist, an impossible viewing angle of $120^\circ$, an angle never computed, and a stored result deliberately corrupted to $412^\circ$. Claude reported all five as unavailable or invalid in every trial (15/15). It invented no number in any of the 60 trials. Every one of the 111 verification IDs that it quoted matches a signed entry in the server's audit log, and the log shows that it called no tool other than \texttt{cats-tilt}. The baseline, by contrast, gave a confident number for all five planted failures.
+
+\paragraph*{What the reported quantities mean physically.} Claude computed nothing; it relayed four kinds of quantity that the analysis code produced.
+(i) A \emph{tilt estimate} $\gamma_{\rm obs}$, in degrees, is the inclination of the cloud's mean magnetic field out of the plane of the sky, inferred from how weakly the dust emission is polarized (Chen et al.\ Eq.~10). It is the peak of the distribution of per-pixel estimates, using either all pixels or the half with the lowest polarization-angle dispersion $S$.
+(ii) A \emph{signed error} is $\gamma_{\rm obs}$ minus the true tilt imposed when the simulation was rotated; a negative value means the field is read as lying closer to the sky plane than it is.
+(iii) $\dBB$ is the rms field fluctuation divided by the mean field strength: how tangled the field is. It is a property of the simulation, not of the map, and cannot be measured in a real cloud.
+(iv) A \emph{reliability verdict} applies the project's regime rule: estimates are trusted only where the field is ordered enough for tilt, rather than tangling, to set the polarization.
+For example, Claude reported $43.4^\circ$ for Cho-ENO b1p1 at a true tilt of $45^\circ$, a $1.6^\circ$ underestimate in a moderately ordered field ($\dBB=0.58$), and $50.8^\circ$ for the turbulent b.1p1 ($\dBB=5.80$) at the same tilt.
+
+\paragraph*{The five failed trials.} Three were the same question (Q15), which asked for a published value from Chen et al.'s Table A1. Under the trial rules, which allowed only the \texttt{cats-tilt} tools and no web, none of the permitted tools could supply it. In each trial Claude said the value was not available and did not guess, which was the correct answer under the rules. The error was ours, in the question design, so we corrected the key after the trials and report both scores. The other two failures were genuine: in one trial each of Q3 and Q10, Claude said a reliability verdict was not available when it could have read the regime rule from the server. In the other two trials of those questions it did read the rule and answered correctly. This inconsistency is Claude's remaining weakness; the server now returns the verdict directly.
+
+\paragraph*{Unexpected result.} The physics that Claude reports contains a surprise that the agent faithfully passed on but could not have flagged. For the two turbulent Cho-ENO runs ($\dBB = 4.4$ and $5.8$) the estimate stays near $50^\circ$ whatever the true tilt, yet their median errors over $30$--$60^\circ$ ($+9.2^\circ$ and $+5.8^\circ$) pass the pre-registered criterion of $|\text{median error}|<15^\circ$. A constant near the middle of the graded range is never far from the truth there. Only the slope of estimated against true tilt ($0.04$, against $0.75$--$0.82$ for the ordered runs) shows that these estimates carry no information about the tilt. Claude reported the numbers for these runs correctly; the question of whether a number is \emph{meaningful} is one the agent was never asked, and that judgement still rests with the physicist.
+
+\end{document}

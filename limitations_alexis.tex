@@ -1,0 +1,29 @@
+\documentclass[reprint,aps,pra,amsmath,amssymb,superscriptaddress,nofootinbib]{revtex4-2}
+
+\newcommand{\dBB}{\delta B/B_0}
+
+\begin{document}
+
+\title{Limitations (draft)}
+\author{Bianca Alexis}
+\affiliation{PHYS 7440: AI in Physics Research, Homework 12}
+\date{}
+
+\maketitle
+
+\section*{Limitations}
+
+\paragraph*{1. The estimator carries no information in turbulent fields.} When the field is tangled ($\dBB \gtrsim 2$), emission from different depths along each line of sight partly cancels, and this cancellation, not the tilt, sets the polarization fraction. In all four turbulent archive runs the estimate stays near $50^\circ$ at every true tilt: the fitted slope of estimated against true tilt is $0.04$ for both turbulent Cho-ENO runs and $-0.09$ to $0.06$ for AREPO B10 and B1, against $0.75$--$0.82$ for the moderately ordered Cho-ENO runs. Because such a constant is never far from the truth between $30^\circ$ and $60^\circ$, these runs pass a median-error test alone; only the slope test, added after the proposal, catches them. The uncertainty the code reports is also too small: it contains the true tilt for only $50\%$, $41\%$ and $20\%$ of the estimates for our Athena++ runs S1, S2 and S4. Overcoming this needs an observable signature of the regime, since $\dBB$ cannot be measured in a real cloud. A controlled series of simulations that varies only the field strength would let us test whether the spread of the angle dispersion $S$ or of $p$ across a map separates the regimes.
+
+\paragraph*{2. Very ordered fields are read too low.} The method fixes the grain constant $p_0$ from the most strongly polarized pixel, assuming its field lies in the sky plane. In a very ordered field no line of sight does. In AREPO B100 at $t=0$ ($\dBB=0.13$) the inferred $p_0$ falls from $0.131$ at a true tilt of $30^\circ$ to $0.097$ at $45^\circ$ and $0.062$ at $60^\circ$, against the true $0.15$, and the error grows from $-5.9^\circ$ to $-14.8^\circ$ and $-17.8^\circ$. Given the true $p_0$, the same code returns $30.7^\circ$, $45.0^\circ$ and $60.5^\circ$, so the calibration accounts for essentially all of the error. Overcoming this needs an independent estimate of $p_0$, for example from grain-alignment physics or from a cloud whose orientation is known.
+
+\paragraph*{3. Idealized maps and few runs near the boundaries.} Our maps have no noise, no telescope beam and uniform grain alignment, all of which favour the method; the planned test with density-dependent alignment was not done. Sasaoka et al.\ \cite{sasaoka2022}, discussed in our reading group, have the same weakness: their gravitational-wave localization is tested only on simulated signals in Gaussian noise, never on real detector data. Like theirs, our accuracy is an upper bound for real observations. The edges of the working window also rest on few runs: only Athena++ S1 lies between $\dBB = 0.13$ and $0.51$, and only S2 ($0.74$--$0.86$) between $0.65$ and $2.3$. The AREPO comparison cannot separate self-gravity from time evolution. Overcoming this needs synthetic maps with noise, beam smoothing and variable alignment, and gravity comparisons at matched times.
+
+\paragraph*{4. The AI evaluation is small and not fully independent.} Twenty questions is a small sample, and the 60 trials are not independent: questions in a trial shared one chat, and each question was repeated. The Wilson intervals are therefore too narrow. Web search could not be switched off in the Claude Desktop version used, so we relied on instructions and watched every chat. One design choice did hold up: we scored Claude against a key made by the analysis code without AI. Dai et al.\ \cite{dai2025}, also from our reading group, let the same model that writes the answers grade them, with no human check, which makes errors harder to see. Overcoming our limits needs more questions, one question per fresh chat, and an interface in which web access can be disabled and logged.
+
+\begin{thebibliography}{2}
+\bibitem{sasaoka2022} S.~Sasaoka, H.~Takahashi, Y.~Hou, and K.~Somiya, Phys.\ Rev.\ D \textbf{105}, 103030 (2022), arXiv:2202.12784.
+\bibitem{dai2025} Q.~Dai, R.~Ischebeck, M.~Sapinski, and A.~Grycner, Application of large language models for the extraction of information from particle accelerator technical documentation, arXiv:2509.02227 (2025).
+\end{thebibliography}
+
+\end{document}
