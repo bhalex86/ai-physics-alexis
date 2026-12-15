@@ -1,0 +1,43 @@
+Reading 13 snapshot(s)...
+  [main] fil.out2.00008.athdf: t=0.4001 Ms=5.911 MA=13.22
+  [main] fil.out2.00009.athdf: t=0.45 Ms=5.787 MA=12.94
+  [main] fil.out2.00010.athdf: t=0.5002 Ms=5.82 MA=13.01
+  [main] fil.out2.00011.athdf: t=0.5501 Ms=6.174 MA=13.81
+  [main] fil.out2.00012.athdf: t=0.6001 Ms=5.923 MA=13.24
+  [main] fil.out2.00013.athdf: t=0.6502 Ms=6.165 MA=13.78
+  [main] fil.out2.00014.athdf: t=0.7001 Ms=5.722 MA=12.79
+  [main] fil.out2.00015.athdf: t=0.7501 Ms=5.941 MA=13.28
+  [main] fil.out2.00016.athdf: t=0.8 Ms=5.651 MA=12.64
+  [main] fil.out2.00017.athdf: t=0.8501 Ms=5.903 MA=13.2
+  [main] fil.out2.00018.athdf: t=0.9 Ms=5.736 MA=12.83
+  [main] fil.out2.00019.athdf: t=0.9501 Ms=5.818 MA=13.01
+  [main] fil.out2.00020.athdf: t=1 Ms=5.879 MA=13.15
+
+========== ATHENA++ VALIDATION ==========
+Profile: no_width_requirement
+PASS           complete_3D_64_cube: Observed array shape(s) (z,y,x)=[(64, 64, 64)]; expected (64,64,64).
+PASS           finite_values: Density, velocity, and Bcc finite in all 13 snapshot(s).
+PASS           positive_density: Minimum density over all snapshots=0.00327301.
+PASS           nonzero_magnetic_field: B_rms=1.79823.
+INFORMATIONAL  sonic_mach_target: Measured sonic_mach=5.8793 (snapshot std 0.155, n=13, ~4.5 independent). No target given (use --target-ms / --target-ma).
+INFORMATIONAL  alfven_mach_target_mean_field: Measured alfven_mach_mean_field=13.147 (snapshot std 0.347, n=13, ~4.5 independent). No target given (use --target-ms / --target-ma).
+PASS           turbulent_field_ratio_dB_over_B0: Measured dB/B0 = rms|B-<B>|/|<B>| = 3.894 +/- 0.15 (std. error) (snapshot std 0.319, n=13, ~4.5 independent); dB_rms=1.741, |<B>|=0.4472. Target=3.894 +/- 25% (or within 2 std. errors).
+INFORMATIONAL  mach_number_definitions: Targets use the volume-weighted 3-D Mach number. For comparison with observed linewidths (emission ~ mass weighted, 1-D): mass-weighted 3-D Ms=5.64, 1-D Ms=3.39, sigma_1D=3.39 cs. Plasma beta of the mean field=10.
+PASS           mass_conservation: Relative max mass drift=0; threshold=0.001.
+PASS           timestep_health: min dt / median dt = 2.92e-01 over the whole run (limit 1e-2).
+PASS           statistically_steady_state: Window t=0.4-1: starts after 2.35 and spans 3.53 turnover times (t_turn = L/v_rms = 0.17); each must be >= 2. v_rms fluctuates by 2.2% (1 sigma) in the window; uncertainty of time averages ~1.0% (~4.5 independent samples).
+PASS           density_floor_activity: Max volume fraction at the density floor (0.0001) = 0.00e+00; limit 1e-3. Cells on the floor are artificial, not resolved voids.
+PASS           density_pdf_width: sigma_s = std(ln rho) = 1.253; theory 1.226 (magnetic) to 1.256 (hydro) for b=0.33, Ms=5.88; accepted 0.7x low to 1.3x high.
+INFORMATIONAL  velocity_spectrum_slope: E_v(k) ~ k^-1.97 over k=3-6; N=64 is too small for an inertial range, not gated.
+PASS           velocity_spectrum_gridscale_pileup: E_v(k_Nyquist)/E_v(peak) = 1.65e-04; limit 1e-2. Energy piling up at the grid scale indicates numerical noise or instability.
+INFORMATIONAL  sonic_scale_resolution: Sonic scale l_s ~ l_drive/Ms^2 ~ 1.2 cells. A 2nd-order code dissipates over ~10-30 cells, so structure at or below the sonic scale (including filament widths, which theory ties to l_s) is set by the grid, not by physics, at this resolution.
+PASS           constrained_transport_divergence: max|divB|*dx/B_rms from face fields = 4.575e-14 over 13 snapshot(s); threshold=1.0e-10.
+PASS           mean_field_conservation: max |<B> - B0|/|B0| = 2.67e-10 (B0=[0.4472135954999579, 0.0, 0.0]); threshold=1e-05 (single-precision output).
+PASS           polarization_analytic_recovery: x/y/z lines of sight. Uniform: max angle error=2.544e-14 deg, max p error=4.163e-17; LOS cancellation max p=1.795e-18; sky-plane angle error=2.544e-14 deg.
+NOT REQUIRED   filament_width_resolvability: Intentionally excluded by this validation profile.
+INFORMATIONAL  filament_morphology_proxy: Density contrast and projected connected-component proxy are reported for context only.
+NOT VERIFIED   athena_regression_suite: Rerun with --run-regression to execute selected Athena++ regression tests (in a temporary copy of the repository).
+NOT REQUESTED  resolution_statistical_convergence: Single-resolution validation (64^3 only). Results show the run is numerically healthy, not that the statistics are converged with resolution. Optional: --resolution N=PATH_OR_GLOB for 3+ resolutions.
+-----------------------------------------
+OVERALL: NOT VERIFIED
+Report: /home/u2/bianca/sims/cubes_64/S4_64/validation_report.json

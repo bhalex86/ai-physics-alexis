@@ -1,0 +1,7 @@
+# large simulation outputs: keep out of git (see data/README.md)
+*.athdf
+*.athdf.xdmf
+*.h5
+*.hdf5
+.DS_Store
+__pycache__/

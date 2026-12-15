@@ -1,0 +1,1940 @@
+{
+  "scope": "Athena++ MHD simulation validation",
+  "profile": "no_width_requirement",
+  "snapshots": [
+    "/home/u2/bianca/sims/cubes_64/S2_64/fil.out2.00008.athdf",
+    "/home/u2/bianca/sims/cubes_64/S2_64/fil.out2.00009.athdf",
+    "/home/u2/bianca/sims/cubes_64/S2_64/fil.out2.00010.athdf",
+    "/home/u2/bianca/sims/cubes_64/S2_64/fil.out2.00011.athdf",
+    "/home/u2/bianca/sims/cubes_64/S2_64/fil.out2.00012.athdf",
+    "/home/u2/bianca/sims/cubes_64/S2_64/fil.out2.00013.athdf",
+    "/home/u2/bianca/sims/cubes_64/S2_64/fil.out2.00014.athdf",
+    "/home/u2/bianca/sims/cubes_64/S2_64/fil.out2.00015.athdf",
+    "/home/u2/bianca/sims/cubes_64/S2_64/fil.out2.00016.athdf",
+    "/home/u2/bianca/sims/cubes_64/S2_64/fil.out2.00017.athdf",
+    "/home/u2/bianca/sims/cubes_64/S2_64/fil.out2.00018.athdf",
+    "/home/u2/bianca/sims/cubes_64/S2_64/fil.out2.00019.athdf",
+    "/home/u2/bianca/sims/cubes_64/S2_64/fil.out2.00020.athdf"
+  ],
+  "history_file": "/home/u2/bianca/sims/cubes_64/S2_64/fil.hst",
+  "checks": {
+    "complete_3D_64_cube": {
+      "status": "PASS",
+      "detail": "Observed array shape(s) (z,y,x)=[(64, 64, 64)]; expected (64,64,64)."
+    },
+    "finite_values": {
+      "status": "PASS",
+      "detail": "Density, velocity, and Bcc finite in all 13 snapshot(s)."
+    },
+    "positive_density": {
+      "status": "PASS",
+      "detail": "Minimum density over all snapshots=0.000373653."
+    },
+    "nonzero_magnetic_field": {
+      "status": "PASS",
+      "detail": "B_rms=5.8365."
+    },
+    "sonic_mach_target": {
+      "status": "INFORMATIONAL",
+      "detail": "Measured sonic_mach=5.9633 (snapshot std 0.256, n=13, ~4.6 independent). No target given (use --target-ms / --target-ma)."
+    },
+    "alfven_mach_target_mean_field": {
+      "status": "INFORMATIONAL",
+      "detail": "Measured alfven_mach_mean_field=1.3334 (snapshot std 0.0572, n=13, ~4.6 independent). No target given (use --target-ms / --target-ma)."
+    },
+    "turbulent_field_ratio_dB_over_B0": {
+      "status": "PASS",
+      "detail": "Measured dB/B0 = rms|B-<B>|/|<B>| = 0.838 +/- 0.02 (std. error) (snapshot std 0.0429, n=13, ~4.6 independent); dB_rms=3.748, |<B>|=4.472. Target=0.838 +/- 25% (or within 2 std. errors)."
+    },
+    "mach_number_definitions": {
+      "status": "INFORMATIONAL",
+      "detail": "Targets use the volume-weighted 3-D Mach number. For comparison with observed linewidths (emission ~ mass weighted, 1-D): mass-weighted 3-D Ms=5.47, 1-D Ms=3.44, sigma_1D=3.44 cs. Plasma beta of the mean field=0.1."
+    },
+    "mass_conservation": {
+      "status": "PASS",
+      "detail": "Relative max mass drift=0; threshold=0.001."
+    },
+    "timestep_health": {
+      "status": "PASS",
+      "detail": "min dt / median dt = 1.23e-01 over the whole run (limit 1e-2)."
+    },
+    "statistically_steady_state": {
+      "status": "PASS",
+      "detail": "Window t=0.4-1: starts after 2.39 and spans 3.58 turnover times (t_turn = L/v_rms = 0.168); each must be >= 2. v_rms fluctuates by 5.3% (1 sigma) in the window; uncertainty of time averages ~2.5% (~4.6 independent samples)."
+    },
+    "density_floor_activity": {
+      "status": "PASS",
+      "detail": "Max volume fraction at the density floor (0.0001) = 0.00e+00; limit 1e-3. Cells on the floor are artificial, not resolved voids."
+    },
+    "density_pdf_width": {
+      "status": "PASS",
+      "detail": "sigma_s = std(ln rho) = 1.109; theory 0.554 (magnetic) to 1.265 (hydro) for b=0.33, Ms=5.96; accepted 0.7x low to 1.3x high."
+    },
+    "velocity_spectrum_slope": {
+      "status": "INFORMATIONAL",
+      "detail": "E_v(k) ~ k^-1.53 over k=3-6; N=64 is too small for an inertial range, not gated."
+    },
+    "velocity_spectrum_gridscale_pileup": {
+      "status": "PASS",
+      "detail": "E_v(k_Nyquist)/E_v(peak) = 5.48e-04; limit 1e-2. Energy piling up at the grid scale indicates numerical noise or instability."
+    },
+    "sonic_scale_resolution": {
+      "status": "INFORMATIONAL",
+      "detail": "Sonic scale l_s ~ l_drive/Ms^2 ~ 1.2 cells. A 2nd-order code dissipates over ~10-30 cells, so structure at or below the sonic scale (including filament widths, which theory ties to l_s) is set by the grid, not by physics, at this resolution."
+    },
+    "constrained_transport_divergence": {
+      "status": "PASS",
+      "detail": "max|divB|*dx/B_rms from face fields = 7.568e-14 over 13 snapshot(s); threshold=1.0e-10."
+    },
+    "mean_field_conservation": {
+      "status": "PASS",
+      "detail": "max |<B> - B0|/|B0| = 1.21e-10 (B0=[4.47213595499958, 0.0, 0.0]); threshold=1e-05 (single-precision output)."
+    },
+    "polarization_analytic_recovery": {
+      "status": "PASS",
+      "detail": "x/y/z lines of sight. Uniform: max angle error=2.544e-14 deg, max p error=4.163e-17; LOS cancellation max p=1.795e-18; sky-plane angle error=2.544e-14 deg."
+    },
+    "filament_width_resolvability": {
+      "status": "NOT REQUIRED",
+      "detail": "Intentionally excluded by this validation profile."
+    },
+    "filament_morphology_proxy": {
+      "status": "INFORMATIONAL",
+      "detail": "Density contrast and projected connected-component proxy are reported for context only."
+    },
+    "athena_regression_suite": {
+      "status": "NOT VERIFIED",
+      "detail": "Rerun with --run-regression to execute selected Athena++ regression tests (in a temporary copy of the repository)."
+    },
+    "resolution_statistical_convergence": {
+      "status": "NOT REQUESTED",
+      "detail": "Single-resolution validation (64^3 only). Results show the run is numerically healthy, not that the statistics are converged with resolution. Optional: --resolution N=PATH_OR_GLOB for 3+ resolutions."
+    }
+  },
+  "limitations": [
+    "This report is not proof of physical realism or observational agreement.",
+    "Filament connected-component statistics are morphology proxies, not a validated filament finder.",
+    "Turbulence spectra must be interpreted against the intended forcing and inertial range.",
+    "Convergence requires comparable physical times and matched physical parameters.",
+    "No resolution study was supplied: statistics are not shown to be resolution-converged."
+  ],
+  "snapshot_diagnostics_time_averaged": {
+    "n_snapshots": 13,
+    "grid_shape_zyx": [
+      64,
+      64,
+      64
+    ],
+    "cell_size": 0.015625,
+    "time": 0.700030668423726,
+    "time_std": 0.19472521568179624,
+    "mean_density": 1.000000368186122,
+    "mean_density_std": 1.4317710335164798e-08,
+    "min_density": 0.0003736527869477868,
+    "min_density_std": 0.004915067272449521,
+    "max_density": 78.43946838378906,
+    "max_density_std": 13.387945085661627,
+    "density_contrast_max_over_mean": 45.172822302457234,
+    "density_contrast_max_over_mean_std": 13.3879400836735,
+    "log_density_std": 1.1085762322277153,
+    "log_density_std_std": 0.054370866859137536,
+    "velocity_rms_turbulent": 5.96325454478309,
+    "velocity_rms_turbulent_std": 0.2559971218080855,
+    "velocity_rms_mass_weighted": 5.470115023978848,
+    "velocity_rms_mass_weighted_std": 0.3308482736051221,
+    "velocity_dispersion_1D": 3.4428866166767755,
+    "velocity_dispersion_1D_std": 0.14780000718766764,
+    "magnetic_rms_cell_centered": 5.836499920270056,
+    "magnetic_rms_cell_centered_std": 0.12168133817499042,
+    "mean_field_strength": 4.4721359551170865,
+    "mean_field_strength_std": 2.427294039106171e-10,
+    "sonic_mach": 5.96325454478309,
+    "sonic_mach_std": 0.2559971218080855,
+    "sonic_mach_mass_weighted": 5.470115023978848,
+    "sonic_mach_mass_weighted_std": 0.3308482736051221,
+    "sonic_mach_1D": 3.4428866166767755,
+    "sonic_mach_1D_std": 0.14780000718766764,
+    "alfven_mach_mean_field": 1.3334244981812586,
+    "alfven_mach_mean_field_std": 0.05724270246316345,
+    "alfven_mach_rms_field": 1.022637153161241,
+    "alfven_mach_rms_field_std": 0.05960650837737348,
+    "sonic_scale_cells": 1.1998363614693628,
+    "sonic_scale_cells_std": 0.10195232693097822,
+    "turbulent_field_rms": 3.747591043622246,
+    "turbulent_field_rms_std": 0.19180743838298878,
+    "dB_over_B0": 0.8379868325193557,
+    "dB_over_B0_std": 0.0428894470899138,
+    "density_floor_volume_fraction": 0.0,
+    "density_floor_volume_fraction_std": 0.0,
+    "velocity_spectrum_slope": -1.5275017747717188,
+    "velocity_spectrum_slope_std": 0.1678318827363629,
+    "velocity_spectrum_gridscale_pileup": 0.000567072367181342,
+    "velocity_spectrum_gridscale_pileup_std": 0.000169394905476353,
+    "plasma_beta_mean_field": 0.10000003681335713,
+    "plasma_beta_mean_field_std": 1.4359584082919136e-09,
+    "plasma_beta_volume_median_local": 0.0337794212467937,
+    "plasma_beta_volume_median_local_std": 0.0038182689939976104,
+    "cell_centered_divB_rms": 11.80390065180954,
+    "cell_centered_divB_rms_std": 0.6387539138036307,
+    "cell_centered_divB_normalized_dx_over_Brms": 0.03159812138236888,
+    "cell_centered_divB_normalized_dx_over_Brms_std": 0.0015014715414665635,
+    "exact_divB_max_normalized": 7.568151501997221e-14,
+    "exact_divB_max_normalized_std": 4.873534218595653e-15,
+    "polarization_fraction_median": 0.05659667335493487,
+    "polarization_fraction_median_std": 0.004377142661327393,
+    "polarization_angle_dispersion_rad": 0.3022396920374035,
+    "polarization_angle_dispersion_rad_std": 0.07287639922437789,
+    "density_power_spectrum_slope_proxy": -2.3344794452129065,
+    "density_power_spectrum_slope_proxy_std": 0.2200355871535142,
+    "magnetic_power_spectrum_slope_proxy": -3.4266412185440305,
+    "magnetic_power_spectrum_slope_proxy_std": 0.1804790356965496,
+    "filament_width_median_equivalent_diameter_pixels_proxy": 3.478659325252551,
+    "filament_width_median_equivalent_diameter_pixels_proxy_std": 1.5111631944636132,
+    "filament_width_median_equivalent_diameter_physical_proxy": 0.05435405195707111,
+    "filament_width_median_equivalent_diameter_physical_proxy_std": 0.023611924913493957,
+    "turnover_time": 0.16769366333269184,
+    "n_effective": 4.577940251007677,
+    "finite_values": true,
+    "positive_density_everywhere": true,
+    "density_power_spectrum_k": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0,
+      10.0,
+      11.0,
+      12.0,
+      13.0,
+      14.0,
+      15.0,
+      16.0,
+      17.0,
+      18.0,
+      19.0,
+      20.0,
+      21.0,
+      22.0,
+      23.0,
+      24.0,
+      25.0,
+      26.0,
+      27.0,
+      28.0,
+      29.0,
+      30.0,
+      31.0,
+      32.0
+    ],
+    "density_power_spectrum_P": [
+      642331790.4731096,
+      299537704.47935176,
+      134285279.03954163,
+      77669032.71794449,
+      43487889.30673291,
+      27038535.86510051,
+      18029874.71814794,
+      12538923.11210565,
+      8479368.798993124,
+      5926389.467893874,
+      4230441.332028076,
+      3051601.007711863,
+      2159622.7613560203,
+      1567233.2521949227,
+      1169143.048942451,
+      858094.7374240159,
+      627164.5800745067,
+      453135.5070381904,
+      340034.08919075935,
+      253075.96783124754,
+      189184.72469767436,
+      141812.18096756726,
+      107239.2035917211,
+      82036.51714039432,
+      62712.361160543114,
+      48596.61810514605,
+      37921.46065666769,
+      30031.32856234485,
+      24046.512189091587,
+      19835.60397454213,
+      16542.95589576235,
+      13925.324925301229
+    ],
+    "magnetic_fluctuation_power_spectrum_k": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0,
+      10.0,
+      11.0,
+      12.0,
+      13.0,
+      14.0,
+      15.0,
+      16.0,
+      17.0,
+      18.0,
+      19.0,
+      20.0,
+      21.0,
+      22.0,
+      23.0,
+      24.0,
+      25.0,
+      26.0,
+      27.0,
+      28.0,
+      29.0,
+      30.0,
+      31.0,
+      32.0
+    ],
+    "magnetic_fluctuation_power_spectrum_P": [
+      17071460883.552824,
+      3421340843.4018717,
+      1025434094.6744014,
+      424913308.2115542,
+      190604865.4726845,
+      95029483.15589064,
+      52035220.2417158,
+      31203222.152119063,
+      18309249.57553796,
+      11452033.7142958,
+      7456030.267103274,
+      4855412.847079253,
+      3284063.244956185,
+      2238461.871116332,
+      1571487.7959727438,
+      1112504.3795469613,
+      795510.7644254131,
+      575172.7409681751,
+      424358.5714908263,
+      319724.80068654416,
+      242060.0412477236,
+      187473.84362391787,
+      145941.02688356276,
+      115899.11621078555,
+      93697.37980267535,
+      76036.1424692833,
+      62659.746104887934,
+      51953.54841786941,
+      45043.955279067275,
+      38881.49591864661,
+      34011.60822745262,
+      28825.93112232437
+    ],
+    "velocity_energy_spectrum_k": [
+      1.0,
+      2.0,
+      3.0,
+      4.0,
+      5.0,
+      6.0,
+      7.0,
+      8.0,
+      9.0,
+      10.0,
+      11.0,
+      12.0,
+      13.0,
+      14.0,
+      15.0,
+      16.0,
+      17.0,
+      18.0,
+      19.0,
+      20.0,
+      21.0,
+      22.0,
+      23.0,
+      24.0,
+      25.0,
+      26.0,
+      27.0,
+      28.0,
+      29.0,
+      30.0,
+      31.0,
+      32.0
+    ],
+    "velocity_energy_spectrum_E": [
+      1043407361765.9315,
+      583536212435.9642,
+      212465044741.70984,
+      173081448301.1179,
+      115982261998.14778,
+      72422367798.14963,
+      52561120191.42548,
+      39076845564.359985,
+      33916096520.92844,
+      23163940678.47781,
+      17472701496.12159,
+      14352921630.824444,
+      11795751819.190855,
+      9282706511.746225,
+      6953103599.987227,
+      6344832632.057131,
+      5168111610.848253,
+      4220518828.051532,
+      3329311744.015909,
+      2918024633.373045,
+      2506486728.6801133,
+      2022595840.7477472,
+      1718056697.3100505,
+      1473122230.7580924,
+      1320418585.729237,
+      1128856409.978193,
+      972592024.1606636,
+      873079273.8105476,
+      785801362.5761539,
+      713736595.1071473,
+      665217466.4489449,
+      571341768.251266
+    ],
+    "spectral_fit_range_k": [
+      3,
+      6
+    ],
+    "mean_magnetic_field_vectors": [
+      [
+        4.472135955336328,
+        -6.351091874634562e-11,
+        2.936258007568693e-11
+      ],
+      [
+        4.472135955316025,
+        1.0582687504090416e-10,
+        4.113149057460852e-12
+      ],
+      [
+        4.472135955076437,
+        -1.2346679234553903e-11,
+        -6.893261829399311e-11
+      ],
+      [
+        4.472135955118529,
+        -9.982573795364047e-12,
+        -5.6576909823746746e-11
+      ],
+      [
+        4.47213595510613,
+        7.377523592033697e-11,
+        -1.1886116396686575e-10
+      ],
+      [
+        4.472135955298164,
+        8.449038690905297e-11,
+        -7.598693896326836e-11
+      ],
+      [
+        4.4721359552961335,
+        1.240416172554326e-10,
+        -1.7972462060256156e-10
+      ],
+      [
+        4.472135954872796,
+        -8.445524618191924e-11,
+        1.9777422755051788e-11
+      ],
+      [
+        4.472135954998658,
+        9.567295740364745e-11,
+        6.316690226437771e-11
+      ],
+      [
+        4.472135955464138,
+        9.576175269421228e-11,
+        -1.531334989368638e-10
+      ],
+      [
+        4.472135954524348,
+        1.478263622622933e-10,
+        -2.165923759789301e-10
+      ],
+      [
+        4.472135955063971,
+        -1.714989261714095e-12,
+        -1.3852915342615901e-10
+      ],
+      [
+        4.472135955050468,
+        2.760879025398566e-11,
+        1.0819791763927444e-10
+      ]
+    ],
+    "times": [
+      0.4000020921230316,
+      0.4500278830528259,
+      0.5000573992729187,
+      0.5500426888465881,
+      0.6000379920005798,
+      0.6500028967857361,
+      0.7000074982643127,
+      0.7500230073928833,
+      0.8000438213348389,
+      0.8500363230705261,
+      0.9000674486160278,
+      0.950049638748169,
+      1.0
+    ]
+  },
+  "snapshot_diagnostics_per_snapshot": [
+    {
+      "grid_shape_zyx": [
+        64,
+        64,
+        64
+      ],
+      "cell_size": 0.015625,
+      "finite_values": true,
+      "positive_density_everywhere": true,
+      "mean_density": 1.0000003359674832,
+      "min_density": 0.001805861946195364,
+      "max_density": 33.82998275756836,
+      "density_floor_volume_fraction": 0.0,
+      "density_contrast_max_over_mean": 33.82997139179802,
+      "log_density_std": 1.1399922401837939,
+      "velocity_rms_turbulent": 6.286812633806893,
+      "velocity_rms_mass_weighted": 6.094391811032397,
+      "velocity_dispersion_1D": 3.62969296647315,
+      "mean_velocity_vector": [
+        -0.09389288131157816,
+        0.17874178121332465,
+        -0.14213678791264414
+      ],
+      "magnetic_rms_cell_centered": 5.557812785034333,
+      "mean_magnetic_field_vector": [
+        4.472135955336328,
+        -6.351091874634562e-11,
+        2.936258007568693e-11
+      ],
+      "mean_field_strength": 4.472135955336328,
+      "sonic_mach": 6.286812633806893,
+      "sonic_mach_mass_weighted": 6.094391811032397,
+      "sonic_mach_1D": 3.62969296647315,
+      "alfven_mach_mean_field": 1.40577427714098,
+      "alfven_mach_rms_field": 1.131166869603413,
+      "turbulent_field_rms": 3.2998913543447332,
+      "dB_over_B0": 0.7378781386123052,
+      "plasma_beta_mean_field": 0.10000003358168845,
+      "plasma_beta_volume_median_local": 0.04169456316398623,
+      "sonic_scale_cells": 1.0795125122216291,
+      "cell_centered_divB_rms": 11.383551511095488,
+      "cell_centered_divB_normalized_dx_over_Brms": 0.03200323566850197,
+      "exact_divB_max_normalized": 7.067472786598261e-14,
+      "polarization_p0": 0.1,
+      "polarization_fraction_median": 0.05881444984015049,
+      "polarization_angle_dispersion_rad": 0.24853666022590387,
+      "spectral_fit_range_k": [
+        3,
+        6
+      ],
+      "density_power_spectrum_slope_proxy": -2.526198267807572,
+      "magnetic_power_spectrum_slope_proxy": -3.3276283689870443,
+      "velocity_spectrum_slope": -1.5048204736152861,
+      "velocity_spectrum_gridscale_pileup": 0.00048010816528321033,
+      "filament_width_median_equivalent_diameter_pixels_proxy": 1.9544100476116797,
+      "filament_width_median_equivalent_diameter_physical_proxy": 0.030537656993932495,
+      "filament_morphology_proxy": {
+        "threshold_column_density_p90": 110.20990274113464,
+        "connected_component_count_periodic": 7,
+        "component_equivalent_diameters_pixels": [
+          1.1283791670955126,
+          1.5957691216057308,
+          11.617374563210365,
+          18.677998695187732,
+          5.4115163798060095,
+          1.1283791670955126,
+          1.9544100476116797
+        ],
+        "status": "DIAGNOSTIC ONLY: not a validated filament-width measurement"
+      },
+      "time": 0.4000020921230316,
+      "file": "/home/u2/bianca/sims/cubes_64/S2_64/fil.out2.00008.athdf"
+    },
+    {
+      "grid_shape_zyx": [
+        64,
+        64,
+        64
+      ],
+      "cell_size": 0.015625,
+      "finite_values": true,
+      "positive_density_everywhere": true,
+      "mean_density": 1.0000003358878686,
+      "min_density": 0.007860231213271618,
+      "max_density": 52.88427734375,
+      "density_floor_volume_fraction": 0.0,
+      "density_contrast_max_over_mean": 52.88425958056877,
+      "log_density_std": 1.1240384430760781,
+      "velocity_rms_turbulent": 6.192190663380798,
+      "velocity_rms_mass_weighted": 5.927217733791766,
+      "velocity_dispersion_1D": 3.5750629463763914,
+      "mean_velocity_vector": [
+        0.06396658561681101,
+        0.08689347557265326,
+        -0.031193129046311587
+      ],
+      "magnetic_rms_cell_centered": 5.704108243330886,
+      "mean_magnetic_field_vector": [
+        4.472135955316025,
+        1.0582687504090416e-10,
+        4.113149057460852e-12
+      ],
+      "mean_field_strength": 4.472135955316025,
+      "sonic_mach": 6.192190663380798,
+      "sonic_mach_mass_weighted": 5.927217733791766,
+      "sonic_mach_1D": 3.5750629463763914,
+      "alfven_mach_mean_field": 1.38461615773575,
+      "alfven_mach_rms_field": 1.0855670052477253,
+      "turbulent_field_rms": 3.54074156763876,
+      "dB_over_B0": 0.791733883543921,
+      "plasma_beta_mean_field": 0.10000003357463498,
+      "plasma_beta_volume_median_local": 0.03804750524170317,
+      "sonic_scale_cells": 1.1127563326021817,
+      "cell_centered_divB_rms": 11.441179589951004,
+      "cell_centered_divB_normalized_dx_over_Brms": 0.03134029430489795,
+      "exact_divB_max_normalized": 6.821980816827645e-14,
+      "polarization_p0": 0.1,
+      "polarization_fraction_median": 0.059160850543529944,
+      "polarization_angle_dispersion_rad": 0.31031560092981086,
+      "spectral_fit_range_k": [
+        3,
+        6
+      ],
+      "density_power_spectrum_slope_proxy": -2.6082539371439863,
+      "magnetic_power_spectrum_slope_proxy": -3.5819112156625446,
+      "velocity_spectrum_slope": -1.3411658393510737,
+      "velocity_spectrum_gridscale_pileup": 0.00047641984845033056,
+      "filament_width_median_equivalent_diameter_pixels_proxy": 7.312732791431452,
+      "filament_width_median_equivalent_diameter_physical_proxy": 0.11426144986611644,
+      "filament_morphology_proxy": {
+        "threshold_column_density_p90": 101.09206095873047,
+        "connected_component_count_periodic": 9,
+        "component_equivalent_diameters_pixels": [
+          3.742410318509555,
+          2.763953195770684,
+          7.898654169668588,
+          6.955796338302048,
+          7.312732791431452,
+          1.1283791670955126,
+          13.493452297211721,
+          7.653039857325812,
+          9.706684619910241
+        ],
+        "status": "DIAGNOSTIC ONLY: not a validated filament-width measurement"
+      },
+      "time": 0.4500278830528259,
+      "file": "/home/u2/bianca/sims/cubes_64/S2_64/fil.out2.00009.athdf"
+    },
+    {
+      "grid_shape_zyx": [
+        64,
+        64,
+        64
+      ],
+      "cell_size": 0.015625,
+      "finite_values": true,
+      "positive_density_everywhere": true,
+      "mean_density": 1.0000003738328864,
+      "min_density": 0.011548323556780815,
+      "max_density": 41.35163497924805,
+      "density_floor_volume_fraction": 0.0,
+      "density_contrast_max_over_mean": 41.35161952065276,
+      "log_density_std": 1.0436440624489882,
+      "velocity_rms_turbulent": 6.262830350547658,
+      "velocity_rms_mass_weighted": 5.855056816020696,
+      "velocity_dispersion_1D": 3.615846788777649,
+      "mean_velocity_vector": [
+        0.251493458376794,
+        -0.04100541064218512,
+        -0.6075338740384437
+      ],
+      "magnetic_rms_cell_centered": 5.7960409163315765,
+      "mean_magnetic_field_vector": [
+        4.472135955076437,
+        -1.2346679234553903e-11,
+        -6.893261829399311e-11
+      ],
+      "mean_field_strength": 4.472135955076437,
+      "sonic_mach": 6.262830350547658,
+      "sonic_mach_mass_weighted": 5.855056816020696,
+      "sonic_mach_1D": 3.615846788777649,
+      "alfven_mach_mean_field": 1.4004117012731734,
+      "alfven_mach_rms_field": 1.0805361127673656,
+      "turbulent_field_rms": 3.6870164500721128,
+      "dB_over_B0": 0.8244419416379516,
+      "plasma_beta_mean_field": 0.10000003737985146,
+      "plasma_beta_volume_median_local": 0.0371415636426837,
+      "sonic_scale_cells": 1.0877959055637936,
+      "cell_centered_divB_rms": 11.584449321045108,
+      "cell_centered_divB_normalized_dx_over_Brms": 0.031229424231858694,
+      "exact_divB_max_normalized": 6.382396486587183e-14,
+      "polarization_p0": 0.1,
+      "polarization_fraction_median": 0.05528598083715704,
+      "polarization_angle_dispersion_rad": 0.3425907716050467,
+      "spectral_fit_range_k": [
+        3,
+        6
+      ],
+      "density_power_spectrum_slope_proxy": -2.064816493065898,
+      "magnetic_power_spectrum_slope_proxy": -3.48236077551676,
+      "velocity_spectrum_slope": -1.698644960940364,
+      "velocity_spectrum_gridscale_pileup": 0.00048761522530620826,
+      "filament_width_median_equivalent_diameter_pixels_proxy": 2.5231325220201604,
+      "filament_width_median_equivalent_diameter_physical_proxy": 0.039423945656565006,
+      "filament_morphology_proxy": {
+        "threshold_column_density_p90": 103.57034835943992,
+        "connected_component_count_periodic": 15,
+        "component_equivalent_diameters_pixels": [
+          5.170882945826411,
+          6.6755811781245455,
+          1.5957691216057308,
+          2.5231325220201604,
+          1.1283791670955126,
+          5.970821321441846,
+          5.641895835477563,
+          3.1915382432114616,
+          1.1283791670955126,
+          10.403141895720198,
+          1.1283791670955126,
+          15.756957549709801,
+          1.1283791670955126,
+          1.1283791670955126,
+          1.1283791670955126
+        ],
+        "status": "DIAGNOSTIC ONLY: not a validated filament-width measurement"
+      },
+      "time": 0.5000573992729187,
+      "file": "/home/u2/bianca/sims/cubes_64/S2_64/fil.out2.00010.athdf"
+    },
+    {
+      "grid_shape_zyx": [
+        64,
+        64,
+        64
+      ],
+      "cell_size": 0.015625,
+      "finite_values": true,
+      "positive_density_everywhere": true,
+      "mean_density": 1.0000003738440597,
+      "min_density": 0.017092997208237648,
+      "max_density": 45.52783203125,
+      "density_floor_volume_fraction": 0.0,
+      "density_contrast_max_over_mean": 45.52781501094681,
+      "log_density_std": 1.0566791680727143,
+      "velocity_rms_turbulent": 6.370144509908326,
+      "velocity_rms_mass_weighted": 5.739415778955987,
+      "velocity_dispersion_1D": 3.677804647572389,
+      "mean_velocity_vector": [
+        0.8962248387822104,
+        0.14532104969215712,
+        -0.5786149382679435
+      ],
+      "magnetic_rms_cell_centered": 5.780750836769458,
+      "mean_magnetic_field_vector": [
+        4.472135955118529,
+        -9.982573795364047e-12,
+        -5.6576909823746746e-11
+      ],
+      "mean_field_strength": 4.472135955118529,
+      "sonic_mach": 6.370144509908326,
+      "sonic_mach_mass_weighted": 5.739415778955987,
+      "sonic_mach_1D": 3.677804647572389,
+      "alfven_mach_mean_field": 1.4244078812804615,
+      "alfven_mach_rms_field": 1.1019581851046325,
+      "turbulent_field_rms": 3.662933283005148,
+      "dB_over_B0": 0.8190567817628134,
+      "plasma_beta_mean_field": 0.10000003737908639,
+      "plasma_beta_volume_median_local": 0.03356419915294716,
+      "sonic_scale_cells": 1.0514536807729844,
+      "cell_centered_divB_rms": 11.312206390016582,
+      "cell_centered_divB_normalized_dx_over_Brms": 0.03057617078386079,
+      "exact_divB_max_normalized": 6.591333077837508e-14,
+      "polarization_p0": 0.1,
+      "polarization_fraction_median": 0.05397883820401882,
+      "polarization_angle_dispersion_rad": 0.3588013181201833,
+      "spectral_fit_range_k": [
+        3,
+        6
+      ],
+      "density_power_spectrum_slope_proxy": -2.3656626531915177,
+      "magnetic_power_spectrum_slope_proxy": -3.47923903256851,
+      "velocity_spectrum_slope": -1.8357978916830813,
+      "velocity_spectrum_gridscale_pileup": 0.0003213451541432398,
+      "filament_width_median_equivalent_diameter_pixels_proxy": 2.763953195770684,
+      "filament_width_median_equivalent_diameter_physical_proxy": 0.04318676868391694,
+      "filament_morphology_proxy": {
+        "threshold_column_density_p90": 107.57178896604321,
+        "connected_component_count_periodic": 11,
+        "component_equivalent_diameters_pixels": [
+          7.136496464611085,
+          19.963065333312567,
+          2.256758334191025,
+          2.763953195770684,
+          2.256758334191025,
+          4.222008245644752,
+          1.5957691216057308,
+          4.51351666838205,
+          2.985410660720923,
+          1.9544100476116797,
+          1.1283791670955126
+        ],
+        "status": "DIAGNOSTIC ONLY: not a validated filament-width measurement"
+      },
+      "time": 0.5500426888465881,
+      "file": "/home/u2/bianca/sims/cubes_64/S2_64/fil.out2.00011.athdf"
+    },
+    {
+      "grid_shape_zyx": [
+        64,
+        64,
+        64
+      ],
+      "cell_size": 0.015625,
+      "finite_values": true,
+      "positive_density_everywhere": true,
+      "mean_density": 1.0000003738689962,
+      "min_density": 0.014149381779134274,
+      "max_density": 59.26516342163086,
+      "density_floor_volume_fraction": 0.0,
+      "density_contrast_max_over_mean": 59.265141264231985,
+      "log_density_std": 1.170392903676003,
+      "velocity_rms_turbulent": 6.1583058179420895,
+      "velocity_rms_mass_weighted": 5.496050562662049,
+      "velocity_dispersion_1D": 3.555499521740904,
+      "mean_velocity_vector": [
+        0.718839850705979,
+        0.5177498359067401,
+        0.04329807297722148
+      ],
+      "magnetic_rms_cell_centered": 5.8885533041455975,
+      "mean_magnetic_field_vector": [
+        4.47213595510613,
+        7.377523592033697e-11,
+        -1.1886116396686575e-10
+      ],
+      "mean_field_strength": 4.47213595510613,
+      "sonic_mach": 6.1583058179420895,
+      "sonic_mach_mass_weighted": 5.496050562662049,
+      "sonic_mach_1D": 3.555499521740904,
+      "alfven_mach_mean_field": 1.3770393008983655,
+      "alfven_mach_rms_field": 1.0458098366548336,
+      "turbulent_field_rms": 3.8308040950707754,
+      "dB_over_B0": 0.8565938364858734,
+      "plasma_beta_mean_field": 0.10000003738213455,
+      "plasma_beta_volume_median_local": 0.030990608137948145,
+      "sonic_scale_cells": 1.1250354597365742,
+      "cell_centered_divB_rms": 11.552562161113071,
+      "cell_centered_divB_normalized_dx_over_Brms": 0.030654181841287202,
+      "exact_divB_max_normalized": 6.31983338916806e-14,
+      "polarization_p0": 0.1,
+      "polarization_fraction_median": 0.05578793546694191,
+      "polarization_angle_dispersion_rad": 0.3011352986903919,
+      "spectral_fit_range_k": [
+        3,
+        6
+      ],
+      "density_power_spectrum_slope_proxy": -2.0335247881334175,
+      "magnetic_power_spectrum_slope_proxy": -3.5431921291583097,
+      "velocity_spectrum_slope": -1.6413855709724139,
+      "velocity_spectrum_gridscale_pileup": 0.0004359231362741094,
+      "filament_width_median_equivalent_diameter_pixels_proxy": 3.655329275407549,
+      "filament_width_median_equivalent_diameter_physical_proxy": 0.05711451992824295,
+      "filament_morphology_proxy": {
+        "threshold_column_density_p90": 120.10369179579939,
+        "connected_component_count_periodic": 12,
+        "component_equivalent_diameters_pixels": [
+          3.5682482323055424,
+          13.446189622059965,
+          14.755472278097805,
+          2.5231325220201604,
+          1.1283791670955126,
+          1.5957691216057308,
+          4.370193722368317,
+          3.742410318509555,
+          7.046725639945928,
+          3.9088200952233594,
+          1.1283791670955126,
+          1.1283791670955126
+        ],
+        "status": "DIAGNOSTIC ONLY: not a validated filament-width measurement"
+      },
+      "time": 0.6000379920005798,
+      "file": "/home/u2/bianca/sims/cubes_64/S2_64/fil.out2.00012.athdf"
+    },
+    {
+      "grid_shape_zyx": [
+        64,
+        64,
+        64
+      ],
+      "cell_size": 0.015625,
+      "finite_values": true,
+      "positive_density_everywhere": true,
+      "mean_density": 1.0000003739272683,
+      "min_density": 0.0003736527869477868,
+      "max_density": 49.41276550292969,
+      "density_floor_volume_fraction": 0.0,
+      "density_contrast_max_over_mean": 49.412747026156175,
+      "log_density_std": 1.1260305364298047,
+      "velocity_rms_turbulent": 5.849546503576492,
+      "velocity_rms_mass_weighted": 5.361377394631774,
+      "velocity_dispersion_1D": 3.377237248477122,
+      "mean_velocity_vector": [
+        0.18127743696180076,
+        0.23952821890139392,
+        0.3887813769925899
+      ],
+      "magnetic_rms_cell_centered": 5.963374476657268,
+      "mean_magnetic_field_vector": [
+        4.472135955298164,
+        8.449038690905297e-11,
+        -7.598693896326836e-11
+      ],
+      "mean_field_strength": 4.472135955298164,
+      "sonic_mach": 5.849546503576492,
+      "sonic_mach_mass_weighted": 5.361377394631774,
+      "sonic_mach_1D": 3.377237248477122,
+      "alfven_mach_mean_field": 1.3079986064151001,
+      "alfven_mach_rms_field": 0.9809123374904654,
+      "turbulent_field_rms": 3.9448491918166817,
+      "dB_over_B0": 0.8820950953298272,
+      "plasma_beta_mean_field": 0.10000003737937371,
+      "plasma_beta_volume_median_local": 0.03248138490170409,
+      "sonic_scale_cells": 1.2469364465040043,
+      "cell_centered_divB_rms": 12.523833274506696,
+      "cell_centered_divB_normalized_dx_over_Brms": 0.03281445692873158,
+      "exact_divB_max_normalized": 5.970588051965981e-14,
+      "polarization_p0": 0.1,
+      "polarization_fraction_median": 0.05707653449049628,
+      "polarization_angle_dispersion_rad": 0.2201753521749169,
+      "spectral_fit_range_k": [
+        3,
+        6
+      ],
+      "density_power_spectrum_slope_proxy": -2.170404200060883,
+      "magnetic_power_spectrum_slope_proxy": -3.279994495295551,
+      "velocity_spectrum_slope": -1.7287797259765523,
+      "velocity_spectrum_gridscale_pileup": 0.0006853708821892918,
+      "filament_width_median_equivalent_diameter_pixels_proxy": 3.385137501286538,
+      "filament_width_median_equivalent_diameter_physical_proxy": 0.052892773457602155,
+      "filament_morphology_proxy": {
+        "threshold_column_density_p90": 114.37364033345051,
+        "connected_component_count_periodic": 9,
+        "component_equivalent_diameters_pixels": [
+          11.055812783082736,
+          1.1283791670955126,
+          1.5957691216057308,
+          15.054455784347004,
+          3.385137501286538,
+          11.780624362746345,
+          3.742410318509555,
+          1.5957691216057308,
+          1.5957691216057308
+        ],
+        "status": "DIAGNOSTIC ONLY: not a validated filament-width measurement"
+      },
+      "time": 0.6500028967857361,
+      "file": "/home/u2/bianca/sims/cubes_64/S2_64/fil.out2.00013.athdf"
+    },
+    {
+      "grid_shape_zyx": [
+        64,
+        64,
+        64
+      ],
+      "cell_size": 0.015625,
+      "finite_values": true,
+      "positive_density_everywhere": true,
+      "mean_density": 1.0000003742091153,
+      "min_density": 0.007131695281714201,
+      "max_density": 78.43946838378906,
+      "density_floor_volume_fraction": 0.0,
+      "density_contrast_max_over_mean": 78.43943903103599,
+      "log_density_std": 1.1289775819950734,
+      "velocity_rms_turbulent": 5.856280831328354,
+      "velocity_rms_mass_weighted": 5.278847060898036,
+      "velocity_dispersion_1D": 3.3811253144174707,
+      "mean_velocity_vector": [
+        0.30230845980636034,
+        0.08124669557424496,
+        0.05315329547457038
+      ],
+      "magnetic_rms_cell_centered": 5.923502338104065,
+      "mean_magnetic_field_vector": [
+        4.4721359552961335,
+        1.240416172554326e-10,
+        -1.7972462060256156e-10
+      ],
+      "mean_field_strength": 4.4721359552961335,
+      "sonic_mach": 5.856280831328354,
+      "sonic_mach_mass_weighted": 5.278847060898036,
+      "sonic_mach_1D": 3.3811253144174707,
+      "alfven_mach_mean_field": 1.3095044483452645,
+      "alfven_mach_rms_field": 0.988651914492112,
+      "turbulent_field_rms": 3.8843120300603884,
+      "dB_over_B0": 0.8685585744459281,
+      "plasma_beta_mean_field": 0.10000003740764922,
+      "plasma_beta_volume_median_local": 0.0336936963133504,
+      "sonic_scale_cells": 1.244070309853015,
+      "cell_centered_divB_rms": 12.805087196936856,
+      "cell_centered_divB_normalized_dx_over_Brms": 0.03377722773317547,
+      "exact_divB_max_normalized": 6.12135893844575e-14,
+      "polarization_p0": 0.1,
+      "polarization_fraction_median": 0.05943282596181093,
+      "polarization_angle_dispersion_rad": 0.27550776800122045,
+      "spectral_fit_range_k": [
+        3,
+        6
+      ],
+      "density_power_spectrum_slope_proxy": -2.556729298473902,
+      "magnetic_power_spectrum_slope_proxy": -3.416654032972598,
+      "velocity_spectrum_slope": -1.3824170219101704,
+      "velocity_spectrum_gridscale_pileup": 0.0008422220784508442,
+      "filament_width_median_equivalent_diameter_pixels_proxy": 3.492980720707718,
+      "filament_width_median_equivalent_diameter_physical_proxy": 0.054577823761058096,
+      "filament_morphology_proxy": {
+        "threshold_column_density_p90": 107.25636965544948,
+        "connected_component_count_periodic": 12,
+        "component_equivalent_diameters_pixels": [
+          10.585134856802455,
+          6.076507779746499,
+          1.9544100476116797,
+          11.283791670955125,
+          1.1283791670955126,
+          8.368283871884005,
+          1.5957691216057308,
+          4.222008245644752,
+          11.834540545406394,
+          2.763953195770684,
+          1.1283791670955126,
+          1.1283791670955126
+        ],
+        "status": "DIAGNOSTIC ONLY: not a validated filament-width measurement"
+      },
+      "time": 0.7000074982643127,
+      "file": "/home/u2/bianca/sims/cubes_64/S2_64/fil.out2.00014.athdf"
+    },
+    {
+      "grid_shape_zyx": [
+        64,
+        64,
+        64
+      ],
+      "cell_size": 0.015625,
+      "finite_values": true,
+      "positive_density_everywhere": true,
+      "mean_density": 1.0000003741046584,
+      "min_density": 0.005516574718058109,
+      "max_density": 39.07151412963867,
+      "density_floor_volume_fraction": 0.0,
+      "density_contrast_max_over_mean": 39.07149951280869,
+      "log_density_std": 1.1123733030562004,
+      "velocity_rms_turbulent": 5.657229595895797,
+      "velocity_rms_mass_weighted": 5.1292523518376125,
+      "velocity_dispersion_1D": 3.266203030057956,
+      "mean_velocity_vector": [
+        0.4338061724806744,
+        0.1611757199699897,
+        -0.10609426210299763
+      ],
+      "magnetic_rms_cell_centered": 5.96880275759082,
+      "mean_magnetic_field_vector": [
+        4.472135954872796,
+        -8.445524618191924e-11,
+        1.9777422755051788e-11
+      ],
+      "mean_field_strength": 4.472135954872796,
+      "sonic_mach": 5.657229595895797,
+      "sonic_mach_mass_weighted": 5.1292523518376125,
+      "sonic_mach_1D": 3.266203030057956,
+      "alfven_mach_mean_field": 1.2649952307307668,
+      "alfven_mach_rms_field": 0.947799899552568,
+      "turbulent_field_rms": 3.9530502602620365,
+      "dB_over_B0": 0.883928910066974,
+      "plasma_beta_mean_field": 0.10000003741613578,
+      "plasma_beta_volume_median_local": 0.031711441975437016,
+      "sonic_scale_cells": 1.3331564109509575,
+      "cell_centered_divB_rms": 13.099921662058575,
+      "cell_centered_divB_normalized_dx_over_Brms": 0.03429268553217907,
+      "exact_divB_max_normalized": 6.420868701235058e-14,
+      "polarization_p0": 0.1,
+      "polarization_fraction_median": 0.05905408352592971,
+      "polarization_angle_dispersion_rad": 0.253780212088256,
+      "spectral_fit_range_k": [
+        3,
+        6
+      ],
+      "density_power_spectrum_slope_proxy": -2.0536683904143613,
+      "magnetic_power_spectrum_slope_proxy": -3.4657811393090308,
+      "velocity_spectrum_slope": -1.2559538086963618,
+      "velocity_spectrum_gridscale_pileup": 0.0009048573069595912,
+      "filament_width_median_equivalent_diameter_pixels_proxy": 3.742410318509555,
+      "filament_width_median_equivalent_diameter_physical_proxy": 0.0584751612267118,
+      "filament_morphology_proxy": {
+        "threshold_column_density_p90": 108.32255368324844,
+        "connected_component_count_periodic": 11,
+        "component_equivalent_diameters_pixels": [
+          15.716503163191918,
+          1.1283791670955126,
+          11.055812783082736,
+          5.170882945826411,
+          8.368283871884005,
+          1.1283791670955126,
+          5.046265044040321,
+          1.1283791670955126,
+          1.1283791670955126,
+          3.742410318509555,
+          3.385137501286538
+        ],
+        "status": "DIAGNOSTIC ONLY: not a validated filament-width measurement"
+      },
+      "time": 0.7500230073928833,
+      "file": "/home/u2/bianca/sims/cubes_64/S2_64/fil.out2.00015.athdf"
+    },
+    {
+      "grid_shape_zyx": [
+        64,
+        64,
+        64
+      ],
+      "cell_size": 0.015625,
+      "finite_values": true,
+      "positive_density_everywhere": true,
+      "mean_density": 1.0000003741760217,
+      "min_density": 0.012146552093327045,
+      "max_density": 46.894493103027344,
+      "density_floor_volume_fraction": 0.0,
+      "density_contrast_max_over_mean": 46.89447555623904,
+      "log_density_std": 1.117255948332726,
+      "velocity_rms_turbulent": 5.594955944608406,
+      "velocity_rms_mass_weighted": 5.2715739194455296,
+      "velocity_dispersion_1D": 3.2302493207237606,
+      "mean_velocity_vector": [
+        0.6632705892972776,
+        0.12168747553119125,
+        0.16751755339552532
+      ],
+      "magnetic_rms_cell_centered": 5.836255783222024,
+      "mean_magnetic_field_vector": [
+        4.472135954998658,
+        9.567295740364745e-11,
+        6.316690226437771e-11
+      ],
+      "mean_field_strength": 4.472135954998658,
+      "sonic_mach": 5.594955944608406,
+      "sonic_mach_mass_weighted": 5.2715739194455296,
+      "sonic_mach_1D": 3.2302493207237606,
+      "alfven_mach_mean_field": 1.2510704163865622,
+      "alfven_mach_rms_field": 0.9586552062097383,
+      "turbulent_field_rms": 3.7499175413868455,
+      "dB_over_B0": 0.8385070532561596,
+      "plasma_beta_mean_field": 0.10000003741764338,
+      "plasma_beta_volume_median_local": 0.03290845057833475,
+      "sonic_scale_cells": 1.3629984832552509,
+      "cell_centered_divB_rms": 11.926913994436811,
+      "cell_centered_divB_normalized_dx_over_Brms": 0.0319310938528113,
+      "exact_divB_max_normalized": 6.836817471183509e-14,
+      "polarization_p0": 0.1,
+      "polarization_fraction_median": 0.06351586890996204,
+      "polarization_angle_dispersion_rad": 0.20415065500236018,
+      "spectral_fit_range_k": [
+        3,
+        6
+      ],
+      "density_power_spectrum_slope_proxy": -2.3189243827241777,
+      "magnetic_power_spectrum_slope_proxy": -3.3536175446439005,
+      "velocity_spectrum_slope": -1.4561052456011134,
+      "velocity_spectrum_gridscale_pileup": 0.0006835002887595288,
+      "filament_width_median_equivalent_diameter_pixels_proxy": 5.863230142835039,
+      "filament_width_median_equivalent_diameter_physical_proxy": 0.09161297098179748,
+      "filament_morphology_proxy": {
+        "threshold_column_density_p90": 106.81569312139048,
+        "connected_component_count_periodic": 7,
+        "component_equivalent_diameters_pixels": [
+          19.867165345562018,
+          7.046725639945928,
+          1.1283791670955126,
+          1.1283791670955126,
+          5.863230142835039,
+          6.282549314314218,
+          1.1283791670955126
+        ],
+        "status": "DIAGNOSTIC ONLY: not a validated filament-width measurement"
+      },
+      "time": 0.8000438213348389,
+      "file": "/home/u2/bianca/sims/cubes_64/S2_64/fil.out2.00016.athdf"
+    },
+    {
+      "grid_shape_zyx": [
+        64,
+        64,
+        64
+      ],
+      "cell_size": 0.015625,
+      "finite_values": true,
+      "positive_density_everywhere": true,
+      "mean_density": 1.0000003743732009,
+      "min_density": 0.01364239864051342,
+      "max_density": 30.266862869262695,
+      "density_floor_volume_fraction": 0.0,
+      "density_contrast_max_over_mean": 30.266851538164605,
+      "log_density_std": 1.0734554064705084,
+      "velocity_rms_turbulent": 5.786574140901922,
+      "velocity_rms_mass_weighted": 5.35951541177149,
+      "velocity_dispersion_1D": 3.3408801379354522,
+      "mean_velocity_vector": [
+        0.3732499662059594,
+        0.05146515249285172,
+        0.38906963619871937
+      ],
+      "magnetic_rms_cell_centered": 5.783736076651646,
+      "mean_magnetic_field_vector": [
+        4.472135955464138,
+        9.576175269421228e-11,
+        -1.531334989368638e-10
+      ],
+      "mean_field_strength": 4.472135955464138,
+      "sonic_mach": 5.786574140901922,
+      "sonic_mach_mass_weighted": 5.35951541177149,
+      "sonic_mach_1D": 3.3408801379354522,
+      "alfven_mach_mean_field": 1.2939175556594646,
+      "alfven_mach_rms_field": 1.0004908846776008,
+      "turbulent_field_rms": 3.6676427034549923,
+      "dB_over_B0": 0.8201098401254548,
+      "plasma_beta_mean_field": 0.1000000374165444,
+      "plasma_beta_volume_median_local": 0.0344414507793389,
+      "sonic_scale_cells": 1.2742236782067424,
+      "cell_centered_divB_rms": 11.512766098497625,
+      "cell_centered_divB_normalized_dx_over_Brms": 0.03110220935135868,
+      "exact_divB_max_normalized": 6.933451858452764e-14,
+      "polarization_p0": 0.1,
+      "polarization_fraction_median": 0.05926328400793042,
+      "polarization_angle_dispersion_rad": 0.22353480671790826,
+      "spectral_fit_range_k": [
+        3,
+        6
+      ],
+      "density_power_spectrum_slope_proxy": -2.6395213274159124,
+      "magnetic_power_spectrum_slope_proxy": -3.54428561611727,
+      "velocity_spectrum_slope": -1.5510280500053415,
+      "velocity_spectrum_gridscale_pileup": 0.00045604308717131476,
+      "filament_width_median_equivalent_diameter_pixels_proxy": 2.256758334191025,
+      "filament_width_median_equivalent_diameter_physical_proxy": 0.03526184897173477,
+      "filament_morphology_proxy": {
+        "threshold_column_density_p90": 111.28587721086046,
+        "connected_component_count_periodic": 11,
+        "component_equivalent_diameters_pixels": [
+          18.437867513470433,
+          1.5957691216057308,
+          4.787307364817192,
+          1.1283791670955126,
+          1.1283791670955126,
+          10.280023453913834,
+          1.1283791670955126,
+          4.370193722368317,
+          1.9544100476116797,
+          4.370193722368317,
+          2.256758334191025
+        ],
+        "status": "DIAGNOSTIC ONLY: not a validated filament-width measurement"
+      },
+      "time": 0.8500363230705261,
+      "file": "/home/u2/bianca/sims/cubes_64/S2_64/fil.out2.00017.athdf"
+    },
+    {
+      "grid_shape_zyx": [
+        64,
+        64,
+        64
+      ],
+      "cell_size": 0.015625,
+      "finite_values": true,
+      "positive_density_everywhere": true,
+      "mean_density": 1.0000003742531192,
+      "min_density": 0.012893108651041985,
+      "max_density": 29.658246994018555,
+      "density_floor_volume_fraction": 0.0,
+      "density_contrast_max_over_mean": 29.658235894331263,
+      "log_density_std": 1.0207907530616,
+      "velocity_rms_turbulent": 5.808856561018632,
+      "velocity_rms_mass_weighted": 5.393277494226172,
+      "velocity_dispersion_1D": 3.353744899188031,
+      "mean_velocity_vector": [
+        0.42364024100340647,
+        -0.2065585592482333,
+        0.14157636060799064
+      ],
+      "magnetic_rms_cell_centered": 5.787498090573243,
+      "mean_magnetic_field_vector": [
+        4.472135954524348,
+        1.478263622622933e-10,
+        -2.165923759789301e-10
+      ],
+      "mean_field_strength": 4.472135954524348,
+      "sonic_mach": 5.808856561018632,
+      "sonic_mach_mass_weighted": 5.393277494226172,
+      "sonic_mach_1D": 3.353744899188031,
+      "alfven_mach_mean_field": 1.2989000573949898,
+      "alfven_mach_rms_field": 1.0036906374917725,
+      "turbulent_field_rms": 3.673572396542572,
+      "dB_over_B0": 0.8214357599808902,
+      "plasma_beta_mean_field": 0.10000003744656491,
+      "plasma_beta_volume_median_local": 0.03531995998002191,
+      "sonic_scale_cells": 1.264466738774343,
+      "cell_centered_divB_rms": 11.993791779815572,
+      "cell_centered_divB_normalized_dx_over_Brms": 0.03238065803682301,
+      "exact_divB_max_normalized": 7.044043700098706e-14,
+      "polarization_p0": 0.1,
+      "polarization_fraction_median": 0.057106411481723685,
+      "polarization_angle_dispersion_rad": 0.3489687639597492,
+      "spectral_fit_range_k": [
+        3,
+        6
+      ],
+      "density_power_spectrum_slope_proxy": -2.459978365042314,
+      "magnetic_power_spectrum_slope_proxy": -2.973951205463223,
+      "velocity_spectrum_slope": -1.601440392052812,
+      "velocity_spectrum_gridscale_pileup": 0.00048222321770357554,
+      "filament_width_median_equivalent_diameter_pixels_proxy": 2.985410660720923,
+      "filament_width_median_equivalent_diameter_physical_proxy": 0.046647041573764425,
+      "filament_morphology_proxy": {
+        "threshold_column_density_p90": 100.82318442608509,
+        "connected_component_count_periodic": 13,
+        "component_equivalent_diameters_pixels": [
+          2.5231325220201604,
+          3.5682482323055424,
+          4.787307364817192,
+          18.403307281560924,
+          1.5957691216057308,
+          1.1283791670955126,
+          1.1283791670955126,
+          5.292567428401227,
+          8.812923024107548,
+          1.1283791670955126,
+          3.742410318509555,
+          2.5231325220201604,
+          2.985410660720923
+        ],
+        "status": "DIAGNOSTIC ONLY: not a validated filament-width measurement"
+      },
+      "time": 0.9000674486160278,
+      "file": "/home/u2/bianca/sims/cubes_64/S2_64/fil.out2.00018.athdf"
+    },
+    {
+      "grid_shape_zyx": [
+        64,
+        64,
+        64
+      ],
+      "cell_size": 0.015625,
+      "finite_values": true,
+      "positive_density_everywhere": true,
+      "mean_density": 1.0000003740437222,
+      "min_density": 0.007456185761839151,
+      "max_density": 34.21432113647461,
+      "density_floor_volume_fraction": 0.0,
+      "density_contrast_max_over_mean": 34.214308338827365,
+      "log_density_std": 1.0764383970389502,
+      "velocity_rms_turbulent": 5.824147020670323,
+      "velocity_rms_mass_weighted": 5.075953342869209,
+      "velocity_dispersion_1D": 3.3625728501839682,
+      "mean_velocity_vector": [
+        0.4931719673703805,
+        -0.24249799329544058,
+        0.056366018287232394
+      ],
+      "magnetic_rms_cell_centered": 5.998590827732102,
+      "mean_magnetic_field_vector": [
+        4.472135955063971,
+        -1.714989261714095e-12,
+        -1.3852915342615901e-10
+      ],
+      "mean_field_strength": 4.472135955063971,
+      "sonic_mach": 5.824147020670323,
+      "sonic_mach_mass_weighted": 5.075953342869209,
+      "sonic_mach_1D": 3.3625728501839682,
+      "alfven_mach_mean_field": 1.3023191084604953,
+      "alfven_mach_rms_field": 0.9709193837638335,
+      "turbulent_field_rms": 3.99788593108605,
+      "dB_over_B0": 0.8939544708069733,
+      "plasma_beta_mean_field": 0.10000003740149255,
+      "plasma_beta_volume_median_local": 0.030926452529056174,
+      "sonic_scale_cells": 1.2578361032838075,
+      "cell_centered_divB_rms": 11.33335166980646,
+      "cell_centered_divB_normalized_dx_over_Brms": 0.029520869972002452,
+      "exact_divB_max_normalized": 7.453197340108984e-14,
+      "polarization_p0": 0.1,
+      "polarization_fraction_median": 0.046089067876283196,
+      "polarization_angle_dispersion_rad": 0.4252369303977194,
+      "spectral_fit_range_k": [
+        3,
+        6
+      ],
+      "density_power_spectrum_slope_proxy": -2.4052596833808897,
+      "magnetic_power_spectrum_slope_proxy": -3.3750904977990026,
+      "velocity_spectrum_slope": -1.4341213595417515,
+      "velocity_spectrum_gridscale_pileup": 0.0006198717921286512,
+      "filament_width_median_equivalent_diameter_pixels_proxy": 2.763953195770684,
+      "filament_width_median_equivalent_diameter_physical_proxy": 0.04318676868391694,
+      "filament_morphology_proxy": {
+        "threshold_column_density_p90": 102.2501751146817,
+        "connected_component_count_periodic": 17,
+        "component_equivalent_diameters_pixels": [
+          8.136857890256438,
+          2.985410660720923,
+          1.5957691216057308,
+          2.256758334191025,
+          11.340070282773887,
+          8.812923024107548,
+          2.5231325220201604,
+          1.5957691216057308,
+          9.440697438826296,
+          1.1283791670955126,
+          1.1283791670955126,
+          8.884866446580956,
+          2.763953195770684,
+          1.9544100476116797,
+          5.292567428401227,
+          2.763953195770684,
+          2.5231325220201604
+        ],
+        "status": "DIAGNOSTIC ONLY: not a validated filament-width measurement"
+      },
+      "time": 0.950049638748169,
+      "file": "/home/u2/bianca/sims/cubes_64/S2_64/fil.out2.00019.athdf"
+    },
+    {
+      "grid_shape_zyx": [
+        64,
+        64,
+        64
+      ],
+      "cell_size": 0.015625,
+      "finite_values": true,
+      "positive_density_everywhere": true,
+      "mean_density": 1.0000003739311865,
+      "min_density": 0.008649366907775402,
+      "max_density": 46.43034362792969,
+      "density_floor_volume_fraction": 0.0,
+      "density_contrast_max_over_mean": 46.430326266182696,
+      "log_density_std": 1.2214222751178574,
+      "velocity_rms_turbulent": 5.87443450859447,
+      "velocity_rms_mass_weighted": 5.129565633582297,
+      "velocity_dispersion_1D": 3.391606344873844,
+      "mean_velocity_vector": [
+        0.09156054476582232,
+        -0.41557033797018983,
+        -0.18260533183638122
+      ],
+      "magnetic_rms_cell_centered": 5.885472527367705,
+      "mean_magnetic_field_vector": [
+        4.472135955050468,
+        2.760879025398566e-11,
+        1.0819791763927444e-10
+      ],
+      "mean_field_strength": 4.472135955050468,
+      "sonic_mach": 5.87443450859447,
+      "sonic_mach_mass_weighted": 5.129565633582297,
+      "sonic_mach_1D": 3.391606344873844,
+      "alfven_mach_mean_field": 1.3135637346349875,
+      "alfven_mach_rms_field": 0.9981247180400751,
+      "turbulent_field_rms": 3.826066762348095,
+      "dB_over_B0": 0.8555345366965522,
+      "plasma_beta_mean_field": 0.10000003739084284,
+      "plasma_beta_volume_median_local": 0.026211199811806432,
+      "sonic_scale_cells": 1.2363931267394057,
+      "cell_centered_divB_rms": 10.981093824244189,
+      "cell_centered_divB_normalized_dx_over_Brms": 0.029153069733307366,
+      "exact_divB_max_normalized": 7.568151501997221e-14,
+      "polarization_p0": 0.1,
+      "polarization_fraction_median": 0.0511906224682188,
+      "polarization_angle_dispersion_rad": 0.41638185857277793,
+      "spectral_fit_range_k": [
+        3,
+        6
+      ],
+      "density_power_spectrum_slope_proxy": -2.14529100091295,
+      "magnetic_power_spectrum_slope_proxy": -3.7226297875786627,
+      "velocity_spectrum_slope": -1.42586273168602,
+      "velocity_spectrum_gridscale_pileup": 0.0004964405905375508,
+      "filament_width_median_equivalent_diameter_pixels_proxy": 2.5231325220201604,
+      "filament_width_median_equivalent_diameter_physical_proxy": 0.039423945656565006,
+      "filament_morphology_proxy": {
+        "threshold_column_density_p90": 104.52404236273311,
+        "connected_component_count_periodic": 9,
+        "component_equivalent_diameters_pixels": [
+          1.5957691216057308,
+          3.1915382432114616,
+          5.527906391541368,
+          1.5957691216057308,
+          2.5231325220201604,
+          18.5067943613625,
+          1.1283791670955126,
+          10.940041919714261,
+          2.5231325220201604
+        ],
+        "status": "DIAGNOSTIC ONLY: not a validated filament-width measurement"
+      },
+      "time": 1.0,
+      "file": "/home/u2/bianca/sims/cubes_64/S2_64/fil.out2.00020.athdf"
+    }
+  ],
+  "hst_columns": [
+    "time",
+    "dt",
+    "mass",
+    "1-mom",
+    "2-mom",
+    "3-mom",
+    "1-KE",
+    "2-KE",
+    "3-KE",
+    "1-ME",
+    "2-ME",
+    "3-ME"
+  ],
+  "hst_restart_overlap_rows_removed": 0,
+  "relative_mass_drift_hst": 0.0,
+  "polarization_analytic_test": {
+    "status": "PASS",
+    "max_angle_error_deg": 2.5444437451708134e-14,
+    "max_polarization_fraction_abs_error": 4.163336342344337e-17,
+    "los_cancellation_max_p": 1.794541526872559e-18,
+    "sky_plane_angle_max_error_deg": 2.5444437451708134e-14,
+    "cases": [
+      {
+        "los": "x",
+        "theta_deg": 0.0,
+        "inclination_deg": 0.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 0.0
+      },
+      {
+        "los": "x",
+        "theta_deg": 0.0,
+        "inclination_deg": 20.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 0.0
+      },
+      {
+        "los": "x",
+        "theta_deg": 0.0,
+        "inclination_deg": 45.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 0.0
+      },
+      {
+        "los": "x",
+        "theta_deg": 0.0,
+        "inclination_deg": 65.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 0.0
+      },
+      {
+        "los": "x",
+        "theta_deg": 23.0,
+        "inclination_deg": 0.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 4.163336342344337e-17
+      },
+      {
+        "los": "x",
+        "theta_deg": 23.0,
+        "inclination_deg": 20.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 0.0
+      },
+      {
+        "los": "x",
+        "theta_deg": 23.0,
+        "inclination_deg": 45.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 0.0
+      },
+      {
+        "los": "x",
+        "theta_deg": 23.0,
+        "inclination_deg": 65.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 0.0
+      },
+      {
+        "los": "x",
+        "theta_deg": 45.0,
+        "inclination_deg": 0.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 0.0
+      },
+      {
+        "los": "x",
+        "theta_deg": 45.0,
+        "inclination_deg": 20.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 0.0
+      },
+      {
+        "los": "x",
+        "theta_deg": 45.0,
+        "inclination_deg": 45.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 0.0
+      },
+      {
+        "los": "x",
+        "theta_deg": 45.0,
+        "inclination_deg": 65.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 0.0
+      },
+      {
+        "los": "x",
+        "theta_deg": 71.0,
+        "inclination_deg": 0.0,
+        "angle_error_deg": 2.5444437451708134e-14,
+        "p_abs_error": 0.0
+      },
+      {
+        "los": "x",
+        "theta_deg": 71.0,
+        "inclination_deg": 20.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 1.3877787807814457e-17
+      },
+      {
+        "los": "x",
+        "theta_deg": 71.0,
+        "inclination_deg": 45.0,
+        "angle_error_deg": 2.5444437451708134e-14,
+        "p_abs_error": 6.938893903907228e-18
+      },
+      {
+        "los": "x",
+        "theta_deg": 71.0,
+        "inclination_deg": 65.0,
+        "angle_error_deg": 2.5444437451708134e-14,
+        "p_abs_error": 3.469446951953614e-18
+      },
+      {
+        "los": "x",
+        "theta_deg": 118.0,
+        "inclination_deg": 0.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 0.0
+      },
+      {
+        "los": "x",
+        "theta_deg": 118.0,
+        "inclination_deg": 20.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 1.3877787807814457e-17
+      },
+      {
+        "los": "x",
+        "theta_deg": 118.0,
+        "inclination_deg": 45.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 0.0
+      },
+      {
+        "los": "x",
+        "theta_deg": 118.0,
+        "inclination_deg": 65.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 0.0
+      },
+      {
+        "los": "y",
+        "theta_deg": 0.0,
+        "inclination_deg": 0.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 1.3877787807814457e-17
+      },
+      {
+        "los": "y",
+        "theta_deg": 0.0,
+        "inclination_deg": 20.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 1.3877787807814457e-17
+      },
+      {
+        "los": "y",
+        "theta_deg": 0.0,
+        "inclination_deg": 45.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 4.163336342344337e-17
+      },
+      {
+        "los": "y",
+        "theta_deg": 0.0,
+        "inclination_deg": 65.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 0.0
+      },
+      {
+        "los": "y",
+        "theta_deg": 23.0,
+        "inclination_deg": 0.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 0.0
+      },
+      {
+        "los": "y",
+        "theta_deg": 23.0,
+        "inclination_deg": 20.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 4.163336342344337e-17
+      },
+      {
+        "los": "y",
+        "theta_deg": 23.0,
+        "inclination_deg": 45.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 2.7755575615628914e-17
+      },
+      {
+        "los": "y",
+        "theta_deg": 23.0,
+        "inclination_deg": 65.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 3.469446951953614e-18
+      },
+      {
+        "los": "y",
+        "theta_deg": 45.0,
+        "inclination_deg": 0.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 1.3877787807814457e-17
+      },
+      {
+        "los": "y",
+        "theta_deg": 45.0,
+        "inclination_deg": 20.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 1.3877787807814457e-17
+      },
+      {
+        "los": "y",
+        "theta_deg": 45.0,
+        "inclination_deg": 45.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 4.163336342344337e-17
+      },
+      {
+        "los": "y",
+        "theta_deg": 45.0,
+        "inclination_deg": 65.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 0.0
+      },
+      {
+        "los": "y",
+        "theta_deg": 71.0,
+        "inclination_deg": 0.0,
+        "angle_error_deg": 2.5444437451708134e-14,
+        "p_abs_error": 0.0
+      },
+      {
+        "los": "y",
+        "theta_deg": 71.0,
+        "inclination_deg": 20.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 2.7755575615628914e-17
+      },
+      {
+        "los": "y",
+        "theta_deg": 71.0,
+        "inclination_deg": 45.0,
+        "angle_error_deg": 2.5444437451708134e-14,
+        "p_abs_error": 1.3877787807814457e-17
+      },
+      {
+        "los": "y",
+        "theta_deg": 71.0,
+        "inclination_deg": 65.0,
+        "angle_error_deg": 2.5444437451708134e-14,
+        "p_abs_error": 3.469446951953614e-18
+      },
+      {
+        "los": "y",
+        "theta_deg": 118.0,
+        "inclination_deg": 0.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 4.163336342344337e-17
+      },
+      {
+        "los": "y",
+        "theta_deg": 118.0,
+        "inclination_deg": 20.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 0.0
+      },
+      {
+        "los": "y",
+        "theta_deg": 118.0,
+        "inclination_deg": 45.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 2.0816681711721685e-17
+      },
+      {
+        "los": "y",
+        "theta_deg": 118.0,
+        "inclination_deg": 65.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 0.0
+      },
+      {
+        "los": "z",
+        "theta_deg": 0.0,
+        "inclination_deg": 0.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 1.3877787807814457e-17
+      },
+      {
+        "los": "z",
+        "theta_deg": 0.0,
+        "inclination_deg": 20.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 1.3877787807814457e-17
+      },
+      {
+        "los": "z",
+        "theta_deg": 0.0,
+        "inclination_deg": 45.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 4.163336342344337e-17
+      },
+      {
+        "los": "z",
+        "theta_deg": 0.0,
+        "inclination_deg": 65.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 0.0
+      },
+      {
+        "los": "z",
+        "theta_deg": 23.0,
+        "inclination_deg": 0.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 0.0
+      },
+      {
+        "los": "z",
+        "theta_deg": 23.0,
+        "inclination_deg": 20.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 4.163336342344337e-17
+      },
+      {
+        "los": "z",
+        "theta_deg": 23.0,
+        "inclination_deg": 45.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 2.7755575615628914e-17
+      },
+      {
+        "los": "z",
+        "theta_deg": 23.0,
+        "inclination_deg": 65.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 3.469446951953614e-18
+      },
+      {
+        "los": "z",
+        "theta_deg": 45.0,
+        "inclination_deg": 0.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 1.3877787807814457e-17
+      },
+      {
+        "los": "z",
+        "theta_deg": 45.0,
+        "inclination_deg": 20.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 1.3877787807814457e-17
+      },
+      {
+        "los": "z",
+        "theta_deg": 45.0,
+        "inclination_deg": 45.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 4.163336342344337e-17
+      },
+      {
+        "los": "z",
+        "theta_deg": 45.0,
+        "inclination_deg": 65.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 0.0
+      },
+      {
+        "los": "z",
+        "theta_deg": 71.0,
+        "inclination_deg": 0.0,
+        "angle_error_deg": 2.5444437451708134e-14,
+        "p_abs_error": 0.0
+      },
+      {
+        "los": "z",
+        "theta_deg": 71.0,
+        "inclination_deg": 20.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 2.7755575615628914e-17
+      },
+      {
+        "los": "z",
+        "theta_deg": 71.0,
+        "inclination_deg": 45.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 2.7755575615628914e-17
+      },
+      {
+        "los": "z",
+        "theta_deg": 71.0,
+        "inclination_deg": 65.0,
+        "angle_error_deg": 2.5444437451708134e-14,
+        "p_abs_error": 3.469446951953614e-18
+      },
+      {
+        "los": "z",
+        "theta_deg": 118.0,
+        "inclination_deg": 0.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 4.163336342344337e-17
+      },
+      {
+        "los": "z",
+        "theta_deg": 118.0,
+        "inclination_deg": 20.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 0.0
+      },
+      {
+        "los": "z",
+        "theta_deg": 118.0,
+        "inclination_deg": 45.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 2.0816681711721685e-17
+      },
+      {
+        "los": "z",
+        "theta_deg": 118.0,
+        "inclination_deg": 65.0,
+        "angle_error_deg": 0.0,
+        "p_abs_error": 0.0
+      }
+    ]
+  },
+  "overall_status": "NOT VERIFIED",
+  "waived_not_verified_checks": []
+}

@@ -1,0 +1,228 @@
+{
+  "source": "athena++_own_run",
+  "written_at": "2026-11-30T20:50:23-05:00",
+  "setting": "S3",
+  "code": "Athena++ (PrincetonUniversity/athena)",
+  "git_sha": "1395e2f543f4368d448cb1a2cf92ba1f910e3416",
+  "git_modified_tracked_files": [],
+  "git_diff_of_modified_files": null,
+  "git_untracked_files": [
+    "athinput.filaments256",
+    "configure_command.txt",
+    "gate.py",
+    "list_valid_snapshots.py",
+    "polarisation.py",
+    "src/pgen/turb_mhd.cpp",
+    "sweep_inputs/",
+    "validate_athena_filaments.py",
+    "validate_athena_filaments_no_width_requirement.py",
+    "write_provenance.py"
+  ],
+  "pgen_file": "turb_mhd.cpp",
+  "pgen_sha256": "25892d4004b9086b4f9afeab10219159f74b80ca14812c1b1c756da64a151346",
+  "pgen_in_repo_matches": true,
+  "configure": "python3 configure.py --prob=turb_mhd -b --eos=isothermal --flux=hlld -fft -mpi -hdf5 --hdf5_path=/home/u2/bianca/miniforge3/envs/athena --include=/home/u2/bianca/miniforge3/envs/athena/include",
+  "build_configuration": "This Athena++ executable is configured with:\n  Problem generator:          turb_mhd\n  Coordinate system:          cartesian\n  Equation of state:          isothermal\n  Riemann solver:             hlld\n  Magnetic fields:            ON\n  Relativistic dynamics:      OFF \n  General relativity:         OFF \n  Radiative Transfer:         OFF\n  Implicit Radiation:         OFF\n  Cosmic Ray Transport:       OFF\n  Cosmic Ray Diffusion:       OFF\n  Self-Gravity:               OFF\n  Super-Time-Stepping:        OFF\n  Floating-point precision:   double\n  Number of ghost cells:      2\n  MPI parallelism:            ON\n  OpenMP parallelism:         OFF\n  FFT:                        ON\n  HDF5 output:                ON\n  HDF5 precision:             single\n  Compiler:                   g++\n  Compilation command:        mpicxx -I/home/u2/bianca/miniforge3/envs/athena/include -O3 -std=c++11 -I/home/u2/bianca/miniforge3/envs/athena/include  -L/home/u2/bianca/miniforge3/envs/athena/lib  -lfftw3 -lhdf5",
+  "input_file": "athinput.S3",
+  "input_sha256": "c5cd71d006e22712949a84fe935fc420d47837028d5e6036802507529eac5da4",
+  "command_line_overrides": [
+    "mesh/nx1=64",
+    "mesh/nx2=64",
+    "mesh/nx3=64",
+    "meshblock/nx1=32",
+    "meshblock/nx2=32",
+    "meshblock/nx3=32"
+  ],
+  "key_parameters": {
+    "mesh/nx1": "64",
+    "mesh/nx2": "64",
+    "mesh/nx3": "64",
+    "meshblock/nx1": "32",
+    "time/tlim": "1.0",
+    "time/cfl_number": "0.3",
+    "time/integrator": "vl2",
+    "time/xorder": "2",
+    "hydro/iso_sound_speed": "1.0",
+    "hydro/dfloor": "1.0e-4",
+    "problem/beta": "0.5",
+    "problem/b_dir": "1",
+    "turbulence/turb_flag": "2",
+    "turbulence/dedt": "200.0",
+    "turbulence/dtdrive": "0.005",
+    "turbulence/tcorr": "0.2",
+    "turbulence/nlow": "1",
+    "turbulence/nhigh": "2",
+    "turbulence/expo": "2.0",
+    "turbulence/f_shear": "1.0",
+    "turbulence/rseed": "20261130"
+  },
+  "random_seed": {
+    "rseed": 20261130,
+    "reproducible": true,
+    "note": "fixed seed: forcing drawn from one global sequence, identical for any rank count and resolution"
+  },
+  "launch": {
+    "nproc": 8,
+    "launcher": "mpirun -np 8 --bind-to none"
+  },
+  "machine": {
+    "hostname": "swan",
+    "os": "Linux-6.8.0-124-generic-x86_64-with-glibc2.35",
+    "arch": "x86_64",
+    "compiler": [
+      "x86_64-conda-linux-gnu-c++ (conda-forge gcc 15.3.0-7) 15.3.0"
+    ],
+    "mpi": [
+      "mpirun (Open MPI) 5.0.11"
+    ],
+    "fftw": "3.3.11",
+    "hdf5": [
+      "2.2.0"
+    ],
+    "python": "3.14.10",
+    "slurm_job_id": null
+  },
+  "outputs": {
+    "n_athdf": 21,
+    "hdf5_precision": "single",
+    "final_file": "fil.out2.00020.athdf",
+    "final_file_sha256": "305605f156e03cda39d0339e8f2f6d345ec997d5d31c13b9037cf425f193a45c",
+    "files": [
+      {
+        "file": "fil.out2.00000.athdf",
+        "bytes": 8402667,
+        "sha256": "c2ca84f900158713ef47dccf236fbbe635cf2f7b7e18b94c1a68e1b920a19913"
+      },
+      {
+        "file": "fil.out2.00001.athdf",
+        "bytes": 8402667,
+        "sha256": "62f09c4cfccb8d8aca231f1f692ad137954e4289061b775895367003e9854823"
+      },
+      {
+        "file": "fil.out2.00002.athdf",
+        "bytes": 8402667,
+        "sha256": "30e4f9b9f8fe80c53b5e84a32963cca91762ffa012f2541c8dbd890243a3737d"
+      },
+      {
+        "file": "fil.out2.00003.athdf",
+        "bytes": 8402667,
+        "sha256": "6538a41b11856046a1833545be75f8ebc3bcf98657154040a01465066f8d3ee4"
+      },
+      {
+        "file": "fil.out2.00004.athdf",
+        "bytes": 8402667,
+        "sha256": "adeafc54017eb6040c453c75441a3a41a22a0272bc178a18310bf7e082c8b4bd"
+      },
+      {
+        "file": "fil.out2.00005.athdf",
+        "bytes": 8402667,
+        "sha256": "0acb7c14d63fa695f05123f4b61e673e6833367054c02e9c7939b93722e45c35"
+      },
+      {
+        "file": "fil.out2.00006.athdf",
+        "bytes": 8402667,
+        "sha256": "528a0e9b3aa0b4e40cdd8548e29570cdcf9ee3b0993b88ca345d2cd03346751f"
+      },
+      {
+        "file": "fil.out2.00007.athdf",
+        "bytes": 8402667,
+        "sha256": "fce61276c6fc331aad9845c149e3d58b638ba1e4ecea7cff397e562346061e39"
+      },
+      {
+        "file": "fil.out2.00008.athdf",
+        "bytes": 8402667,
+        "sha256": "18be7058d7979af324bab933ea02ad4656d0dc1403f6bbef86a6212e078855d8"
+      },
+      {
+        "file": "fil.out2.00009.athdf",
+        "bytes": 8402667,
+        "sha256": "866a07f4d877fa91475a77e6fca441e481ce59764fe5da242e6f99a8231b9568"
+      },
+      {
+        "file": "fil.out2.00010.athdf",
+        "bytes": 8402667,
+        "sha256": "9584c6f67a7f4eaff1f14a52627cb3be06f82e8a4fffdbd279b47e81c67c8b3e"
+      },
+      {
+        "file": "fil.out2.00011.athdf",
+        "bytes": 8402667,
+        "sha256": "df691ca4114aea445a74dba56e574d1582147fe7b614802f541fe00c63030a51"
+      },
+      {
+        "file": "fil.out2.00012.athdf",
+        "bytes": 8402667,
+        "sha256": "70eec3f3379f3ba45b92d7c311e72dd6d470eb18e894b89c79824027b6592381"
+      },
+      {
+        "file": "fil.out2.00013.athdf",
+        "bytes": 8402667,
+        "sha256": "789f3c6b7f9c65c5ef6ff93309a4b89da236dc874ec05a3891bc0eb4fe045ca0"
+      },
+      {
+        "file": "fil.out2.00014.athdf",
+        "bytes": 8402667,
+        "sha256": "42f9b48e229ab6f67a9cb1b059c9446c9be594383ac05a10daf65629724665a4"
+      },
+      {
+        "file": "fil.out2.00015.athdf",
+        "bytes": 8402667,
+        "sha256": "d9af98db3c4eb18392dca322a6ed406ff3d8815f3d97cde96b2aa99b1c7709cb"
+      },
+      {
+        "file": "fil.out2.00016.athdf",
+        "bytes": 8402667,
+        "sha256": "18f0d3192029f19b00079166248f777c538b432c44ae47c291fdd6c7e58985fc"
+      },
+      {
+        "file": "fil.out2.00017.athdf",
+        "bytes": 8402667,
+        "sha256": "86d8f63d0e7cc14b18ddb1959c8e5bc5299e3d52387df19f4b13e9c1d65637b4"
+      },
+      {
+        "file": "fil.out2.00018.athdf",
+        "bytes": 8402667,
+        "sha256": "547947bf067b0ac97fea60a142c47f36398720e2ad2b4f6752ccda9d89f69286"
+      },
+      {
+        "file": "fil.out2.00019.athdf",
+        "bytes": 8402667,
+        "sha256": "6e960c72bee8a2f6933690e2e117ea2a297fb0b47a50fe46065a6c1cb764b410"
+      },
+      {
+        "file": "fil.out2.00020.athdf",
+        "bytes": 8402667,
+        "sha256": "305605f156e03cda39d0339e8f2f6d345ec997d5d31c13b9037cf425f193a45c"
+      }
+    ],
+    "hst_file": "fil.hst",
+    "hst_sha256": "9b551b8969ea9f756fffac313eb3ef76882e929715ed42677ff481f1188d00ff",
+    "reproducibility_note": "same seed, input and commit give the same run on the same machine; outputs are not bit-identical across compilers/CPUs"
+  },
+  "validation": {
+    "report": "validation_report.json",
+    "report_sha256": "ef9d9c9c5442cb16a7b1150fc515a94a2359669d4d649093951a6338a8f3ccd7",
+    "profile": "no_width_requirement",
+    "failed_checks": [],
+    "not_verified_checks": [
+      "athena_regression_suite"
+    ],
+    "overall": "NOT VERIFIED",
+    "gate_verdict": "PASS"
+  },
+  "regime": {
+    "sonic_mach": 5.541278278293752,
+    "sonic_mach_std": 0.21662731772937877,
+    "alfven_mach_mean_field": 2.7706391623544553,
+    "alfven_mach_mean_field_std": 0.1083136690928864,
+    "dB_over_B0": 1.8492957374938028,
+    "dB_over_B0_std": 0.129396173130832,
+    "plasma_beta_mean_field": 0.5000000082592924,
+    "n_effective": 4.324312625660051,
+    "turnover_time": 0.18046377564490698,
+    "window_times": [
+      0.400081992149353,
+      1.0
+    ],
+    "conventions": "Athena++ code units (no 4 pi): v_A = B/sqrt(rho); Ms, MA volume-weighted 3-D; dB/B0 = rms|B-<B>|/|<B>|"
+  }
+}

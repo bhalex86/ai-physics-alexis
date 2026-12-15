@@ -1,0 +1,328 @@
+{
+  "source": "athena++_own_run",
+  "written_at": "2026-11-30T20:11:24-05:00",
+  "setting": "S1",
+  "code": "Athena++ (PrincetonUniversity/athena)",
+  "git_sha": "1395e2f543f4368d448cb1a2cf92ba1f910e3416",
+  "git_modified_tracked_files": [],
+  "git_diff_of_modified_files": null,
+  "git_untracked_files": [
+    "athinput.filaments256",
+    "configure_command.txt",
+    "gate.py",
+    "list_valid_snapshots.py",
+    "polarisation.py",
+    "src/pgen/turb_mhd.cpp",
+    "sweep_inputs/",
+    "validate_athena_filaments.py",
+    "validate_athena_filaments_no_width_requirement.py",
+    "write_provenance.py"
+  ],
+  "pgen_file": "turb_mhd.cpp",
+  "pgen_sha256": "25892d4004b9086b4f9afeab10219159f74b80ca14812c1b1c756da64a151346",
+  "pgen_in_repo_matches": true,
+  "configure": "python3 configure.py --prob=turb_mhd -b --eos=isothermal --flux=hlld -fft -mpi -hdf5 --hdf5_path=/home/u2/bianca/miniforge3/envs/athena --include=/home/u2/bianca/miniforge3/envs/athena/include",
+  "build_configuration": "This Athena++ executable is configured with:\n  Problem generator:          turb_mhd\n  Coordinate system:          cartesian\n  Equation of state:          isothermal\n  Riemann solver:             hlld\n  Magnetic fields:            ON\n  Relativistic dynamics:      OFF \n  General relativity:         OFF \n  Radiative Transfer:         OFF\n  Implicit Radiation:         OFF\n  Cosmic Ray Transport:       OFF\n  Cosmic Ray Diffusion:       OFF\n  Self-Gravity:               OFF\n  Super-Time-Stepping:        OFF\n  Floating-point precision:   double\n  Number of ghost cells:      2\n  MPI parallelism:            ON\n  OpenMP parallelism:         OFF\n  FFT:                        ON\n  HDF5 output:                ON\n  HDF5 precision:             single\n  Compiler:                   g++\n  Compilation command:        mpicxx -I/home/u2/bianca/miniforge3/envs/athena/include -O3 -std=c++11 -I/home/u2/bianca/miniforge3/envs/athena/include  -L/home/u2/bianca/miniforge3/envs/athena/lib  -lfftw3 -lhdf5",
+  "input_file": "athinput.S1",
+  "input_sha256": "48d5ee73d1dcd1f7c3a1049e6ee1d185c544bbdcd80db13bd6bd2ff5ef54da12",
+  "command_line_overrides": [
+    "mesh/nx1=64",
+    "mesh/nx2=64",
+    "mesh/nx3=64",
+    "meshblock/nx1=32",
+    "meshblock/nx2=32",
+    "meshblock/nx3=32"
+  ],
+  "key_parameters": {
+    "mesh/nx1": "64",
+    "mesh/nx2": "64",
+    "mesh/nx3": "64",
+    "meshblock/nx1": "32",
+    "time/tlim": "2.0",
+    "time/cfl_number": "0.3",
+    "time/integrator": "vl2",
+    "time/xorder": "2",
+    "hydro/iso_sound_speed": "1.0",
+    "hydro/dfloor": "1.0e-4",
+    "problem/beta": "0.1",
+    "problem/b_dir": "1",
+    "turbulence/turb_flag": "2",
+    "turbulence/dedt": "20.0",
+    "turbulence/dtdrive": "0.005",
+    "turbulence/tcorr": "0.2",
+    "turbulence/nlow": "1",
+    "turbulence/nhigh": "2",
+    "turbulence/expo": "2.0",
+    "turbulence/f_shear": "1.0",
+    "turbulence/rseed": "20261130"
+  },
+  "random_seed": {
+    "rseed": 20261130,
+    "reproducible": true,
+    "note": "fixed seed: forcing drawn from one global sequence, identical for any rank count and resolution"
+  },
+  "launch": {
+    "nproc": 8,
+    "launcher": "mpirun -np 8 --bind-to none"
+  },
+  "machine": {
+    "hostname": "swan",
+    "os": "Linux-6.8.0-124-generic-x86_64-with-glibc2.35",
+    "arch": "x86_64",
+    "compiler": [
+      "x86_64-conda-linux-gnu-c++ (conda-forge gcc 15.3.0-7) 15.3.0"
+    ],
+    "mpi": [
+      "mpirun (Open MPI) 5.0.11"
+    ],
+    "fftw": "3.3.11",
+    "hdf5": [
+      "2.2.0"
+    ],
+    "python": "3.14.10",
+    "slurm_job_id": null
+  },
+  "outputs": {
+    "n_athdf": 41,
+    "hdf5_precision": "single",
+    "final_file": "fil.out2.00040.athdf",
+    "final_file_sha256": "8d107a59dd2e15a1d9bb23bfa4218109a609eb5d4e6ed612a5d68ea928a448e5",
+    "files": [
+      {
+        "file": "fil.out2.00000.athdf",
+        "bytes": 8402667,
+        "sha256": "b7e316cfd98c7e6bba8adb8de0cddf35e08a407898ee0afd7a25becba294c9e2"
+      },
+      {
+        "file": "fil.out2.00001.athdf",
+        "bytes": 8402667,
+        "sha256": "bbe227c5260c96cb20fd673b19cf580c84e5dd9ea768be4bc0505c678ffc504b"
+      },
+      {
+        "file": "fil.out2.00002.athdf",
+        "bytes": 8402667,
+        "sha256": "bf76bb3b59d7f3147929aa622ba670c1687fe33cbfd27ed66a1f12b0e200bc43"
+      },
+      {
+        "file": "fil.out2.00003.athdf",
+        "bytes": 8402667,
+        "sha256": "00f510f4e89fa2bdfef52411426810671c6658297117975ba1374fc928662262"
+      },
+      {
+        "file": "fil.out2.00004.athdf",
+        "bytes": 8402667,
+        "sha256": "98611846be0d5641206c67c7430cc8f9e5b8cfab23574f054abfa89cc4fca02d"
+      },
+      {
+        "file": "fil.out2.00005.athdf",
+        "bytes": 8402667,
+        "sha256": "ec6d20c7775ce192c582b3babcf7155ebb7874efc7fbad4b5cf670896412b648"
+      },
+      {
+        "file": "fil.out2.00006.athdf",
+        "bytes": 8402667,
+        "sha256": "0e0fa184dc5a29bacd88871bdcd8a8846b1724fe8bce4f24cd51a04b654ba152"
+      },
+      {
+        "file": "fil.out2.00007.athdf",
+        "bytes": 8402667,
+        "sha256": "977ddd1ed3c2792d0babc8e7d50c06a8c34d8fdfcf8f924871ffe525c86a780d"
+      },
+      {
+        "file": "fil.out2.00008.athdf",
+        "bytes": 8402667,
+        "sha256": "f279e9b74c68a6fbfff071d7e209ca21616d0dea80998c4560f90b117d700ce9"
+      },
+      {
+        "file": "fil.out2.00009.athdf",
+        "bytes": 8402667,
+        "sha256": "a58d50a807747237b73fd48b114891e26a43f4e4d4394154f8879571ea4305e4"
+      },
+      {
+        "file": "fil.out2.00010.athdf",
+        "bytes": 8402667,
+        "sha256": "48f3f1d826d303903b99a4c10a96fffcbf921f51312db73058e4760342704c0b"
+      },
+      {
+        "file": "fil.out2.00011.athdf",
+        "bytes": 8402667,
+        "sha256": "941ced4106f420f5127329d0c1d9900964f01f125034e5ccc999933be30d756c"
+      },
+      {
+        "file": "fil.out2.00012.athdf",
+        "bytes": 8402667,
+        "sha256": "ef9f37e8a31348ffb2e8222dd5c5dab4832e583b84ed65c834745a4db6acb811"
+      },
+      {
+        "file": "fil.out2.00013.athdf",
+        "bytes": 8402667,
+        "sha256": "03acc65c61cc1a39f6b503fb516403fd25bf8e3cd39ebddd166fe99a3ab3330a"
+      },
+      {
+        "file": "fil.out2.00014.athdf",
+        "bytes": 8402667,
+        "sha256": "3bf9c03105e05cc90aea4e47a06da7c6b30fb2b35f7af63051c9996dcfa28ecf"
+      },
+      {
+        "file": "fil.out2.00015.athdf",
+        "bytes": 8402667,
+        "sha256": "37a249551f88d1392f96333f2c68a70d2597b865c87d5b963fc48932a66326b9"
+      },
+      {
+        "file": "fil.out2.00016.athdf",
+        "bytes": 8402667,
+        "sha256": "2b818d2cf7b67c96c4f1f365846b02fe1fe367dd0ea9296d20734cd8bcf0ac05"
+      },
+      {
+        "file": "fil.out2.00017.athdf",
+        "bytes": 8402667,
+        "sha256": "533a3afe26869aa0aba05887e830ed6db75241159afe878431bb4b71fcff551a"
+      },
+      {
+        "file": "fil.out2.00018.athdf",
+        "bytes": 8402667,
+        "sha256": "dcd9df6df64a492806316451e1865d47b47baf31da882e699573ba4f6ff95c88"
+      },
+      {
+        "file": "fil.out2.00019.athdf",
+        "bytes": 8402667,
+        "sha256": "93aabbc7039e9e61efbac179a8b78b86593981c3a2bffac2eee590024e3e9a40"
+      },
+      {
+        "file": "fil.out2.00020.athdf",
+        "bytes": 8402667,
+        "sha256": "ccde7c81c746688caad365454e6c2ca445a3be67d07fbe7a099d5a47ceb12921"
+      },
+      {
+        "file": "fil.out2.00021.athdf",
+        "bytes": 8402667,
+        "sha256": "477dd985f65f9f8c0bdab6c761e9ec378a01882283a27f8eb6a8a1155a59cbc9"
+      },
+      {
+        "file": "fil.out2.00022.athdf",
+        "bytes": 8402667,
+        "sha256": "b102ff30b2fdf7ea21c6e7ff594f872cc7e7b30c43c37c9c61d03c81f2442f00"
+      },
+      {
+        "file": "fil.out2.00023.athdf",
+        "bytes": 8402667,
+        "sha256": "09c52c27fd24be6f8abe99a4b40283b58f48e326a012370e2bfe31d1ab6876d2"
+      },
+      {
+        "file": "fil.out2.00024.athdf",
+        "bytes": 8402667,
+        "sha256": "593cf606be677f2824259a5f3b4864fc4a409f2257905ba15d6ed6d179b70b90"
+      },
+      {
+        "file": "fil.out2.00025.athdf",
+        "bytes": 8402667,
+        "sha256": "bd8a3bdcf802a56c6175dbeb232cc906c547251cf55bced2797100be8112a6a7"
+      },
+      {
+        "file": "fil.out2.00026.athdf",
+        "bytes": 8402667,
+        "sha256": "1db69d00ed5e163d108eeab3816b5cfcfea6af08fd68010e3727078d01457a35"
+      },
+      {
+        "file": "fil.out2.00027.athdf",
+        "bytes": 8402667,
+        "sha256": "ba6b07ceb1b7d3aad393f3b8bd3968da3878fa186b730e25c932f9345e161d35"
+      },
+      {
+        "file": "fil.out2.00028.athdf",
+        "bytes": 8402667,
+        "sha256": "3b335274c864506fbb7b4e79f818bc77f1371fb4c5c01424dcb8faac736de1fe"
+      },
+      {
+        "file": "fil.out2.00029.athdf",
+        "bytes": 8402667,
+        "sha256": "a3fa5c786f90e72f16a52e9c85851339c8626145bac27e9728b63034166c012b"
+      },
+      {
+        "file": "fil.out2.00030.athdf",
+        "bytes": 8402667,
+        "sha256": "469ba7cfe9191fefb80dcac47bd7e9bba1256af067b065b46143c43a70a02133"
+      },
+      {
+        "file": "fil.out2.00031.athdf",
+        "bytes": 8402667,
+        "sha256": "18936ac1db56a8e0c51878bf17f13d5efb2b11831920210f1455c7a8a098091f"
+      },
+      {
+        "file": "fil.out2.00032.athdf",
+        "bytes": 8402667,
+        "sha256": "2f9a47d56b2b62dea471267cfe5e7c8072496234f3bb66ca5f475f82898e9a76"
+      },
+      {
+        "file": "fil.out2.00033.athdf",
+        "bytes": 8402667,
+        "sha256": "ca85242f27b9b5fa4782e7b9b91f765918593d7fce9e2182b5153b352a5fe7f2"
+      },
+      {
+        "file": "fil.out2.00034.athdf",
+        "bytes": 8402667,
+        "sha256": "dff4e257851d0d665fc535a9d9b69b4569f5d389295033a04ba6f252c3cc68b6"
+      },
+      {
+        "file": "fil.out2.00035.athdf",
+        "bytes": 8402667,
+        "sha256": "eaa0cdf60c2ff9e0ec78ebde3c6d6d1a68e37b6410fcc1e4b614302074e7677b"
+      },
+      {
+        "file": "fil.out2.00036.athdf",
+        "bytes": 8402667,
+        "sha256": "0e4aaf2a1c91a91be8a1be8e1bf6d3d668c3d6b5fc7f0455fed73bab63c265e0"
+      },
+      {
+        "file": "fil.out2.00037.athdf",
+        "bytes": 8402667,
+        "sha256": "13591f0c40e50038121070fd6bb9515a145baf3564f93a2189c6fcd783f830ef"
+      },
+      {
+        "file": "fil.out2.00038.athdf",
+        "bytes": 8402667,
+        "sha256": "fbfa15a2d5a5fc5ff7be8552ff3b5a66f271d57654e4d919f15acda33714eec9"
+      },
+      {
+        "file": "fil.out2.00039.athdf",
+        "bytes": 8402667,
+        "sha256": "57dd12c584b69faf77f693820dcde16090482dc48438074cd8dbd74ee639b7ba"
+      },
+      {
+        "file": "fil.out2.00040.athdf",
+        "bytes": 8402667,
+        "sha256": "8d107a59dd2e15a1d9bb23bfa4218109a609eb5d4e6ed612a5d68ea928a448e5"
+      }
+    ],
+    "hst_file": "fil.hst",
+    "hst_sha256": "6fd5d8580355acc0b3c872d25169053148491074bf8591c7e73765c244b12824",
+    "reproducibility_note": "same seed, input and commit give the same run on the same machine; outputs are not bit-identical across compilers/CPUs"
+  },
+  "validation": {
+    "report": "validation_report.json",
+    "report_sha256": "d16a2430400f715f1a6b3faa86fbce6f1388d555463af065af9384d3f49c9171",
+    "profile": "no_width_requirement",
+    "failed_checks": [],
+    "not_verified_checks": [
+      "athena_regression_suite"
+    ],
+    "overall": "NOT VERIFIED",
+    "gate_verdict": "PASS"
+  },
+  "regime": {
+    "sonic_mach": 3.373060818744816,
+    "sonic_mach_std": 0.16226423024194392,
+    "alfven_mach_mean_field": 0.7542393313733109,
+    "alfven_mach_mean_field_std": 0.03628338404195564,
+    "dB_over_B0": 0.34910346202765846,
+    "dB_over_B0_std": 0.04069170364165188,
+    "plasma_beta_mean_field": 0.10000000082870432,
+    "n_effective": 5.047415196065936,
+    "turnover_time": 0.29646663779164234,
+    "window_times": [
+      0.800076425075531,
+      2.0
+    ],
+    "conventions": "Athena++ code units (no 4 pi): v_A = B/sqrt(rho); Ms, MA volume-weighted 3-D; dB/B0 = rms|B-<B>|/|<B>|"
+  }
+}

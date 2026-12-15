@@ -1,0 +1,20 @@
+{
+  "verdict": "PASS",
+  "reasons": [],
+  "warnings": [],
+  "allowed": [],
+  "required_checks": [
+    "finite_values",
+    "positive_density",
+    "nonzero_magnetic_field",
+    "mass_conservation",
+    "timestep_health",
+    "density_floor_activity",
+    "constrained_transport_divergence",
+    "mean_field_conservation",
+    "statistically_steady_state"
+  ],
+  "dB_over_B0": "Measured dB/B0 = rms|B-<B>|/|<B>| = 1.849 +/- 0.062 (std. error) (snapshot std 0.129, n=13, ~4.3 independent); dB_rms=3.699, |<B>|=2. Target=1.849 +/- 25% (or within 2 std. errors).",
+  "log_min_over_median_dt": 0.035165450750480685,
+  "log_dt_samples": 1192
+}
